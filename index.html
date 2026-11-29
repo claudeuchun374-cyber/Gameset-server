@@ -3568,7 +3568,7 @@ function layoutApp(){
  ["modal","modal2"].forEach((id,i)=>{const e=$("#"+id);if(e)e.style.cssText=(port?box(0,0,W,H):"")+"z-index:"+(i?11:10)+";"});
  document.querySelectorAll("#lobby .lyr").forEach(l=>{l.style.width=LB.dw+"px";l.style.height=LB.dh+"px";l.style.transform=`scale(${sc})`})}
 let _lw=0,_lh=0;
-addEventListener("resize",()=>{if(innerWidth===_lw&&innerHeight===_lh)return;_lw=innerWidth;_lh=innerHeight;layoutApp();clearTimeout(lBoot.t);lBoot.t=setTimeout(()=>lobbyRefresh(true),250)});
+addEventListener("resize",()=>{if(innerWidth===_lw&&innerHeight===_lh)return;_lw=innerWidth;_lh=innerHeight;layoutApp();if(lPortrait()){clearTimeout(lResumePrompt.t);lResumePrompt.t=setTimeout(lResumePrompt,900)}clearTimeout(lBoot.t);lBoot.t=setTimeout(()=>lobbyRefresh(true),250)});
 
 /* --- yordamchi --- */
 const lFace=(id,cls)=>{const c=CI[id];const nm=(S.name||"?").trim()[0]||"?";return `<div class="lfc ${cls||""}">${c&&c.head?`<img src="${c.head}" alt="">`:`<b>${esc(nm.toUpperCase())}</b>`}</div>`};
@@ -3777,12 +3777,13 @@ let _lk=false;
 async function lLock(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape");return true}catch(e){return false}}
 const lPortrait=()=>innerHeight>innerWidth;
 function lResumePrompt(){
- if($("#lres")||!lPortrait())return;
+ if($("#lres")||!lPortrait()||($("#splash")&&!$("#splash").hidden))return;
  document.body.insertAdjacentHTML("beforeend",`<div id="lres"><button class="spgo" id="lresgo">Davom etish uchun bosing</button></div>`);layoutApp();
  $("#lresgo").onclick=async()=>{await lLock();const e=$("#lres");if(e)e.remove()}}
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden||!window.LB||!$("#lobby")||$("#lobby").hidden)return;
  if(lPortrait()){try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}setTimeout(lResumePrompt,700)}});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)setTimeout(lResumePrompt,600)});
 addEventListener("pointerdown",()=>{
  const lo=$("#lobby");if(!lo||lo.hidden||_lk||!lPortrait())return;
  _lk=true;lLock().finally(()=>setTimeout(()=>{_lk=false;const e=$("#lres");if(e&&!lPortrait())e.remove()},900))},true);
