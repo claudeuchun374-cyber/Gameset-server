@@ -980,6 +980,7 @@ const server = http.createServer(async (req, res) => {
   if (STATIC[url]) {
     return fs.readFile(path.join(__dirname, STATIC[url][0]), (err, data) => {
       if (err) { res.writeHead(404); return res.end("Topilmadi"); }
+      if (url === "/manifest.json") { try { const mj = JSON.parse(data.toString("utf8")); mj.orientation = "landscape"; data = Buffer.from(JSON.stringify(mj)); } catch (e) { /* o'zgarishsiz */ } }
       res.writeHead(200, { "Content-Type": STATIC[url][1], "Cache-Control": "no-cache" });
       res.end(data);
     });
