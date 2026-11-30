@@ -792,6 +792,14 @@ async function appApi(b, ip) {
   }
   if (op === "set_save") { await putDoc("uset", uid, cleanSettings(b.set)); return [200, { ok: true }]; }
 
+  if (op === "peek") { // boshqa o'yinchining ochiq profili: nik, ID, XP, personaj
+    const t = String(b.target || "");
+    if (!/^u[a-f0-9]{16}$/.test(t)) return bad("noto'g'ri akkaunt");
+    const [pu, px] = await Promise.all([getDoc("users", t), getDoc("xp", t)]);
+    if (!pu) return [404, { error: "topilmadi" }];
+    return [200, { nick: str(pu.nick || "?", 16), pid: str(pu.playerId || "", 12), xp: Math.max(0, Math.floor(+(px && px.v) || 0)), g: ["boy", "dgirl"].includes(pu.g) ? pu.g : "boy", bn: "b1" }];
+  }
+
   if (op === "pw_change") {
     const old = String(b.old || ""), nw = String(b.new || "");
     if (nw.length < 6 || nw.length > 64) return bad("Yangi parol 6-64 belgi bo'lsin");
