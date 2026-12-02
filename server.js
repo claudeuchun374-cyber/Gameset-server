@@ -849,6 +849,117 @@ async function appApi(b, ip) {
   return bad("op");
 }
 
+// ---------- komanda (squad): xotirada saqlanadi, server qayta ishga tushsa tozalanadi ----------
+const PARTIES = new Map(), PARTY_OF = new Map(), PINV = new Map(), UCACHE = new Map(), FCACHE = new Map();
+const PARTY_MAX = 5, INV_TTL = 60000, OFF_MS = 90000;
+const gOk = (g) => (g === "dgirl" ? "dgirl" : "boy");
+async function uInfo(uid) {
+  const c = UCACHE.get(uid);
+  if (c && Date.now() - c.t < 60000) return c.v;
+  const u = (await getDoc("users", uid)) || {};
+  const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12) };
+  UCACHE.set(uid, { t: Date.now(), v });
+  return v;
+}
+async function friendSet(uid) {
+  const c = FCACHE.get(uid);
+  if (c && Date.now() - c.t < 15000) return c.s;
+  const s = new Set((await getF(uid)).f);
+  FCACHE.set(uid, { t: Date.now(), s });
+  return s;
+}
+const presT = async (uid) => { const p = await getDoc("pres", uid); return p ? +p.t || 0 : 0; };
+function partyLeave(uid) {
+  const id = PARTY_OF.get(uid);
+  if (!id) return;
+  PARTY_OF.delete(uid);
+  const P = PARTIES.get(id);
+  if (!P) return;
+  P.members = P.members.filter((m) => m !== uid);
+  if (P.members.length <= 1) { P.members.forEach((m) => PARTY_OF.delete(m)); PARTIES.delete(id); return; }
+  if (P.leader === uid) P.leader = P.members[0];
+}
+function partyJoin(uid, P) {
+  if (PARTY_OF.get(uid) === P.id) return true;
+  if (P.members.length >= PARTY_MAX) return false;
+  partyLeave(uid);
+  P.members.push(uid); PARTY_OF.set(uid, P.id);
+  if (P.mode < P.members.length) P.mode = P.members.length;
+  return true;
+}
+function partyEnsure(uid) {
+  let P = PARTIES.get(PARTY_OF.get(uid));
+  if (!P) { P = { id: "p" + nodeCrypto.randomBytes(5).toString("hex"), leader: uid, members: [uid], mode: 2, t: Date.now() }; PARTIES.set(P.id, P); PARTY_OF.set(uid, P.id); }
+  return P;
+}
+async function partyApi(b) {
+  const uid = String(b.uid || "");
+  if (!(await checkAuth(uid, String(b.secret || "")))) return [403, { error: "akkaunt tasdiqlanmadi" }];
+  const op = String(b.op || ""), now = Date.now();
+  for (const [k, arr] of PINV) { const a = arr.filter((i) => now - i.t < INV_TTL); if (a.length) PINV.set(k, a); else PINV.delete(k); }
+
+  if (op === "invite") {
+    const t = String(b.target || "");
+    if (!/^u[a-f0-9]{16}$/.test(t) || t === uid) return bad("noto'g'ri o'yinchi");
+    if (blocked("pinv|" + uid, 40)) return [429, { error: "Juda tez-tez. Birozdan keyin urinib ko‘ring" }];
+    addTry("pinv|" + uid);
+    if (!(await friendSet(uid)).has(t)) return [403, { error: "Faqat do‘stlarni taklif qilish mumkin" }];
+    if (now - (await presT(t)) > 45000) return [409, { error: "Do‘st hozir onlayn emas" }];
+    const mine = PARTY_OF.get(uid), theirs = PARTY_OF.get(t);
+    if (theirs && theirs === mine) return [200, { ok: true, action: "already" }];
+    if (theirs) { // do'st boshqa komandada: uning komandasiga qo'shilamiz
+      const P = PARTIES.get(theirs);
+      if (!P || !partyJoin(uid, P)) return [409, { error: "Komanda to‘lgan" }];
+      return [200, { ok: true, action: "joined" }];
+    }
+    const P0 = mine ? PARTIES.get(mine) : null;
+    if (P0 && P0.members.length >= PARTY_MAX) return [409, { error: "Komanda to‘lgan" }];
+    const arr = (PINV.get(t) || []).filter((i) => i.from !== uid); arr.push({ from: uid, t: now }); PINV.set(t, arr);
+    return [200, { ok: true, action: "invited" }];
+  }
+  if (op === "accept") {
+    const from = String(b.from || ""), arr = PINV.get(uid) || [], inv = arr.find((i) => i.from === from);
+    if (!inv) return [410, { error: "Taklif muddati tugagan" }];
+    if (now - (await presT(from)) > 45000) { PINV.set(uid, arr.filter((i) => i.from !== from)); return [409, { error: "Taklif yuborgan o‘yinchi onlayn emas" }]; }
+    const P = partyEnsure(from);
+    if (!partyJoin(uid, P)) return [409, { error: "Komanda to‘lgan" }];
+    PINV.delete(uid);
+    return [200, { ok: true }];
+  }
+  if (op === "decline") {
+    const from = String(b.from || ""), arr = (PINV.get(uid) || []).filter((i) => i.from !== from);
+    if (arr.length) PINV.set(uid, arr); else PINV.delete(uid);
+    return [200, { ok: true }];
+  }
+  if (op === "leave") { partyLeave(uid); return [200, { ok: true }]; }
+  if (op === "mode") {
+    const P = PARTIES.get(PARTY_OF.get(uid));
+    if (!P) return bad("komanda yo'q");
+    if (P.leader !== uid) return [403, { error: "Faqat lider tanlay oladi" }];
+    const n = Math.floor(+b.n);
+    if (!(n >= 2 && n <= 5) || n < P.members.length) return bad("noto'g'ri tur");
+    P.mode = n;
+    return [200, { ok: true }];
+  }
+  if (op === "get") {
+    let P = PARTIES.get(PARTY_OF.get(uid));
+    if (P) { // oflayn a'zolarni olib tashlaymiz
+      for (const m of [...P.members]) if (m !== uid && now - (await presT(m)) > OFF_MS) partyLeave(m);
+      P = PARTIES.get(PARTY_OF.get(uid));
+    }
+    let party = null;
+    if (P) party = { id: P.id, leader: P.leader, mode: Math.max(P.mode, P.members.length), members: await Promise.all(P.members.map(async (m) => ({ ...(await uInfo(m)), on: now - (await presT(m)) < 45000 }))) };
+    const invites = await Promise.all((PINV.get(uid) || []).map(async (i) => ({ ...(await uInfo(i.from)), left: Math.max(0, INV_TTL - (now - i.t)) })));
+    const fp = {}, fr = Array.isArray(b.fr) ? b.fr.slice(0, 60) : [];
+    if (fr.length) {
+      const fs = await friendSet(uid);
+      for (const f of fr) { const id = String(f), pid = PARTY_OF.get(id), PP = pid && PARTIES.get(pid); if (fs.has(id) && PP) fp[id] = { size: PP.members.length, full: PP.members.length >= PARTY_MAX, mine: pid === PARTY_OF.get(uid) }; }
+    }
+    return [200, { party, invites, fp }];
+  }
+  return bad("op");
+}
+
 // Muzpin -> GameSet: buyurtma ma'lumotini so'rash (imzolangan)
 async function payOrderInfo(raw, sig) {
   if (!paySigOk(raw, sig)) return [401, { error: "imzo noto'g'ri" }];
@@ -907,6 +1018,7 @@ async function api(name, body, ip) {
   if (name === "social") return social(body);
   if (name === "shop") return shopApi(body);
   if (name === "pay") return payApi(body);
+  if (name === "party") return partyApi(body);
   if (name === "publish") return publishGame(body);
   if (name === "games_list") return gamesList();
   if (name === "game") return gameGet(body);
