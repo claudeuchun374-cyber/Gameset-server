@@ -783,6 +783,44 @@ body.nohint #pkhint{display:none!important}
 #shmapbig.open{transform:none}#shmapc{width:100%;height:auto;border-radius:10px;border:2px solid #ffffff55}
 .shmapl{margin-top:8px;font-size:12px;color:#cbd5e1;text-align:center}.shmapl b{color:#fff}
 .lstart.shsrch{font-size:12px;animation:shbl 1.2s infinite}
+/* v3: qurol, do'kon, sozlamalar */
+#sh .shb{position:absolute;border-radius:50%;border:2px solid #ffffff55;color:#fff;font-weight:900;z-index:2;opacity:var(--ho,1);transform:scale(var(--hs,1));transform-origin:100% 100%}
+#shjump,#shrun,#shemb,#shcam{opacity:var(--ho,1);transform:scale(var(--hs,1));transform-origin:100% 100%}
+#shjump.on,#shrun.on,#shemb.on,#shcam.on{transform:scale(var(--hs,1));filter:brightness(1.4)}
+#shfire{right:22px;bottom:118px;width:78px;height:78px;font-size:30px;background:radial-gradient(circle at 35% 30%,#fca5a5,#ef4444 55%,#7f1d1d)}
+#shrl{right:108px;bottom:118px;width:46px;height:46px;font-size:18px;background:linear-gradient(135deg,#0f766e,#22c55e)}
+#shfire.on,#shrl.on{filter:brightness(1.4)}
+#shemb{right:112px;bottom:172px;width:48px;height:48px}
+#shcam{right:168px;bottom:118px;width:42px;height:42px}
+#shem{right:166px;bottom:180px}
+#shinfo{position:absolute;left:8px;top:96px;z-index:3;padding:3px 9px;border-radius:9px;background:#000a;font:800 12px system-ui;color:#fde68a;pointer-events:none}
+#shshopb{position:absolute;left:8px;top:126px;z-index:3;padding:7px 14px;border-radius:10px;border:1px solid #fbbf24;background:linear-gradient(#b45309,#78350f);color:#fff;font-weight:900;font-size:13px}
+#shxh{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;z-index:2;pointer-events:none;border:2px solid #ffffffcc;border-radius:50%;box-shadow:0 0 4px #000}
+#shxh::after{content:"";position:absolute;left:4px;top:4px;width:2px;height:2px;background:#f43f5e;border-radius:50%}
+#shxh.hit{border-color:#f43f5e;transform:scale(1.6)}
+#shshop,#shset{position:absolute;inset:0;z-index:7;background:#000a;display:flex;align-items:center;justify-content:center}
+.shsp{width:min(440px,92%);max-height:92%;overflow:auto;padding:12px 14px;border-radius:16px;background:#0b1030;border:1px solid #2a3380;box-shadow:0 10px 40px #000c}
+.shsph{display:flex;align-items:center;gap:10px;margin-bottom:8px}.shsph b{flex:1;font-size:15px;letter-spacing:1px}.shsph span{color:#fde68a;font-weight:800}
+.shsph button{width:32px;height:32px;border-radius:10px;border:1px solid #2a3380;background:#141a4a;color:#fff}
+.shspi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:#141a4a;margin-bottom:6px}
+.shspi img{width:130px;height:56px;object-fit:contain;background:radial-gradient(circle,#3b4a8c,#141a45);border-radius:8px}
+.shspi div{flex:1}.shspi b{display:block;font-size:14px}.shspi small{display:block;color:#a3acea;font-size:10px}.shspi em{font-style:normal;color:#fde68a;font-weight:900}
+.shspi .btn{width:auto;padding:9px 14px;font-size:12px}.shspi .btn[disabled]{opacity:.5}
+.shsp>small{display:block;font-size:10px;color:#a3acea}
+.shsetp h5{margin:10px 0 4px;font-size:11px;color:#a3acea;letter-spacing:1px;text-transform:uppercase}
+.shsr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:13px}.shsr span{flex:1}.shsr span b{color:#22d3ee;margin-left:6px}.shsr input{flex:1.2}
+.shtg{padding:6px 12px;border-radius:9px;border:1px solid #3b4aa8;background:#141a4a;color:#fff;font-size:12px}.shtg.on{background:linear-gradient(90deg,#6d28d9,#2563eb)}
+.shseg{display:flex;gap:6px}.shseg button{flex:1;padding:8px;border-radius:9px;border:1px solid #3b4aa8;background:#141a4a;color:#fff;font-size:12px;font-weight:700}.shseg button.on{background:linear-gradient(90deg,#6d28d9,#2563eb)}
+.shexit{margin-top:14px;background:linear-gradient(90deg,#be123c,#e11d48)!important;width:100%}
+.shxp{position:absolute;left:50%;top:46%;transform:translateX(-50%);z-index:6;font:900 22px system-ui;color:#fde047;text-shadow:0 2px 8px #000;pointer-events:none;animation:shup 1.5s forwards}
+@keyframes shup{to{transform:translate(-50%,-50px);opacity:0}}
+/* ombor: qurol ko'rinishi */
+.wv{height:190px;border-radius:14px;background:radial-gradient(circle at 50% 40%,#3b4a8c,#141a45);border:1px solid #2a3380;overflow:hidden;position:relative}
+.wv canvas{width:100%;height:100%;display:block}.wv small{position:absolute;left:10px;bottom:6px;color:#cbd5ff;font-size:11px;pointer-events:none}
+.wsk{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+.wsi{width:120px;padding:6px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff22;text-align:center;font-size:10px;color:#cbd5ff}
+.wsi.on{border-color:#22d3ee}.wsi img{width:100%;height:50px;object-fit:contain}
+.wsi.plus{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;opacity:.7}
 </style>
 </head>
 <body>
@@ -822,13 +860,13 @@ body.nohint #pkhint{display:none!important}
 </div>
 <div id="sh" hidden>
  <div id="shc"></div>
- <button id="shx" onclick="shAsk()" aria-label="Chiqish">✕</button>
+ <button id="shx" onclick="shSetOpen()" aria-label="Sozlamalar">⚙</button>
  <canvas id="shmm" width="264" height="165" onclick="shMap()"></canvas>
  <div id="shtop" onclick="shBoard()"></div>
  <div id="shban" hidden></div>
- <div id="shj"><i></i></div><button id="shjump">Sakrash</button><button id="shrun">Yugurish</button><button id="shemb">😀</button><button id="shcam">⌖</button><div id="shem" hidden></div>
+ <div id="shj"><i></i></div><button id="shjump">Sakrash</button><button id="shfire" class="shb">🔫</button><button id="shrl" class="shb">R</button><div id="shinfo"></div><button id="shshopb" hidden>🛒 Do‘kon</button><div id="shxh" hidden></div><button id="shrun">Yugurish</button><button id="shemb">😀</button><button id="shcam">⌖</button><div id="shem" hidden></div>
  <div id="shmapbig" onclick="shMap()"><canvas id="shmapc" width="640" height="400"></canvas><div class="shmapl"><b>Siz shu yerdasiz</b> · ko‘k nuqtalar — jamoadoshlar · qizil — zona<br>Yopish uchun bosing</div></div>
- <div id="shov" hidden></div><div id="shend" hidden></div>
+ <div id="shshop" hidden onclick="shShop(0)"></div><div id="shset" hidden onclick="shSetClose()"></div><div id="shov" hidden></div><div id="shend" hidden></div>
  <div id="shask" hidden><div class="shendb"><h2 style="font-size:20px">O‘yindan chiqasizmi?</h2><div style="display:flex;gap:10px;justify-content:center"><button class="btn" style="width:auto;padding:10px 24px" onclick="shExit()">Ha</button><button class="btn sec" style="width:auto;padding:10px 24px" onclick="document.getElementById('shask').hidden=true">Yo‘q</button></div></div></div>
  <div id="shld"><div class="shldb"><b>GAMESET</b><span id="shldt">Cho‘l xaritasi yuklanmoqda…</span><div class="shbar"><u id="shldu"></u></div><button id="shlde" class="btn sm" hidden style="margin:14px auto 0" onclick="shExit()">Chiqish</button></div></div>
 </div>
@@ -3802,8 +3840,8 @@ function lInv(tab){
  else if(LI==="emo")body=`<h4>Emotsalar</h4><p class="lmute">Hozircha emotsa yo‘q. Tez orada qo‘shiladi.</p>`;
  else if(LI==="prof")body=`<h4>Profil rasmi</h4><div style="display:flex;align-items:center;gap:12px">${lFace(lAv(),"")}<span class="lmute">Profil rasmi tanlangan personajingizning yuzi bo‘ladi.</span></div>
   <h4 style="margin-top:16px">Banner</h4><div class="lgrid">${BANNERS.map(b=>`<button class="lc2 ${lBn()===b.id?"on":""}" style="width:auto;padding:8px" onclick="lSetBn('${b.id}')"><div class="lbn ${b.id} big" style="height:46px"><div class="lnm"><b>${esc(b.n)}</b></div></div></button>`).join("")}</div><p class="lmute">Yangi bannerlar tez orada qo‘shiladi.</p>`;
- else body=`<div class="lsoon"><b>Qurollar</b><span>Tez orada: qurollar va ularning skinlari shu yerda bo‘ladi.</span></div>`;
- lOv("Inventar",tabs,body,"lInvClose()")}
+ else body=`<h4>Qurollar</h4><div class="wv"><canvas id="wvc"></canvas><small>M4A7 · barmoq bilan o‘ngga-chapga, tepaga-pastga buring</small></div><div class="wsk"><div class="wsi on"><img id="wvs" alt=""><b>M4A7</b><br>Standart</div><div class="wsi plus">+<small>Skinlar tez orada</small></div></div>`;
+ lOv("Inventar",tabs,body,"lInvClose()");if(LI==="weap")wvStart()}
 /* --- PERSONAJLAR (alohida oyna): faqat 2 ta bepul personaj --- */
 function lChars(){
  const body=`<h4>Personajlar</h4><div class="lgrid">${AVL.map(a=>`<button class="lc2 big ${lAv()===a.id?"on":""}" onclick="lPickChar('${a.id}')">${lFace(a.id)}<span>${esc(a.n)}</span><em>${lAv()===a.id?"Tanlangan":"Tanlash"}</em></button>`).join("")}</div><p class="lmute" style="margin-top:12px">Yangi personajlar tez orada qo‘shiladi.</p>`;
@@ -4092,13 +4130,951 @@ const LRX=[
 window.lRx=function(k,lg){for(const r of LRX){for(const L of ["uz","en","ru"]){const mm=r.re[L].exec(k);if(mm)return r.t[lg].replace(/\$(\d)/g,(_,i)=>mm[i])}}return null};
 R.forEach(e=>{LANGD.push(e);["uz","en","ru"].forEach((lg,j)=>{e.forEach(x=>{LMAP[lg][x]=e[j]})})});})();
 
+/* ===== M4A7 qurol modeli (M4A7.obj / M4A7.mtl) + ombordagi 3D ko'rinish ===== */
+const M4_OBJ=`# M4A7 - game asset (units: meters, +X = muzzle, +Y = up)
+mtllib M4A7.mtl
+v -0.10000 -0.02250 -0.01700
+v -0.10000 -0.02250 0.01700
+v -0.10000 0.02250 -0.01700
+v -0.10000 0.02250 0.01700
+v 0.10000 -0.02250 -0.01700
+v 0.10000 -0.02250 0.01700
+v 0.10000 0.02250 -0.01700
+v 0.10000 0.02250 0.01700
+v -0.13000 0.02000 -0.01800
+v -0.13000 0.02000 0.01800
+v -0.13000 0.06000 -0.01800
+v -0.13000 0.06000 0.01800
+v 0.13000 0.02000 -0.01800
+v 0.13000 0.02000 0.01800
+v 0.13000 0.06000 -0.01800
+v 0.13000 0.06000 0.01800
+v -0.18000 0.06100 -0.01100
+v -0.18000 0.06100 0.01100
+v -0.18000 0.07300 -0.01100
+v -0.18000 0.07300 0.01100
+v 0.22000 0.06100 -0.01100
+v 0.22000 0.06100 0.01100
+v 0.22000 0.07300 -0.01100
+v 0.22000 0.07300 0.01100
+v 0.13000 0.06200 0.00000
+v 0.13000 0.06108 0.00699
+v 0.13000 0.05838 0.01350
+v 0.13000 0.05409 0.01909
+v 0.13000 0.04850 0.02338
+v 0.13000 0.04199 0.02608
+v 0.13000 0.03500 0.02700
+v 0.13000 0.02801 0.02608
+v 0.13000 0.02150 0.02338
+v 0.13000 0.01591 0.01909
+v 0.13000 0.01162 0.01350
+v 0.13000 0.00892 0.00699
+v 0.13000 0.00800 0.00000
+v 0.13000 0.00892 -0.00699
+v 0.13000 0.01162 -0.01350
+v 0.13000 0.01591 -0.01909
+v 0.13000 0.02150 -0.02338
+v 0.13000 0.02801 -0.02608
+v 0.13000 0.03500 -0.02700
+v 0.13000 0.04199 -0.02608
+v 0.13000 0.04850 -0.02338
+v 0.13000 0.05409 -0.01909
+v 0.13000 0.05838 -0.01350
+v 0.13000 0.06108 -0.00699
+v 0.33000 0.06200 0.00000
+v 0.33000 0.06108 0.00699
+v 0.33000 0.05838 0.01350
+v 0.33000 0.05409 0.01909
+v 0.33000 0.04850 0.02338
+v 0.33000 0.04199 0.02608
+v 0.33000 0.03500 0.02700
+v 0.33000 0.02801 0.02608
+v 0.33000 0.02150 0.02338
+v 0.33000 0.01591 0.01909
+v 0.33000 0.01162 0.01350
+v 0.33000 0.00892 0.00699
+v 0.33000 0.00800 0.00000
+v 0.33000 0.00892 -0.00699
+v 0.33000 0.01162 -0.01350
+v 0.33000 0.01591 -0.01909
+v 0.33000 0.02150 -0.02338
+v 0.33000 0.02801 -0.02608
+v 0.33000 0.03500 -0.02700
+v 0.33000 0.04199 -0.02608
+v 0.33000 0.04850 -0.02338
+v 0.33000 0.05409 -0.01909
+v 0.33000 0.05838 -0.01350
+v 0.33000 0.06108 -0.00699
+v 0.33000 0.04300 0.00000
+v 0.33000 0.04273 0.00207
+v 0.33000 0.04193 0.00400
+v 0.33000 0.04066 0.00566
+v 0.33000 0.03900 0.00693
+v 0.33000 0.03707 0.00773
+v 0.33000 0.03500 0.00800
+v 0.33000 0.03293 0.00773
+v 0.33000 0.03100 0.00693
+v 0.33000 0.02934 0.00566
+v 0.33000 0.02807 0.00400
+v 0.33000 0.02727 0.00207
+v 0.33000 0.02700 0.00000
+v 0.33000 0.02727 -0.00207
+v 0.33000 0.02807 -0.00400
+v 0.33000 0.02934 -0.00566
+v 0.33000 0.03100 -0.00693
+v 0.33000 0.03293 -0.00773
+v 0.33000 0.03500 -0.00800
+v 0.33000 0.03707 -0.00773
+v 0.33000 0.03900 -0.00693
+v 0.33000 0.04066 -0.00566
+v 0.33000 0.04193 -0.00400
+v 0.33000 0.04273 -0.00207
+v 0.45000 0.04300 0.00000
+v 0.45000 0.04273 0.00207
+v 0.45000 0.04193 0.00400
+v 0.45000 0.04066 0.00566
+v 0.45000 0.03900 0.00693
+v 0.45000 0.03707 0.00773
+v 0.45000 0.03500 0.00800
+v 0.45000 0.03293 0.00773
+v 0.45000 0.03100 0.00693
+v 0.45000 0.02934 0.00566
+v 0.45000 0.02807 0.00400
+v 0.45000 0.02727 0.00207
+v 0.45000 0.02700 0.00000
+v 0.45000 0.02727 -0.00207
+v 0.45000 0.02807 -0.00400
+v 0.45000 0.02934 -0.00566
+v 0.45000 0.03100 -0.00693
+v 0.45000 0.03293 -0.00773
+v 0.45000 0.03500 -0.00800
+v 0.45000 0.03707 -0.00773
+v 0.45000 0.03900 -0.00693
+v 0.45000 0.04066 -0.00566
+v 0.45000 0.04193 -0.00400
+v 0.45000 0.04273 -0.00207
+v 0.42000 0.04900 0.00000
+v 0.42000 0.04852 0.00362
+v 0.42000 0.04712 0.00700
+v 0.42000 0.04490 0.00990
+v 0.42000 0.04200 0.01212
+v 0.42000 0.03862 0.01352
+v 0.42000 0.03500 0.01400
+v 0.42000 0.03138 0.01352
+v 0.42000 0.02800 0.01212
+v 0.42000 0.02510 0.00990
+v 0.42000 0.02288 0.00700
+v 0.42000 0.02148 0.00362
+v 0.42000 0.02100 0.00000
+v 0.42000 0.02148 -0.00362
+v 0.42000 0.02288 -0.00700
+v 0.42000 0.02510 -0.00990
+v 0.42000 0.02800 -0.01212
+v 0.42000 0.03138 -0.01352
+v 0.42000 0.03500 -0.01400
+v 0.42000 0.03862 -0.01352
+v 0.42000 0.04200 -0.01212
+v 0.42000 0.04490 -0.00990
+v 0.42000 0.04712 -0.00700
+v 0.42000 0.04852 -0.00362
+v 0.47000 0.04900 0.00000
+v 0.47000 0.04852 0.00362
+v 0.47000 0.04712 0.00700
+v 0.47000 0.04490 0.00990
+v 0.47000 0.04200 0.01212
+v 0.47000 0.03862 0.01352
+v 0.47000 0.03500 0.01400
+v 0.47000 0.03138 0.01352
+v 0.47000 0.02800 0.01212
+v 0.47000 0.02510 0.00990
+v 0.47000 0.02288 0.00700
+v 0.47000 0.02148 0.00362
+v 0.47000 0.02100 0.00000
+v 0.47000 0.02148 -0.00362
+v 0.47000 0.02288 -0.00700
+v 0.47000 0.02510 -0.00990
+v 0.47000 0.02800 -0.01212
+v 0.47000 0.03138 -0.01352
+v 0.47000 0.03500 -0.01400
+v 0.47000 0.03862 -0.01352
+v 0.47000 0.04200 -0.01212
+v 0.47000 0.04490 -0.00990
+v 0.47000 0.04712 -0.00700
+v 0.47000 0.04852 -0.00362
+v -0.30000 0.04600 0.00000
+v -0.30000 0.04545 0.00414
+v -0.30000 0.04386 0.00800
+v -0.30000 0.04131 0.01131
+v -0.30000 0.03800 0.01386
+v -0.30000 0.03414 0.01545
+v -0.30000 0.03000 0.01600
+v -0.30000 0.02586 0.01545
+v -0.30000 0.02200 0.01386
+v -0.30000 0.01869 0.01131
+v -0.30000 0.01614 0.00800
+v -0.30000 0.01455 0.00414
+v -0.30000 0.01400 0.00000
+v -0.30000 0.01455 -0.00414
+v -0.30000 0.01614 -0.00800
+v -0.30000 0.01869 -0.01131
+v -0.30000 0.02200 -0.01386
+v -0.30000 0.02586 -0.01545
+v -0.30000 0.03000 -0.01600
+v -0.30000 0.03414 -0.01545
+v -0.30000 0.03800 -0.01386
+v -0.30000 0.04131 -0.01131
+v -0.30000 0.04386 -0.00800
+v -0.30000 0.04545 -0.00414
+v -0.10000 0.04600 0.00000
+v -0.10000 0.04545 0.00414
+v -0.10000 0.04386 0.00800
+v -0.10000 0.04131 0.01131
+v -0.10000 0.03800 0.01386
+v -0.10000 0.03414 0.01545
+v -0.10000 0.03000 0.01600
+v -0.10000 0.02586 0.01545
+v -0.10000 0.02200 0.01386
+v -0.10000 0.01869 0.01131
+v -0.10000 0.01614 0.00800
+v -0.10000 0.01455 0.00414
+v -0.10000 0.01400 0.00000
+v -0.10000 0.01455 -0.00414
+v -0.10000 0.01614 -0.00800
+v -0.10000 0.01869 -0.01131
+v -0.10000 0.02200 -0.01386
+v -0.10000 0.02586 -0.01545
+v -0.10000 0.03000 -0.01600
+v -0.10000 0.03414 -0.01545
+v -0.10000 0.03800 -0.01386
+v -0.10000 0.04131 -0.01131
+v -0.10000 0.04386 -0.00800
+v -0.10000 0.04545 -0.00414
+v -0.43000 -0.01500 -0.01600
+v -0.43000 -0.01500 0.01600
+v -0.43000 0.05500 -0.01600
+v -0.43000 0.05500 0.01600
+v -0.27000 -0.01500 -0.01600
+v -0.27000 -0.01500 0.01600
+v -0.27000 0.05500 -0.01600
+v -0.27000 0.05500 0.01600
+v -0.08750 -0.10250 -0.01400
+v -0.08750 -0.10250 0.01400
+v -0.08750 -0.01750 -0.01400
+v -0.08750 -0.01750 0.01400
+v -0.05250 -0.10250 -0.01400
+v -0.05250 -0.10250 0.01400
+v -0.05250 -0.01750 -0.01400
+v -0.05250 -0.01750 0.01400
+v 0.00500 -0.12500 -0.01200
+v 0.00500 -0.12500 0.01200
+v 0.00500 -0.01500 -0.01200
+v 0.00500 -0.01500 0.01200
+v 0.03500 -0.12500 -0.01200
+v 0.03500 -0.12500 0.01200
+v 0.03500 -0.01500 -0.01200
+v 0.03500 -0.01500 0.01200
+v -0.06000 -0.03200 -0.01000
+v -0.06000 -0.03200 0.01000
+v -0.06000 -0.02800 -0.01000
+v -0.06000 -0.02800 0.01000
+v 0.00000 -0.03200 -0.01000
+v 0.00000 -0.03200 0.01000
+v 0.00000 -0.02800 -0.01000
+v 0.00000 -0.02800 0.01000
+v -0.09500 0.06000 -0.00800
+v -0.09500 0.06000 0.00800
+v -0.09500 0.06800 -0.00800
+v -0.09500 0.06800 0.00800
+v -0.06500 0.06000 -0.00800
+v -0.06500 0.06000 0.00800
+v -0.06500 0.06800 -0.00800
+v -0.06500 0.06800 0.00800
+v -0.05000 0.12200 0.00000
+v -0.05000 0.12142 0.00440
+v -0.05000 0.11972 0.00850
+v -0.05000 0.11702 0.01202
+v -0.05000 0.11350 0.01472
+v -0.05000 0.10940 0.01642
+v -0.05000 0.10500 0.01700
+v -0.05000 0.10060 0.01642
+v -0.05000 0.09650 0.01472
+v -0.05000 0.09298 0.01202
+v -0.05000 0.09028 0.00850
+v -0.05000 0.08858 0.00440
+v -0.05000 0.08800 0.00000
+v -0.05000 0.08858 -0.00440
+v -0.05000 0.09028 -0.00850
+v -0.05000 0.09298 -0.01202
+v -0.05000 0.09650 -0.01472
+v -0.05000 0.10060 -0.01642
+v -0.05000 0.10500 -0.01700
+v -0.05000 0.10940 -0.01642
+v -0.05000 0.11350 -0.01472
+v -0.05000 0.11702 -0.01202
+v -0.05000 0.11972 -0.00850
+v -0.05000 0.12142 -0.00440
+v 0.28000 0.12200 0.00000
+v 0.28000 0.12142 0.00440
+v 0.28000 0.11972 0.00850
+v 0.28000 0.11702 0.01202
+v 0.28000 0.11350 0.01472
+v 0.28000 0.10940 0.01642
+v 0.28000 0.10500 0.01700
+v 0.28000 0.10060 0.01642
+v 0.28000 0.09650 0.01472
+v 0.28000 0.09298 0.01202
+v 0.28000 0.09028 0.00850
+v 0.28000 0.08858 0.00440
+v 0.28000 0.08800 0.00000
+v 0.28000 0.08858 -0.00440
+v 0.28000 0.09028 -0.00850
+v 0.28000 0.09298 -0.01202
+v 0.28000 0.09650 -0.01472
+v 0.28000 0.10060 -0.01642
+v 0.28000 0.10500 -0.01700
+v 0.28000 0.10940 -0.01642
+v 0.28000 0.11350 -0.01472
+v 0.28000 0.11702 -0.01202
+v 0.28000 0.11972 -0.00850
+v 0.28000 0.12142 -0.00440
+v 0.28000 0.13100 0.00000
+v 0.28000 0.13011 0.00673
+v 0.28000 0.12752 0.01300
+v 0.28000 0.12338 0.01838
+v 0.28000 0.11800 0.02252
+v 0.28000 0.11173 0.02511
+v 0.28000 0.10500 0.02600
+v 0.28000 0.09827 0.02511
+v 0.28000 0.09200 0.02252
+v 0.28000 0.08662 0.01838
+v 0.28000 0.08248 0.01300
+v 0.28000 0.07989 0.00673
+v 0.28000 0.07900 0.00000
+v 0.28000 0.07989 -0.00673
+v 0.28000 0.08248 -0.01300
+v 0.28000 0.08662 -0.01838
+v 0.28000 0.09200 -0.02252
+v 0.28000 0.09827 -0.02511
+v 0.28000 0.10500 -0.02600
+v 0.28000 0.11173 -0.02511
+v 0.28000 0.11800 -0.02252
+v 0.28000 0.12338 -0.01838
+v 0.28000 0.12752 -0.01300
+v 0.28000 0.13011 -0.00673
+v 0.34000 0.13100 0.00000
+v 0.34000 0.13011 0.00673
+v 0.34000 0.12752 0.01300
+v 0.34000 0.12338 0.01838
+v 0.34000 0.11800 0.02252
+v 0.34000 0.11173 0.02511
+v 0.34000 0.10500 0.02600
+v 0.34000 0.09827 0.02511
+v 0.34000 0.09200 0.02252
+v 0.34000 0.08662 0.01838
+v 0.34000 0.08248 0.01300
+v 0.34000 0.07989 0.00673
+v 0.34000 0.07900 0.00000
+v 0.34000 0.07989 -0.00673
+v 0.34000 0.08248 -0.01300
+v 0.34000 0.08662 -0.01838
+v 0.34000 0.09200 -0.02252
+v 0.34000 0.09827 -0.02511
+v 0.34000 0.10500 -0.02600
+v 0.34000 0.11173 -0.02511
+v 0.34000 0.11800 -0.02252
+v 0.34000 0.12338 -0.01838
+v 0.34000 0.12752 -0.01300
+v 0.34000 0.13011 -0.00673
+v -0.10000 0.12900 0.00000
+v -0.10000 0.12818 0.00621
+v -0.10000 0.12578 0.01200
+v -0.10000 0.12197 0.01697
+v -0.10000 0.11700 0.02078
+v -0.10000 0.11121 0.02318
+v -0.10000 0.10500 0.02400
+v -0.10000 0.09879 0.02318
+v -0.10000 0.09300 0.02078
+v -0.10000 0.08803 0.01697
+v -0.10000 0.08422 0.01200
+v -0.10000 0.08182 0.00621
+v -0.10000 0.08100 0.00000
+v -0.10000 0.08182 -0.00621
+v -0.10000 0.08422 -0.01200
+v -0.10000 0.08803 -0.01697
+v -0.10000 0.09300 -0.02078
+v -0.10000 0.09879 -0.02318
+v -0.10000 0.10500 -0.02400
+v -0.10000 0.11121 -0.02318
+v -0.10000 0.11700 -0.02078
+v -0.10000 0.12197 -0.01697
+v -0.10000 0.12578 -0.01200
+v -0.10000 0.12818 -0.00621
+v -0.05000 0.12900 0.00000
+v -0.05000 0.12818 0.00621
+v -0.05000 0.12578 0.01200
+v -0.05000 0.12197 0.01697
+v -0.05000 0.11700 0.02078
+v -0.05000 0.11121 0.02318
+v -0.05000 0.10500 0.02400
+v -0.05000 0.09879 0.02318
+v -0.05000 0.09300 0.02078
+v -0.05000 0.08803 0.01697
+v -0.05000 0.08422 0.01200
+v -0.05000 0.08182 0.00621
+v -0.05000 0.08100 0.00000
+v -0.05000 0.08182 -0.00621
+v -0.05000 0.08422 -0.01200
+v -0.05000 0.08803 -0.01697
+v -0.05000 0.09300 -0.02078
+v -0.05000 0.09879 -0.02318
+v -0.05000 0.10500 -0.02400
+v -0.05000 0.11121 -0.02318
+v -0.05000 0.11700 -0.02078
+v -0.05000 0.12197 -0.01697
+v -0.05000 0.12578 -0.01200
+v -0.05000 0.12818 -0.00621
+v 0.33900 0.12800 0.00000
+v 0.33900 0.12722 0.00595
+v 0.33900 0.12492 0.01150
+v 0.33900 0.12126 0.01626
+v 0.33900 0.11650 0.01992
+v 0.33900 0.11095 0.02222
+v 0.33900 0.10500 0.02300
+v 0.33900 0.09905 0.02222
+v 0.33900 0.09350 0.01992
+v 0.33900 0.08874 0.01626
+v 0.33900 0.08508 0.01150
+v 0.33900 0.08278 0.00595
+v 0.33900 0.08200 0.00000
+v 0.33900 0.08278 -0.00595
+v 0.33900 0.08508 -0.01150
+v 0.33900 0.08874 -0.01626
+v 0.33900 0.09350 -0.01992
+v 0.33900 0.09905 -0.02222
+v 0.33900 0.10500 -0.02300
+v 0.33900 0.11095 -0.02222
+v 0.33900 0.11650 -0.01992
+v 0.33900 0.12126 -0.01626
+v 0.33900 0.12492 -0.01150
+v 0.33900 0.12722 -0.00595
+v 0.34200 0.12800 0.00000
+v 0.34200 0.12722 0.00595
+v 0.34200 0.12492 0.01150
+v 0.34200 0.12126 0.01626
+v 0.34200 0.11650 0.01992
+v 0.34200 0.11095 0.02222
+v 0.34200 0.10500 0.02300
+v 0.34200 0.09905 0.02222
+v 0.34200 0.09350 0.01992
+v 0.34200 0.08874 0.01626
+v 0.34200 0.08508 0.01150
+v 0.34200 0.08278 0.00595
+v 0.34200 0.08200 0.00000
+v 0.34200 0.08278 -0.00595
+v 0.34200 0.08508 -0.01150
+v 0.34200 0.08874 -0.01626
+v 0.34200 0.09350 -0.01992
+v 0.34200 0.09905 -0.02222
+v 0.34200 0.10500 -0.02300
+v 0.34200 0.11095 -0.02222
+v 0.34200 0.11650 -0.01992
+v 0.34200 0.12126 -0.01626
+v 0.34200 0.12492 -0.01150
+v 0.34200 0.12722 -0.00595
+v -0.10200 0.12500 0.00000
+v -0.10200 0.12432 0.00518
+v -0.10200 0.12232 0.01000
+v -0.10200 0.11914 0.01414
+v -0.10200 0.11500 0.01732
+v -0.10200 0.11018 0.01932
+v -0.10200 0.10500 0.02000
+v -0.10200 0.09982 0.01932
+v -0.10200 0.09500 0.01732
+v -0.10200 0.09086 0.01414
+v -0.10200 0.08768 0.01000
+v -0.10200 0.08568 0.00518
+v -0.10200 0.08500 0.00000
+v -0.10200 0.08568 -0.00518
+v -0.10200 0.08768 -0.01000
+v -0.10200 0.09086 -0.01414
+v -0.10200 0.09500 -0.01732
+v -0.10200 0.09982 -0.01932
+v -0.10200 0.10500 -0.02000
+v -0.10200 0.11018 -0.01932
+v -0.10200 0.11500 -0.01732
+v -0.10200 0.11914 -0.01414
+v -0.10200 0.12232 -0.01000
+v -0.10200 0.12432 -0.00518
+v -0.09900 0.12500 0.00000
+v -0.09900 0.12432 0.00518
+v -0.09900 0.12232 0.01000
+v -0.09900 0.11914 0.01414
+v -0.09900 0.11500 0.01732
+v -0.09900 0.11018 0.01932
+v -0.09900 0.10500 0.02000
+v -0.09900 0.09982 0.01932
+v -0.09900 0.09500 0.01732
+v -0.09900 0.09086 0.01414
+v -0.09900 0.08768 0.01000
+v -0.09900 0.08568 0.00518
+v -0.09900 0.08500 0.00000
+v -0.09900 0.08568 -0.00518
+v -0.09900 0.08768 -0.01000
+v -0.09900 0.09086 -0.01414
+v -0.09900 0.09500 -0.01732
+v -0.09900 0.09982 -0.01932
+v -0.09900 0.10500 -0.02000
+v -0.09900 0.11018 -0.01932
+v -0.09900 0.11500 -0.01732
+v -0.09900 0.11914 -0.01414
+v -0.09900 0.12232 -0.01000
+v -0.09900 0.12432 -0.00518
+v -0.01000 0.07200 -0.01500
+v -0.01000 0.07200 0.01500
+v -0.01000 0.09400 -0.01500
+v -0.01000 0.09400 0.01500
+v 0.01000 0.07200 -0.01500
+v 0.01000 0.07200 0.01500
+v 0.01000 0.09400 -0.01500
+v 0.01000 0.09400 0.01500
+v 0.19000 0.07200 -0.01500
+v 0.19000 0.07200 0.01500
+v 0.19000 0.09400 -0.01500
+v 0.19000 0.09400 0.01500
+v 0.21000 0.07200 -0.01500
+v 0.21000 0.07200 0.01500
+v 0.21000 0.09400 -0.01500
+v 0.21000 0.09400 0.01500
+v 0.09000 0.11800 -0.01000
+v 0.09000 0.11800 0.01000
+v 0.09000 0.13800 -0.01000
+v 0.09000 0.13800 0.01000
+v 0.11000 0.11800 -0.01000
+v 0.11000 0.11800 0.01000
+v 0.11000 0.13800 -0.01000
+v 0.11000 0.13800 0.01000
+v 0.09000 0.09500 0.01500
+v 0.09000 0.09500 0.03500
+v 0.09000 0.11500 0.01500
+v 0.09000 0.11500 0.03500
+v 0.11000 0.09500 0.01500
+v 0.11000 0.09500 0.03500
+v 0.11000 0.11500 0.01500
+v 0.11000 0.11500 0.03500
+o lower_receiver
+usemtl black_polymer
+f 1 2 4 3
+f 5 7 8 6
+f 1 5 6 2
+f 3 4 8 7
+f 1 3 7 5
+f 2 6 8 4
+o upper_receiver
+usemtl black_metal
+f 9 10 12 11
+f 13 15 16 14
+f 9 13 14 10
+f 11 12 16 15
+f 9 11 15 13
+f 10 14 16 12
+o top_rail
+usemtl black_metal
+f 17 18 20 19
+f 21 23 24 22
+f 17 21 22 18
+f 19 20 24 23
+f 17 19 23 21
+f 18 22 24 20
+o handguard
+usemtl black_polymer
+f 25 26 50 49
+f 26 27 51 50
+f 27 28 52 51
+f 28 29 53 52
+f 29 30 54 53
+f 30 31 55 54
+f 31 32 56 55
+f 32 33 57 56
+f 33 34 58 57
+f 34 35 59 58
+f 35 36 60 59
+f 36 37 61 60
+f 37 38 62 61
+f 38 39 63 62
+f 39 40 64 63
+f 40 41 65 64
+f 41 42 66 65
+f 42 43 67 66
+f 43 44 68 67
+f 44 45 69 68
+f 45 46 70 69
+f 46 47 71 70
+f 47 48 72 71
+f 48 25 49 72
+f 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25
+f 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72
+o barrel
+usemtl black_metal
+f 73 74 98 97
+f 74 75 99 98
+f 75 76 100 99
+f 76 77 101 100
+f 77 78 102 101
+f 78 79 103 102
+f 79 80 104 103
+f 80 81 105 104
+f 81 82 106 105
+f 82 83 107 106
+f 83 84 108 107
+f 84 85 109 108
+f 85 86 110 109
+f 86 87 111 110
+f 87 88 112 111
+f 88 89 113 112
+f 89 90 114 113
+f 90 91 115 114
+f 91 92 116 115
+f 92 93 117 116
+f 93 94 118 117
+f 94 95 119 118
+f 95 96 120 119
+f 96 73 97 120
+f 96 95 94 93 92 91 90 89 88 87 86 85 84 83 82 81 80 79 78 77 76 75 74 73
+f 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120
+o muzzle_brake
+usemtl black_metal
+f 121 122 146 145
+f 122 123 147 146
+f 123 124 148 147
+f 124 125 149 148
+f 125 126 150 149
+f 126 127 151 150
+f 127 128 152 151
+f 128 129 153 152
+f 129 130 154 153
+f 130 131 155 154
+f 131 132 156 155
+f 132 133 157 156
+f 133 134 158 157
+f 134 135 159 158
+f 135 136 160 159
+f 136 137 161 160
+f 137 138 162 161
+f 138 139 163 162
+f 139 140 164 163
+f 140 141 165 164
+f 141 142 166 165
+f 142 143 167 166
+f 143 144 168 167
+f 144 121 145 168
+f 144 143 142 141 140 139 138 137 136 135 134 133 132 131 130 129 128 127 126 125 124 123 122 121
+f 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168
+o buffer_tube
+usemtl black_metal
+f 169 170 194 193
+f 170 171 195 194
+f 171 172 196 195
+f 172 173 197 196
+f 173 174 198 197
+f 174 175 199 198
+f 175 176 200 199
+f 176 177 201 200
+f 177 178 202 201
+f 178 179 203 202
+f 179 180 204 203
+f 180 181 205 204
+f 181 182 206 205
+f 182 183 207 206
+f 183 184 208 207
+f 184 185 209 208
+f 185 186 210 209
+f 186 187 211 210
+f 187 188 212 211
+f 188 189 213 212
+f 189 190 214 213
+f 190 191 215 214
+f 191 192 216 215
+f 192 169 193 216
+f 192 191 190 189 188 187 186 185 184 183 182 181 180 179 178 177 176 175 174 173 172 171 170 169
+f 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216
+o stock
+usemtl black_polymer
+f 217 218 220 219
+f 221 223 224 222
+f 217 221 222 218
+f 219 220 224 223
+f 217 219 223 221
+f 218 222 224 220
+o pistol_grip
+usemtl black_polymer
+f 225 226 228 227
+f 229 231 232 230
+f 225 229 230 226
+f 227 228 232 231
+f 225 227 231 229
+f 226 230 232 228
+o magazine
+usemtl black_metal
+f 233 234 236 235
+f 237 239 240 238
+f 233 237 238 234
+f 235 236 240 239
+f 233 235 239 237
+f 234 238 240 236
+o trigger_guard
+usemtl black_metal
+f 241 242 244 243
+f 245 247 248 246
+f 241 245 246 242
+f 243 244 248 247
+f 241 243 247 245
+f 242 246 248 244
+o charging_handle
+usemtl black_metal
+f 249 250 252 251
+f 253 255 256 254
+f 249 253 254 250
+f 251 252 256 255
+f 249 251 255 253
+f 250 254 256 252
+o scope_tube
+usemtl black_metal
+f 257 258 282 281
+f 258 259 283 282
+f 259 260 284 283
+f 260 261 285 284
+f 261 262 286 285
+f 262 263 287 286
+f 263 264 288 287
+f 264 265 289 288
+f 265 266 290 289
+f 266 267 291 290
+f 267 268 292 291
+f 268 269 293 292
+f 269 270 294 293
+f 270 271 295 294
+f 271 272 296 295
+f 272 273 297 296
+f 273 274 298 297
+f 274 275 299 298
+f 275 276 300 299
+f 276 277 301 300
+f 277 278 302 301
+f 278 279 303 302
+f 279 280 304 303
+f 280 257 281 304
+f 280 279 278 277 276 275 274 273 272 271 270 269 268 267 266 265 264 263 262 261 260 259 258 257
+f 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297 298 299 300 301 302 303 304
+o scope_front_bell
+usemtl black_metal
+f 305 306 330 329
+f 306 307 331 330
+f 307 308 332 331
+f 308 309 333 332
+f 309 310 334 333
+f 310 311 335 334
+f 311 312 336 335
+f 312 313 337 336
+f 313 314 338 337
+f 314 315 339 338
+f 315 316 340 339
+f 316 317 341 340
+f 317 318 342 341
+f 318 319 343 342
+f 319 320 344 343
+f 320 321 345 344
+f 321 322 346 345
+f 322 323 347 346
+f 323 324 348 347
+f 324 325 349 348
+f 325 326 350 349
+f 326 327 351 350
+f 327 328 352 351
+f 328 305 329 352
+f 328 327 326 325 324 323 322 321 320 319 318 317 316 315 314 313 312 311 310 309 308 307 306 305
+f 329 330 331 332 333 334 335 336 337 338 339 340 341 342 343 344 345 346 347 348 349 350 351 352
+o scope_eyepiece
+usemtl black_metal
+f 353 354 378 377
+f 354 355 379 378
+f 355 356 380 379
+f 356 357 381 380
+f 357 358 382 381
+f 358 359 383 382
+f 359 360 384 383
+f 360 361 385 384
+f 361 362 386 385
+f 362 363 387 386
+f 363 364 388 387
+f 364 365 389 388
+f 365 366 390 389
+f 366 367 391 390
+f 367 368 392 391
+f 368 369 393 392
+f 369 370 394 393
+f 370 371 395 394
+f 371 372 396 395
+f 372 373 397 396
+f 373 374 398 397
+f 374 375 399 398
+f 375 376 400 399
+f 376 353 377 400
+f 376 375 374 373 372 371 370 369 368 367 366 365 364 363 362 361 360 359 358 357 356 355 354 353
+f 377 378 379 380 381 382 383 384 385 386 387 388 389 390 391 392 393 394 395 396 397 398 399 400
+o scope_lens_front
+usemtl lens_glass
+f 401 402 426 425
+f 402 403 427 426
+f 403 404 428 427
+f 404 405 429 428
+f 405 406 430 429
+f 406 407 431 430
+f 407 408 432 431
+f 408 409 433 432
+f 409 410 434 433
+f 410 411 435 434
+f 411 412 436 435
+f 412 413 437 436
+f 413 414 438 437
+f 414 415 439 438
+f 415 416 440 439
+f 416 417 441 440
+f 417 418 442 441
+f 418 419 443 442
+f 419 420 444 443
+f 420 421 445 444
+f 421 422 446 445
+f 422 423 447 446
+f 423 424 448 447
+f 424 401 425 448
+f 424 423 422 421 420 419 418 417 416 415 414 413 412 411 410 409 408 407 406 405 404 403 402 401
+f 425 426 427 428 429 430 431 432 433 434 435 436 437 438 439 440 441 442 443 444 445 446 447 448
+o scope_lens_rear
+usemtl lens_glass
+f 449 450 474 473
+f 450 451 475 474
+f 451 452 476 475
+f 452 453 477 476
+f 453 454 478 477
+f 454 455 479 478
+f 455 456 480 479
+f 456 457 481 480
+f 457 458 482 481
+f 458 459 483 482
+f 459 460 484 483
+f 460 461 485 484
+f 461 462 486 485
+f 462 463 487 486
+f 463 464 488 487
+f 464 465 489 488
+f 465 466 490 489
+f 466 467 491 490
+f 467 468 492 491
+f 468 469 493 492
+f 469 470 494 493
+f 470 471 495 494
+f 471 472 496 495
+f 472 449 473 496
+f 472 471 470 469 468 467 466 465 464 463 462 461 460 459 458 457 456 455 454 453 452 451 450 449
+f 473 474 475 476 477 478 479 480 481 482 483 484 485 486 487 488 489 490 491 492 493 494 495 496
+o scope_mount_1
+usemtl black_metal
+f 497 498 500 499
+f 501 503 504 502
+f 497 501 502 498
+f 499 500 504 503
+f 497 499 503 501
+f 498 502 504 500
+o scope_mount_2
+usemtl black_metal
+f 505 506 508 507
+f 509 511 512 510
+f 505 509 510 506
+f 507 508 512 511
+f 505 507 511 509
+f 506 510 512 508
+o elevation_turret
+usemtl black_metal
+f 513 514 516 515
+f 517 519 520 518
+f 513 517 518 514
+f 515 516 520 519
+f 513 515 519 517
+f 514 518 520 516
+o windage_turret
+usemtl black_metal
+f 521 522 524 523
+f 525 527 528 526
+f 521 525 526 522
+f 523 524 528 527
+f 521 523 527 525
+f 522 526 528 524
+`;
+const M4_MTL=`newmtl black_metal
+Ka 0.02 0.02 0.02
+Kd 0.04 0.04 0.045
+Ks 0.5 0.5 0.5
+Ns 80
+
+newmtl black_polymer
+Ka 0.02 0.02 0.02
+Kd 0.06 0.06 0.06
+Ks 0.1 0.1 0.1
+Ns 20
+
+newmtl lens_glass
+Ka 0 0 0.05
+Kd 0.05 0.1 0.25
+Ks 0.9 0.9 0.9
+Ns 200
+d 0.8
+`;
+let M4_PROTO=null,M4_TH={};
+function m4Build(){
+ const T=THREE;if(M4_PROTO)return M4_PROTO.clone(true);
+ const mats={};let cur=null;
+ M4_MTL.split("\n").forEach(l=>{const a=l.trim().split(/\s+/);if(a[0]==="newmtl"){cur=mats[a[1]]={}}else if(cur&&a.length>1){cur[a[0]]=a.slice(1).map(Number)}});
+ const V=[],G={};let um="black_metal";
+ M4_OBJ.split("\n").forEach(l=>{const a=l.trim().split(/\s+/);
+  if(a[0]==="v")V.push([+a[1],+a[2],+a[3]]);
+  else if(a[0]==="usemtl")um=a[1];
+  else if(a[0]==="f"){const ix=a.slice(1).map(s=>parseInt(s,10)-1),P=G[um]||(G[um]=[]);for(let i=1;i<ix.length-1;i++)[ix[0],ix[i],ix[i+1]].forEach(j=>P.push(V[j][0],V[j][1],V[j][2]))}});
+ const grp=new T.Group();
+ for(const n in G){const m=mats[n]||{Kd:[.05,.05,.05]},kd=m.Kd||[.05,.05,.05],ks=m.Ks||[.3,.3,.3];
+  const mt=new T.MeshPhongMaterial({color:new T.Color(kd[0],kd[1],kd[2]),specular:new T.Color(ks[0]*.6,ks[1]*.6,ks[2]*.6),shininess:m.Ns?m.Ns[0]:40,transparent:!!(m.d&&m.d[0]<1),opacity:m.d?m.d[0]:1});
+  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(G[n],3));g.computeVertexNormals();grp.add(new T.Mesh(g,mt))}
+ M4_PROTO=grp;return grp.clone(true)}
+function m4Thumb(w,h){
+ const key=w+"x"+h;if(M4_TH[key])return M4_TH[key];
+ try{const T=THREE,r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(w,h,false);
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,w/h,.01,10);cam.position.set(.05,.2,1.25);cam.lookAt(0,0,0);
+  sc.add(new T.HemisphereLight(0xffffff,0x7788bb,1.2));const d=new T.DirectionalLight(0xffffff,1.3);d.position.set(1,1.5,1.2);sc.add(d);const d2=new T.DirectionalLight(0x88aaff,.8);d2.position.set(-1,.4,-1);sc.add(d2);
+  const pv=new T.Group(),g=m4Build();pv.add(g);pv.rotation.y=-.45;pv.rotation.x=.1;sc.add(pv);r.render(sc,cam);
+  const u=r.domElement.toDataURL("image/png");r.dispose();try{r.forceContextLoss()}catch(e){}M4_TH[key]=u;return u}catch(e){return ""}}
+async function wvStart(){
+ const c=document.getElementById("wvc");if(!c)return;
+ try{await loadThree()}catch(e){return}
+ const T=THREE,w=c.clientWidth||320,h=c.clientHeight||190;
+ const r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(w,h,false);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(32,w/h,.01,10);cam.position.set(0,.05,1.2);cam.lookAt(0,0,0);
+ sc.add(new T.HemisphereLight(0xffffff,0x7788bb,1.2));const d=new T.DirectionalLight(0xffffff,1.3);d.position.set(1,1.5,1.2);sc.add(d);const d2=new T.DirectionalLight(0x88aaff,.8);d2.position.set(-1,.4,-1);sc.add(d2);
+ const pv=new T.Group(),g=m4Build();g.position.x=-.02;pv.add(g);pv.rotation.y=-.5;pv.rotation.x=.12;sc.add(pv);
+ let drag=null,idle=0;
+ c.style.touchAction="none";
+ c.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};try{c.setPointerCapture(e.pointerId)}catch(_){}};
+ c.onpointermove=e=>{if(!drag)return;pv.rotation.y+=(e.clientX-drag.x)*.012;pv.rotation.x=Math.max(-1.3,Math.min(1.3,pv.rotation.x+(e.clientY-drag.y)*.01));drag={x:e.clientX,y:e.clientY}};
+ c.onpointerup=c.onpointercancel=()=>{drag=null;idle=0};
+ const sm=document.getElementById("wvs");if(sm)sm.src=m4Thumb(300,130);
+ (function loop(){if(!document.body.contains(c)){r.dispose();try{r.forceContextLoss()}catch(e){}return}
+  requestAnimationFrame(loop);if(!drag){if(++idle>90)pv.rotation.y+=.008}r.render(sc,cam)})()}
+
 /* ===== GAMESET SHOOTER · Cho'l xaritasi =====
    START: yolg'iz bosilsa 1v1, jamoada bosilsa jamoa kattaligicha (2v2, 3v3 ...).
    Raund 5 daqiqa, undan keyin zona yopiladi. 7 raund yoki birinchi bo'lib 4 ball.
    Qurollar keyingi yangilanishda. Hozir raqiblar va jamoadoshlar BOT (server ulanmagan). */
 (function(){
-const K={ROUND:/shfast/.test(location.search)?12:300,ZONE:100,WARM:4,WIN:4,ROUNDS:7,SP:7.6,JV:11.5,GR:32,HW:.36,PH:2.3,ST:.62,CAGE:15,RUN:1.5};
-const X={on:false,busy:false,built:false,keys:{},joy:{x:0,y:0},jump:false,yaw:-Math.PI/2,pitch:.55,dist:9,P:[],score:[0,0],round:0,st:"",mt:0,t:0,zt:0,zf:0,zOn:false,gw:800,gh:360,rot:false,myT:0,isHost:true,mm:null,run:false,snapT:0,dirty:0};
+const K={ROUND:/shfast/.test(location.search)?12:300,ZONE:100,WARM:15,WIN:4,ROUNDS:7,SP:7.6,JV:11.5,GR:32,HW:.36,PH:2.3,ST:.62,CAGE:15,RUN:1.5,DMG:20,HEAD:2.2,RATE:.11,MAG:30,RLT:2.2,PRICE:1900,INCOME:2000,XP:100};
+const X={on:false,busy:false,built:false,keys:{},joy:{x:0,y:0},jump:false,yaw:-Math.PI/2,pitch:.55,dist:9,P:[],score:[0,0],round:0,st:"",mt:0,t:0,zt:0,zf:0,zOn:false,gw:800,gh:360,rot:false,myT:0,isHost:true,mm:null,run:false,snapT:0,dirty:0,fire:false,ammo:30,fcd:0,rl:0,hurt:0,hitm:0};
 const NAMES=["Bobur","Sardor","Jasur","Dilshod","Anvar","Otabek","Aziz","Timur","Rustam","Sherzod","Nodir","Ulug‘bek"];
 const SKULL='<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2C7 2 4 5.5 4 9.5c0 2.6 1.3 4.6 3 5.8V19h3v-2h1v2h2v-2h1v2h3v-3.7c1.7-1.2 3-3.2 3-5.8C20 5.5 17 2 12 2z"/><circle cx="8.6" cy="10" r="2.1" fill="#000"/><circle cx="15.4" cy="10" r="2.1" fill="#000"/><path d="M11 13.4l1-1.5 1 1.5z" fill="#000"/></svg>';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -4251,7 +5227,7 @@ function mk(team,o){
  const T=THREE,g=makeChar(o.g,{});g.rotation.order="YXZ";
  const ring=new T.Mesh(new T.RingGeometry(.62,.82,24),new T.MeshBasicMaterial({color:team===X.myT?0x22d3ee:0xf43f5e,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
  X.sc.add(g);
- const p=Object.assign({i:X.P.length,team,g3:g,ring,x:0,y:0,z:0,tx:0,ty:0,tz:0,tr:0,vx:0,vy:0,vz:0,gr:true,ry:0,hp:100,alive:true,kills:0,dmg:0,fall:0,mv:false,air:false,spd:o.me?1:.84+Math.random()*.14,
+ const p=Object.assign({i:X.P.length,team,g3:g,ring,x:0,y:0,z:0,tx:0,ty:0,tz:0,tr:0,vx:0,vy:0,vz:0,gr:true,ry:0,hp:100,alive:true,kills:0,dmg:0,fall:0,coin:0,wp:false,gun:null,mv:false,air:false,spd:o.me?1:.84+Math.random()*.14,
   ai:{tx:0,tz:0,wt:0,ck:.6,lx:0,lz:0,av:0,ang:0,jmp:false}},o);
  X.P.push(p);if(o.me)X.me=p;return p}
 function setupMatch(m){
@@ -4290,12 +5266,16 @@ function recv(f,d){
  if(!X.on||!X.P.length||!d)return;
  const p=X.P.find(q=>q.id===f);
  switch(d.k){
- case"p":if(p&&!p.me){p.tx=d.x;p.ty=d.y;p.tz=d.z;p.tr=d.r;p.mv=!!d.v;p.air=!d.j;p.hp=d.h;if(d.d!=null)p.dmg=d.d;if(p.hp<=0&&p.alive)kill(p)}break;
- case"b":if(!X.isHost)d.a.forEach(a=>{const q=X.P[a[0]];if(q&&q.bot){q.tx=a[1];q.ty=a[2];q.tz=a[3];q.tr=a[4];q.mv=!!a[5];q.air=!a[6];q.hp=a[7];if(q.hp<=0&&q.alive)kill(q)}});break;
+ case"p":if(p&&!p.me){p.tx=d.x;p.ty=d.y;p.tz=d.z;p.tr=d.r;p.mv=!!d.v;p.air=!d.j;p.hp=d.h;if(d.d!=null)p.dmg=d.d;if(p.hp<=0&&p.alive)killLocal(p)}break;
+ case"b":if(!X.isHost)d.a.forEach(a=>{const q=X.P[a[0]];if(q&&q.bot){q.tx=a[1];q.ty=a[2];q.tz=a[3];q.tr=a[4];q.mv=!!a[5];q.air=!a[6];q.hp=a[7];if(q.hp<=0&&q.alive)killLocal(q)}});break;
  case"s":if(!X.isHost)applySnap(d);break;
- case"d":if(p&&p.alive)kill(p);break;
+ case"d":{const v=d.i!=null?X.P[d.i]:p;if(v&&v.alive)killLocal(v,d.by)}break;
+ case"h":if(d.dm>0&&d.dm<=60){if(X.me&&d.t===X.me.id)dealDmg(X.me,d.dm,d.by);else if(X.isHost){const q=X.P.find(q=>q.id===d.t);if(q&&q.bot)dealDmg(q,d.dm,d.by)}}break;
+ case"f":tracer(d.o,d.e);break;
+ case"w":{const v=d.i!=null?X.P[d.i]:p;if(v&&!v.wp){v.wp=true;v.coin-=K.PRICE;gunSync(v)}}break;
  case"e":if(p){const g=p.g3;try{if(g.userData.em)emoteStop(g);if(d.id&&EMO[d.id]){emoteStart(g,d.id,X.mt);p.emT=X.mt}}catch(e){}}break;
- case"left":if(p){p.gone=true;if(p.alive)kill(p);p.g3.visible=false}break}}
+ case"left":if(p){p.gone=true;if(p.alive)killLocal(p);p.g3.visible=false}break}}
+const wmask=()=>{let a=0;X.P.forEach((p,i)=>{if(p.wp)a|=1<<i});return a};
 const mask=()=>{let a=0;X.P.forEach((p,i)=>{if(p.alive)a|=1<<i});return a};
 function applySnap(d){
  if(!X.P.length)return;
@@ -4303,18 +5283,103 @@ function applySnap(d){
  X.score=d.sc.slice();X.t=d.t;X.zt=d.zt;X.zf=Math.min(1,X.zt/K.ZONE);
  if(d.st!==X.st)setSt(d.st,d.rw);
  if(d.st==="warm")X.wt=d.w;
- X.P.forEach((p,i)=>{if(p.alive&&!((d.a>>i)&1))kill(p)})}
+ X.P.forEach((p,i)=>{if(p.alive&&!((d.a>>i)&1))killLocal(p);if(d.kl&&d.kl[i]!=null)p.kills=d.kl[i];if(!p.me&&d.wk!=null){const w=!!((d.wk>>i)&1);if(p.wp!==w){p.wp=w;gunSync(p)}}})}
+
+/* ---------- qurol, otish, do'kon ---------- */
+const BOXH=2.65,r2=v=>+v.toFixed(2),r3=a=>a.map(r2);
+function wrapGun(){const T=THREE,w=new T.Group(),g=m4Build();g.scale.setScalar(1.45);g.rotation.y=-Math.PI/2;w.add(g);w.position.set(.12,1.4,.62);return w}
+function gunSync(p){if(!p.gun){if(!p.wp)return;p.gun=wrapGun();p.g3.add(p.gun)}p.gun.visible=!!(p.wp&&p.alive)}
+function rayBox(o,d,k){let t0=0,t1=1e9;
+ for(let a=0;a<3;a++){const lo=k[a*2],hi=k[a*2+1],oo=o[a],dd=d[a];
+  if(Math.abs(dd)<1e-9){if(oo<lo||oo>hi)return -1}
+  else{let u=(lo-oo)/dd,v=(hi-oo)/dd;if(u>v){const s=u;u=v;v=s}if(u>t0)t0=u;if(v<t1)t1=v;if(t0>t1)return -1}}
+ return t0}
+function rayWorld(o,d,max){let best=max;
+ for(let i=0;i<COL.length;i++){const k=COL[i];if(k[7])continue;const t=rayBox(o,d,k);if(t>=0&&t<best)best=t}
+ for(let s=1;s<best;s+=1){if(o[1]+d[1]*s<ground(o[0]+d[0]*s,o[2]+d[2]*s)){best=s;break}}
+ return best}
+function rayShot(o,d,max,sh){const tw=rayWorld(o,d,max);let t=tw,hp=null,head=false;
+ for(const q of X.P){if(!q.alive||q.gone||q===sh||q.team===sh.team)continue;
+  const tt=rayBox(o,d,[q.x-.45,q.x+.45,q.y,q.y+BOXH,q.z-.45,q.z+.45]);
+  if(tt>=0&&tt<t){t=tt;hp=q;head=o[1]+d[1]*tt>q.y+1.85}}
+ return{t,p:hp,head}}
+const nrm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+/* o'qlar izi */
+function tracer(a,b){
+ if(!X.trc){const T=THREE;X.trc=[];for(let i=0;i<10;i++){const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(new Float32Array(6),3));const l=new T.Line(g,new T.LineBasicMaterial({color:0xfde047}));l.frustumCulled=false;l.visible=false;X.sc.add(l);X.trc.push({l,t:0})}X.ti=0}
+ const e=X.trc[X.ti++%X.trc.length];e.l.geometry.attributes.position.array.set([a[0],a[1],a[2],b[0],b[1],b[2]]);e.l.geometry.attributes.position.needsUpdate=true;e.l.visible=true;e.t=.07}
+function dealDmg(p,dm,by){if(!p.alive)return;p.hp-=dm;p.dmg+=dm;if(p.me)X.hurt=.25;if(p.hp<=0)kill(p,by)}
+function sendHit(t,dm,byId){if(t.me||(t.bot&&X.isHost))dealDmg(t,dm,byId);else ssend({k:"h",t:t.id,dm:Math.round(dm),by:byId})}
+function startReload(){if(X.rl>0||X.ammo>=K.MAG)return;X.rl=K.RLT}
+function aimMe(me){
+ const fy=[-Math.sin(X.yaw),-Math.cos(X.yaw)],o=[me.x,me.y+1.55,me.z];let best=null,ba=.13;
+ for(const q of X.P){if(!q.alive||q.gone||q.team===me.team)continue;const dx=q.x-me.x,dz=q.z-me.z,dist=Math.hypot(dx,dz);if(dist<1||dist>70)continue;
+  const ang=Math.acos(cl((dx*fy[0]+dz*fy[1])/dist,-1,1));if(ang<ba){ba=ang;best=q}}
+ if(best)return{o,dir:nrm([best.x-o[0],best.y+1.3-o[1],best.z-o[2]])};
+ const el=(.3-X.pitch)*.8,c=Math.cos(el);return{o,dir:[fy[0]*c,Math.sin(el),fy[1]*c]}}
+function fireMe(){
+ const me=X.me,a=aimMe(me),sp=me.mv?.022:.007;
+ const d=nrm([a.dir[0]+(Math.random()-.5)*sp,a.dir[1]+(Math.random()-.5)*sp,a.dir[2]+(Math.random()-.5)*sp]);
+ const res=rayShot(a.o,d,120,me),end=[a.o[0]+d[0]*res.t,a.o[1]+d[1]*res.t,a.o[2]+d[2]*res.t];
+ const f=[Math.sin(me.ry),Math.cos(me.ry)],mz=[me.x+f[0]*1.2,me.y+1.5,me.z+f[1]*1.2];
+ tracer(mz,end);ssend({k:"f",o:r3(mz),e:r3(end)});
+ if(res.p){sendHit(res.p,res.head?K.DMG*K.HEAD:K.DMG,me.id);X.hitm=.18}
+ X.ammo--;X.fcd=K.RATE;X.pitch=cl(X.pitch-.003,.08,1.3);if(X.ammo<=0)startReload()}
+function botShoot(p,dt){
+ if(!p.wp||X.st!=="play")return;p.ai.fc=(p.ai.fc||0)-dt;if(p.ai.fc>0)return;
+ let best=null,bd=1e9;for(const q of X.P){if(!q.alive||q.gone||q.team===p.team)continue;const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd&&d<42){best=q;bd=d}}
+ if(!best)return;
+ const o=[p.x,p.y+1.6,p.z],e=[best.x,best.y+1.3,best.z],dd=nrm([e[0]-o[0],e[1]-o[1],e[2]-o[2]]),dist=Math.hypot(e[0]-o[0],e[1]-o[1],e[2]-o[2]);
+ if(rayWorld(o,dd,dist)<dist-1)return;
+ p.ai.fc=.38+Math.random()*.3;p.ry=Math.atan2(dd[0],dd[2]);
+ const f=[Math.sin(p.ry),Math.cos(p.ry)],mz=[p.x+f[0]*1.2,p.y+1.5,p.z+f[1]*1.2],hitp=Math.random()<.38;
+ const end=hitp?e:[e[0]+(Math.random()-.5)*5,e[1]+(Math.random()-.5)*3,e[2]+(Math.random()-.5)*5];
+ tracer(mz,end);ssend({k:"f",o:r3(mz),e:r3(end)});
+ if(hitp){const dm=Math.random()<.12?24:12;if(best.me||best.bot)dealDmg(best,dm,p.id);else ssend({k:"h",t:best.id,dm,by:p.id})}}
+function kill(p,by){if(!p.alive)return;killLocal(p,by);ssend({k:"d",by,i:p.bot?p.i:undefined})}
+function killLocal(p,by){
+ if(!p.alive)return;p.hp=0;p.alive=false;p.fall=0;p.ring.visible=false;
+ const kp=by!=null?X.P.find(q=>q.id===by):null;
+ if(kp&&kp.team!==p.team){kp.kills++;if(kp.me)giveXP(K.XP)}}
+async function giveXP(n){
+ xpFloat("+"+n+" XP");
+ try{if(typeof netInit!=="function")return;await netInit();const p=PK.prof;if(!p||typeof p.xp!=="number")return;p.xp+=n;let up=0;while(p.lv<MAXLV&&p.xp>=lvNeed(p.lv)){p.xp-=lvNeed(p.lv);p.lv++;up++}queueSave();if(up)xpFloat("LEVEL "+p.lv+"!")}catch(e){}}
+function xpFloat(t){const e=document.createElement("div");e.className="shxp";e.textContent=t;const h=$("#sh");if(h&&h.appendChild)h.appendChild(e);setTimeout(()=>{try{e.remove()}catch(x){}},1600)}
+/* do'kon */
+function shopOpen(){if(X.st!=="warm"||!X.me||!X.me.alive)return;shopRender();$("#shshop").hidden=false}
+function shopClose(){$("#shshop").hidden=true}
+function shopRender(){
+ const me=X.me,own=me.wp,aff=me.coin>=K.PRICE;
+ $("#shshop").innerHTML=`<div class="shsp" onclick="event.stopPropagation()"><div class="shsph"><b>DO‘KON</b><span>🪙 ${me.coin}</span><button onclick="shShop(0)">✕</button></div><div class="shspi"><img src="${m4Thumb(240,104)}" alt=""><div><b>M4A7</b><small>Avtomat · ${K.MAG} o‘q · optik nishon</small><em>🪙 ${K.PRICE}</em></div><button class="btn" ${own||!aff?"disabled":""} onclick="shBuy()">${own?"Sotib olingan":aff?"Sotib olish":"Tanga yetmaydi"}</button></div><small>Har raundda ${K.INCOME} tanga beriladi. Kill uchun tanga emas, XP beriladi. Yiqilsangiz qurol yo‘qoladi.</small></div>`}
+function buy(){
+ const me=X.me;if(!me||X.st!=="warm"||!me.alive||me.wp||me.coin<K.PRICE)return;
+ me.coin-=K.PRICE;me.wp=true;X.ammo=K.MAG;X.rl=0;ssend({k:"w"});gunSync(me);shopRender();hudTick(true)}
+/* sozlamalar */
+const SET=(()=>{let s={};try{s=JSON.parse(localStorage.getItem("gsSh")||"{}")}catch(e){}return Object.assign({sens:1,hs:1,ho:1,mm:true,q:1},s)})();
+const QPR=[.7,1,1.5];
+function setVars(){const ov=$("#sh");if(!ov||!ov.style||!ov.style.setProperty)return;ov.style.setProperty("--hs",SET.hs);ov.style.setProperty("--ho",SET.ho);const m=$("#shmm");if(m&&m.style)m.style.display=SET.mm?"":"none"}
+function setSave(){try{localStorage.setItem("gsSh",JSON.stringify(SET))}catch(e){}}
+function setPut(k,v){if(k==="mm")SET.mm=!SET.mm;else if(k==="q")SET.q=+v;else SET[k]=+v;setSave();setVars();if(X.r)layout();if(k==="mm"||k==="q")setOpen()}
+function setOpen(){
+ const row=(l,k,mn,mx,st)=>`<label class="shsr"><span>${l} <b>${(+SET[k]).toFixed(2)}</b></span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${SET[k]}" oninput="shSet('${k}',this.value);this.previousElementSibling.lastElementChild.textContent=(+this.value).toFixed(2)"></label>`;
+ $("#shset").innerHTML=`<div class="shsp shsetp" onclick="event.stopPropagation()"><div class="shsph"><b>SOZLAMALAR</b><button onclick="shSetClose()">✕</button></div>
+ <h5>Sezgirlik</h5>${row("Kamera sezgirligi","sens",.5,2,.05)}
+ <h5>HUD</h5>${row("Tugmalar o‘lchami","hs",.8,1.3,.05)}${row("Tugmalar shaffofligi","ho",.4,1,.05)}<div class="shsr"><span>Minikarta</span><button class="shtg ${SET.mm?"on":""}" onclick="shSet('mm')">${SET.mm?"Yoqilgan":"O‘chiq"}</button></div>
+ <h5>Grafika</h5><div class="shseg">${["Past","O‘rta","Yuqori"].map((n,i)=>`<button class="${SET.q===i?"on":""}" onclick="shSet('q',${i})">${n}</button>`).join("")}</div>
+ <button class="btn shexit" onclick="shAsk()">Chiqish</button></div>`;$("#shset").hidden=false}
 
 /* ---------- raund ---------- */
 function newRound(r,wt){
+ if(r>1)X.P.forEach(p=>{if(!p.alive)p.wp=false});X.P.forEach(p=>{p.coin+=K.INCOME;gunSync(p)});if(X.isHost)X.P.forEach(p=>{if(p.bot&&!p.wp&&p.coin>=K.PRICE){p.coin-=K.PRICE;p.wp=true}});X.ammo=K.MAG;X.rl=0;X.fire=false;
  X.round=r;X.st="";X.wt=wt==null?K.WARM:wt;X.t=K.ROUND;X.zt=0;X.zf=0;X.zOn=false;X.lc=-1;X.rw=-1;
- placeAll();zoneVis();X.yaw=X.myT?Math.PI/2:-Math.PI/2;X.pitch=.5;
+ placeAll();zoneVis();X.yaw=X.myT?Math.PI/2:-Math.PI/2;X.pitch=.35;
  hudBuild();setSt("warm");hudTick(true);$("#shov").hidden=true;X.snapT=0;X.dirty=1}
 function setSt(st,w){
  if(X.st===st)return;X.st=st;X.dirty=1;
  if(X.cages)X.cages.forEach(c=>c.visible=st==="warm");
- if(st==="play")ban("<b>BOSHLANDI!</b>",900);
- if(st==="rend"){X.rt=3.4;X.rw=w;
+ if(st==="play"){ban("<b>BOSHLANDI!</b>",900);shopClose()}
+ if(st==="warm"&&X.me&&!X.me.wp)shopOpen();
+ if(st==="rend"){X.rt=3.4;X.rw=w;X.P.forEach(p=>{if(!p.alive)p.wp=false;gunSync(p)});
   ban(w===X.myT?'<b class="g">RAUND SIZNIKI</b><small>Jamoangizga +1 ball</small>':w>=0?'<b class="r">RAUND YUTQAZILDI</b><small>Raqibga +1 ball</small>':'<b>DURANG</b><small>Bu raundda ball berilmadi</small>',3200)}
  if(st==="end"){X.rw=w;endScreen(w)}
  hudTick(true)}
@@ -4326,7 +5391,6 @@ function endScreen(w){
  const mine=X.score[X.myT],th=X.score[1-X.myT],o=$("#shend");o.hidden=false;
  const cls=w===X.myT?"g":w>=0?"r":"";
  o.innerHTML=`<div class="shendb"><h2 class="${cls}">${w===X.myT?"G‘ALABA!":w>=0?"MAG‘LUBIYAT":"DURANG"}</h2><div class="shendsc"><b class="a">${mine}</b><span>:</span><b class="b">${th}</b></div><small>${X.round} raund o‘ynaldi</small><button class="btn" onclick="shExit()">Lobbiga qaytish</button></div>`}
-function kill(p){p.hp=0;p.alive=false;p.fall=0;p.ring.visible=false;if(p.me)ssend({k:"d"})}
 
 /* ---------- botlar ---------- */
 function route(p){const ax=Math.abs(p.x),sx=p.x<0?-1:1,zs=p.z<0?-1:1;
@@ -4361,7 +5425,7 @@ function bind(){
   if(e.pointerId===jid){let dx=x-jo.x,dy=y-jo.y;const l=Math.hypot(dx,dy),m=Math.min(l,50);if(l>0){dx*=m/l;dy*=m/l}kn.style.transform=`translate(${dx}px,${dy}px)`;X.joy.x=dx/50;X.joy.y=-dy/50;return}
   const p=ptr.get(e.pointerId);if(!p)return;
   if(ptr.size>=2){const o=[...ptr.entries()].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(x-o.x,y-o.y);if(d1>0)X.dist=cl(X.dist*d0/d1,4,16)}
-  else{const k=typeof camK==="function"?camK():1;X.yaw-=(x-p.x)*.006*k;X.pitch=cl(X.pitch+(y-p.y)*.005*k,.08,1.3)}
+  else{const k=typeof camK==="function"?camK():1;X.yaw-=(x-p.x)*.006*k*SET.sens;X.pitch=cl(X.pitch+(y-p.y)*.005*k*SET.sens,.08,1.3)}
   p.x=x;p.y=y});
  const up=e=>{if(e.pointerId===jid){jid=null;X.joy.x=X.joy.y=0;jb.style.display="none"}ptr.delete(e.pointerId)};
  host.addEventListener("pointerup",up);host.addEventListener("pointercancel",up);
@@ -4369,16 +5433,20 @@ function bind(){
  const hold=(id,on,off)=>{const b=$(id);b.addEventListener("pointerdown",e=>{e.stopPropagation();b.classList.add("on");on()});const r=()=>{b.classList.remove("on");off&&off()};b.addEventListener("pointerup",r);b.addEventListener("pointercancel",r);b.addEventListener("pointerleave",r)};
  hold("#shjump",()=>{X.jump=true});
  hold("#shrun",()=>{X.run=true},()=>{X.run=false});
+ hold("#shfire",()=>{X.fire=true},()=>{X.fire=false});
+ $("#shrl").addEventListener("click",e=>{e.stopPropagation();startReload()});
+ $("#shshopb").addEventListener("click",e=>{e.stopPropagation();shopOpen()});
  $("#shcam").addEventListener("click",e=>{e.stopPropagation();if(X.me){X.yaw=X.me.ry+Math.PI;X.pitch=.5}});
  $("#shemb").addEventListener("click",e=>{e.stopPropagation();emoOpen()});
- addEventListener("keydown",e=>{if(!X.on)return;X.keys[e.code]=1;if(e.code==="Space"){X.jump=true;e.preventDefault()}if(e.code==="ShiftLeft")X.run=true;if(e.code==="KeyM")mapToggle()});
- addEventListener("keyup",e=>{X.keys[e.code]=0;if(e.code==="ShiftLeft")X.run=false});
+ addEventListener("keydown",e=>{if(!X.on)return;X.keys[e.code]=1;if(e.code==="Space"){X.jump=true;e.preventDefault()}if(e.code==="ShiftLeft")X.run=true;if(e.code==="KeyM")mapToggle();if(e.code==="KeyR")startReload();if(e.code==="KeyF"||e.code==="KeyB")shopOpen();if(e.code==="KeyE"||e.code==="Enter")X.fire=true});
+ addEventListener("keyup",e=>{X.keys[e.code]=0;if(e.code==="ShiftLeft")X.run=false;if(e.code==="KeyE"||e.code==="Enter")X.fire=false});
  addEventListener("resize",()=>{if(X.on)layout()});addEventListener("orientationchange",()=>{if(X.on)setTimeout(layout,250)})}
 function layout(){
  const ov=$("#sh"),port=innerHeight>innerWidth;X.rot=port;
  ov.style.cssText=port?`inset:auto;left:0;top:0;width:${innerHeight}px;height:${innerWidth}px;transform-origin:0 0;transform:translateX(${innerWidth}px) rotate(90deg)`:"";
  const w=port?innerHeight:innerWidth,h=port?innerWidth:innerHeight;X.gw=w;X.gh=h;
- if(X.r){X.r.setPixelRatio(Math.min(devicePixelRatio||1,1.5));X.r.setSize(w,h);X.cam.aspect=w/h;X.cam.updateProjectionMatrix()}}
+ setVars();
+ if(X.r){X.r.setPixelRatio(Math.min(devicePixelRatio||1,QPR[SET.q]||1));X.r.setSize(w,h);X.cam.aspect=w/h;X.cam.updateProjectionMatrix()}}
 
 /* ---------- emotsa ---------- */
 function emoOpen(){
@@ -4401,6 +5469,7 @@ function hudTick(force){
  set("shsa",String(X.score[X.myT]));set("shsb",String(X.score[1-X.myT]));
  const tm=$("#shtm");if(tm){const s=Math.max(0,Math.ceil(X.t)),t=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(tm.textContent!==t)tm.textContent=t;tm.classList.toggle("z",X.zOn)}
  set("shrd","RAUND "+X.round+" / "+K.ROUNDS+" · "+K.WIN+" tagacha");
+ {const me=X.me;if(me){set("shinfo","🪙 "+me.coin+" · "+(me.wp?"M4A7 "+(X.rl>0?"…":X.ammo)+"/∞":"Qurolsiz"));const sb=$("#shshopb");if(sb)sb.hidden=!(X.st==="warm"&&me.alive);const ch=$("#shxh");if(ch){ch.hidden=!(me.wp&&me.alive&&X.st==="play");ch.classList.toggle("hit",X.hitm>0)}}}
  for(const p of X.P){const e=document.getElementById("shav"+p.i);if(!e)continue;e.classList.toggle("dead",!p.alive);const h=document.getElementById("shhp"+p.i);if(h)h.style.width=Math.max(0,p.hp)+"%"}}
 let banT=0;
 function ban(html,ms){const e=$("#shban");e.innerHTML=html;e.hidden=false;clearTimeout(banT);if(ms)banT=setTimeout(()=>{e.hidden=true},ms)}
@@ -4445,12 +5514,19 @@ function tick(dt){
    if(p.me){mx=mv.mx*run;mz=mv.mz*run;jump=X.jump}else{const b=botCtl(p,dt);mx=b.mx;mz=b.mz;jump=b.jump}
    step(p,dt,mx,mz,jump);
    if(X.st==="warm"){const h=K.CAGE/2-.5;p.x=cl(p.x,p.sx-h,p.sx+h);p.z=cl(p.z,-8,8)}
-   const sp=Math.hypot(p.vx,p.vz);if(sp>.5){let d=Math.atan2(p.vx,p.vz)-p.ry;d=Math.atan2(Math.sin(d),Math.cos(d));p.ry+=d*Math.min(1,14*dt)}
+   const sp=Math.hypot(p.vx,p.vz);
+   if(p.me&&X.fire&&p.wp&&X.st==='play'){let d=Math.atan2(-Math.sin(X.yaw),-Math.cos(X.yaw))-p.ry;d=Math.atan2(Math.sin(d),Math.cos(d));p.ry+=d*Math.min(1,22*dt)}
+   else if(sp>.5){let d=Math.atan2(p.vx,p.vz)-p.ry;d=Math.atan2(Math.sin(d),Math.cos(d));p.ry+=d*Math.min(1,14*dt)}
    p.mv=sp>.8&&p.gr;p.air=!p.gr;
+   if(!p.me&&X.st==='play')botShoot(p,dt);
    if(p.me&&sp>2&&p.g3.userData.em&&X.mt-(p.emT||0)>.5){emoteStop(p.g3);ssend({k:"e",id:""})}}
   else{const k=Math.min(1,12*dt);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;p.z+=(p.tz-p.z)*k;let d=p.tr-p.ry;d=Math.atan2(Math.sin(d),Math.cos(d));p.ry+=d*k;
    if(p.mv&&p.g3.userData.em&&X.mt-(p.emT||0)>.6)emoteStop(p.g3)}}
  X.jump=false;
+ if(X.fcd>0)X.fcd-=dt;if(X.hurt>0)X.hurt-=dt;if(X.hitm>0)X.hitm-=dt;
+ if(X.rl>0){X.rl-=dt;if(X.rl<=0){X.rl=0;X.ammo=K.MAG}}
+ {const me=X.me;if(me&&me.alive&&me.wp&&X.st==="play"&&X.fire&&X.fcd<=0&&X.rl<=0&&X.ammo>0)fireMe()}
+ if(X.st!=="warm"&&!$("#shshop").hidden)shopClose();
  if(X.st==="play"){
   if(X.t>0)X.t-=dt;
   if(X.t<=0&&!X.zOn){X.zOn=true;ban("<b class=\"r\">ZONA YAQINLASHMOQDA!</b><small>Xavfsiz joyga — xarita markaziga yuring</small>",2800)}
@@ -4470,7 +5546,7 @@ function tick(dt){
   X.poseT=(X.poseT||0)-dt;const me=X.me;
   if(me&&me.alive&&X.poseT<=0){X.poseT=.083;const f=v=>+v.toFixed(2);ssend({k:"p",x:f(me.x),y:f(me.y),z:f(me.z),r:f(me.ry),v:me.mv?1:0,j:me.gr?1:0,h:Math.round(me.hp),d:Math.round(me.dmg)})}
   if(host){X.botT=(X.botT||0)-dt;if(X.botT<=0){X.botT=.1;const a=[];X.P.forEach((p,i)=>{if(p.bot&&!p.gone){const f=v=>+v.toFixed(2);a.push([i,f(p.x),f(p.y),f(p.z),f(p.ry),p.mv?1:0,p.gr?1:0,Math.round(p.hp)])}});if(a.length)ssend({k:"b",a})}
-   X.snapT-=dt;if(X.dirty||X.snapT<=0){X.snapT=.25;X.dirty=0;ssend({k:"s",r:X.round,st:X.st,t:+X.t.toFixed(1),zt:+X.zt.toFixed(1),w:+Math.max(0,X.wt).toFixed(1),sc:X.score,rw:X.rw,a:mask()})}}}
+   X.snapT-=dt;if(X.dirty||X.snapT<=0){X.snapT=.25;X.dirty=0;ssend({k:"s",r:X.round,st:X.st,t:+X.t.toFixed(1),zt:+X.zt.toFixed(1),w:+Math.max(0,X.wt).toFixed(1),sc:X.score,rw:X.rw,a:mask(),wk:wmask(),kl:X.P.map(p=>p.kills)})}}}
  hudTick()}
 function camPos(tg){
  const cp=Math.cos(X.pitch),dx=Math.sin(X.yaw)*cp,dy=Math.sin(X.pitch),dz=Math.cos(X.yaw)*cp;let d=X.dist;
@@ -4480,10 +5556,12 @@ function camPos(tg){
  return[tg.x+dx*d,tg.y+dy*d,tg.z+dz*d]}
 function render(){
  for(const p of X.P){const g=p.g3;g.position.set(p.x,p.y,p.z);g.rotation.y=p.ry;
-  if(p.alive){g.rotation.x=0;try{animChar(g,X.mt,p.mv,p.air)}catch(e){}}
+  if(p.alive){g.rotation.x=0;try{animChar(g,X.mt,p.mv,p.air)}catch(e){}
+   if(p.wp){gunSync(p);const u=g.userData;if(!u.em&&u.ra&&u.la){u.ra.rotation.set(-1.45,0,-.5);u.la.rotation.set(-1.35,0,.55)}}}
   else{g.rotation.x=-1.45*p.fall;g.position.y=p.y+.25*p.fall}}
  let f=X.me;if(f&&!f.alive){const m=X.P.find(q=>q.team===X.myT&&q.alive&&!q.gone);if(m)f=m}
- if(f){const tg={x:f.x,y:f.y+1.7,z:f.z},c=camPos(tg);X.cam.position.set(c[0],c[1],c[2]);X.cam.lookAt(tg.x,tg.y,tg.z)}
+ if(f){const tg={x:f.x,y:f.y+1.7,z:f.z},c=camPos(tg);X.cam.position.set(c[0],c[1],c[2]);X.cam.lookAt(tg.x,tg.y,tg.z);X.cpos=c;X.ctg=[tg.x,tg.y,tg.z]}
+ if(X.trc)for(const e of X.trc){if(e.t>0){e.t-=1/60;if(e.t<=0)e.l.visible=false}}
  zoneVis();X.r.render(X.sc,X.cam);
  if(X.P.length&&performance.now()-(X.mmT||0)>110){X.mmT=performance.now();mapDraw($("#shmm"),false);if($("#shmapbig").classList.contains("open"))mapDraw($("#shmapc"),true)}}
 function frame(ts){
@@ -4508,27 +5586,27 @@ function press(){
 function prog(p,t){const u=$("#shldu");if(u)u.style.width=p+"%";if(t){const e=$("#shldt");if(e)e.textContent=t}}
 async function start(m){
  if(X.on||X.busy)return;X.busy=true;
- const ov=$("#sh");ov.hidden=false;layout();$("#shld").hidden=false;$("#shend").hidden=true;$("#shov").hidden=true;$("#shask").hidden=true;$("#shban").hidden=true;$("#shlde").hidden=true;$("#shem").hidden=true;$("#shmapbig").classList.remove("open");
+ const ov=$("#sh");ov.hidden=false;layout();$("#shld").hidden=false;$("#shend").hidden=true;$("#shov").hidden=true;$("#shask").hidden=true;$("#shban").hidden=true;$("#shlde").hidden=true;$("#shem").hidden=true;$("#shshop").hidden=true;$("#shset").hidden=true;$("#shmapbig").classList.remove("open");
  prog(8,"O‘yinchilar topildi! Cho‘l xaritasi yuklanmoqda…");const t0=performance.now();
  try{await loadThree();const cv=document.createElement("canvas");if(!(cv.getContext("webgl")||cv.getContext("experimental-webgl")))throw 0}
  catch(e){$("#shldt").textContent="3D yuklanmadi. Internet yoki WebGL tekshiring.";$("#shlde").hidden=false;X.busy=false;return}
  prog(30);await sleep(60);
- try{if(!X.built){init();X.built=true}prog(60);await sleep(60);setupMatch(m);hudBuild();hudTick(true)}
+ try{if(typeof netInit==="function")netInit().catch(()=>{});if(!X.built){init();X.built=true}prog(60);await sleep(60);setupMatch(m);hudBuild();hudTick(true)}
  catch(e){console.error(e);$("#shldt").textContent="Xaritani qurishda xatolik.";$("#shlde").hidden=false;X.busy=false;return}
  prog(85);try{if(!document.fullscreenElement&&typeof lLock==="function")lLock()}catch(e){}
- X.st="load";layout();X.on=true;X.run=false;X.last=performance.now();X.acc=0;X.lc=-1;cancelAnimationFrame(X.raf);X.raf=requestAnimationFrame(frame);
+ X.st="load";layout();X.on=true;X.run=false;X.fire=false;X.last=performance.now();X.acc=0;X.lc=-1;cancelAnimationFrame(X.raf);X.raf=requestAnimationFrame(frame);
  await sleep(Math.max(0,1600-(performance.now()-t0)));prog(100);await sleep(180);
  $("#shld").hidden=true;X.busy=false;
  if(X.isHost)newRound(1,K.WARM+4);else{X.st="wait";ban("<small>Boshqa o‘yinchilar yuklanmoqda…</small>",0)}}
 function exit(){
  snd({t:"ml"});X.on=false;X.busy=false;X.mm=null;cancelAnimationFrame(X.raf);X.st="";X.joy.x=X.joy.y=0;X.jump=false;X.run=false;
  X.P.forEach(p=>{if(X.sc)X.sc.remove(p.g3)});X.P=[];X.me=null;
- clearTimeout(banT);const ov=$("#sh");ov.hidden=true;ov.style.cssText="";["shov","shend","shask","shban","shld","shem"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true});
+ clearTimeout(banT);const ov=$("#sh");ov.hidden=true;ov.style.cssText="";["shov","shend","shask","shban","shld","shem","shshop","shset"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true});
  try{layoutApp();lobbyRefresh(true)}catch(e){}mmUi()}
-window.shStart=press;window.shExit=exit;window.shBoard=board;window.shAsk=ask;window.shMap=mapToggle;window.shEmo=playEmo;
+window.shStart=press;window.shShop=(on)=>{on?shopOpen():shopClose()};window.shBuy=buy;window.shSet=setPut;window.shSetOpen=setOpen;window.shSetClose=()=>{$("#shset").hidden=true};window.shExit=exit;window.shBoard=board;window.shAsk=ask;window.shMap=mapToggle;window.shEmo=playEmo;
 setTimeout(netEnsure,2500);addEventListener("visibilitychange",()=>{if(!document.hidden)netEnsure()});
 setInterval(()=>{netEnsure();if(NET.ok&&++NET.pg>=5){NET.pg=0;snd({t:"png"})}},5000);
-window.GSHOOT={K,X,NET,hit,step,ground,tick,newRound,setupMatch,init,onNet,recv,mapBuild,_test:true};
+window.GSHOOT={getCOL:()=>COL,K,X,NET,hit,step,ground,tick,newRound,setupMatch,init,onNet,recv,mapBuild,_test:true};
 })();
 
 lBoot();
