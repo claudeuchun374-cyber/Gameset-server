@@ -1202,4 +1202,5 @@ wss.on("connection", (ws) => {
 });
 
 server.listen(PORT, () => console.log("GAMESET server port " + PORT));
+require("./shooter-mm")({ wss, PARTIES, PARTY_OF, checkAuth, send, nodeCrypto });
 if (HAS_DB) { loadBans(); setInterval(loadBans, 120000); }
