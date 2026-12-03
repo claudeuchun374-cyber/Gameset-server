@@ -768,6 +768,21 @@ body.nohint #pkhint{display:none!important}
 .lwheel{width:250px;height:250px}.wg text{font-size:9.5px}
 .lov{z-index:6}
 .lcard,.lcl,.ltr,.lmn,.lteam,.lmode,.lmodeb,.lchr,.lstart{z-index:5}
+/* v2: tugmalar, minikarta, emotsa */
+#shx{left:auto;right:10px}
+#shtop.sm .shav,#shtop.sm .shf,#shtop.sm .shsk{width:30px}#shtop.sm .shf,#shtop.sm .shsk{height:30px}#shtop.sm .shmid{min-width:112px}
+#shmm{position:absolute;left:8px;top:8px;width:132px;height:82px;border:2px solid #ffffffaa;border-radius:8px;background:#e8c99a;z-index:3;box-shadow:0 2px 10px #000a}
+#shrun,#shemb,#shcam{position:absolute;border-radius:50%;border:2px solid #ffffff55;color:#fff;font-weight:900;z-index:2;background:linear-gradient(135deg,#1e3a8a,#0891b2)}
+#shrun{right:128px;bottom:30px;width:62px;height:62px;font-size:11px}
+#shemb{right:36px;bottom:116px;width:52px;height:52px;font-size:22px;background:linear-gradient(135deg,#be185d,#8b5cf6)}
+#shcam{right:100px;bottom:104px;width:44px;height:44px;font-size:20px}
+#shrun.on,#shemb.on,#shcam.on{transform:scale(.92);filter:brightness(1.3)}
+#shem{position:absolute;right:96px;bottom:150px;z-index:5;display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:12px;background:#0b1030f2;border:1px solid #2a3380}
+#shem button{padding:7px 14px;border-radius:9px;border:1px solid #3b4aa8;background:#141a4a;color:#fff;font-size:13px;font-weight:700;text-align:left}
+#shmapbig{position:absolute;left:0;top:0;bottom:0;width:50%;z-index:4;background:#0b1030f2;border-right:2px solid #2a3380;transform:translateX(-104%);transition:transform .25s;display:flex;flex-direction:column;justify-content:center;padding:10px;box-sizing:border-box;box-shadow:6px 0 24px #000a}
+#shmapbig.open{transform:none}#shmapc{width:100%;height:auto;border-radius:10px;border:2px solid #ffffff55}
+.shmapl{margin-top:8px;font-size:12px;color:#cbd5e1;text-align:center}.shmapl b{color:#fff}
+.lstart.shsrch{font-size:12px;animation:shbl 1.2s infinite}
 </style>
 </head>
 <body>
@@ -808,9 +823,11 @@ body.nohint #pkhint{display:none!important}
 <div id="sh" hidden>
  <div id="shc"></div>
  <button id="shx" onclick="shAsk()" aria-label="Chiqish">✕</button>
+ <canvas id="shmm" width="264" height="165" onclick="shMap()"></canvas>
  <div id="shtop" onclick="shBoard()"></div>
  <div id="shban" hidden></div>
- <div id="shj"><i></i></div><button id="shjump">Sakrash</button>
+ <div id="shj"><i></i></div><button id="shjump">Sakrash</button><button id="shrun">Yugurish</button><button id="shemb">😀</button><button id="shcam">⌖</button><div id="shem" hidden></div>
+ <div id="shmapbig" onclick="shMap()"><canvas id="shmapc" width="640" height="400"></canvas><div class="shmapl"><b>Siz shu yerdasiz</b> · ko‘k nuqtalar — jamoadoshlar · qizil — zona<br>Yopish uchun bosing</div></div>
  <div id="shov" hidden></div><div id="shend" hidden></div>
  <div id="shask" hidden><div class="shendb"><h2 style="font-size:20px">O‘yindan chiqasizmi?</h2><div style="display:flex;gap:10px;justify-content:center"><button class="btn" style="width:auto;padding:10px 24px" onclick="shExit()">Ha</button><button class="btn sec" style="width:auto;padding:10px 24px" onclick="document.getElementById('shask').hidden=true">Yo‘q</button></div></div></div>
  <div id="shld"><div class="shldb"><b>GAMESET</b><span id="shldt">Cho‘l xaritasi yuklanmoqda…</span><div class="shbar"><u id="shldu"></u></div><button id="shlde" class="btn sm" hidden style="margin:14px auto 0" onclick="shExit()">Chiqish</button></div></div>
@@ -4080,8 +4097,8 @@ R.forEach(e=>{LANGD.push(e);["uz","en","ru"].forEach((lg,j)=>{e.forEach(x=>{LMAP
    Raund 5 daqiqa, undan keyin zona yopiladi. 7 raund yoki birinchi bo'lib 4 ball.
    Qurollar keyingi yangilanishda. Hozir raqiblar va jamoadoshlar BOT (server ulanmagan). */
 (function(){
-const K={ROUND:/shfast/.test(location.search)?12:300,ZONE:100,WARM:4,WIN:4,ROUNDS:7,SP:7.6,JV:11.5,GR:32,HW:.36,PH:2.3,ST:.62,CAGE:15};
-const X={on:false,busy:false,built:false,keys:{},joy:{x:0,y:0},jump:false,yaw:-Math.PI/2,pitch:.55,dist:9,P:[],score:[0,0],round:0,st:"",mt:0,t:0,zt:0,zf:0,zOn:false,gw:800,gh:360,rot:false};
+const K={ROUND:/shfast/.test(location.search)?12:300,ZONE:100,WARM:4,WIN:4,ROUNDS:7,SP:7.6,JV:11.5,GR:32,HW:.36,PH:2.3,ST:.62,CAGE:15,RUN:1.5};
+const X={on:false,busy:false,built:false,keys:{},joy:{x:0,y:0},jump:false,yaw:-Math.PI/2,pitch:.55,dist:9,P:[],score:[0,0],round:0,st:"",mt:0,t:0,zt:0,zf:0,zOn:false,gw:800,gh:360,rot:false,myT:0,isHost:true,mm:null,run:false,snapT:0,dirty:0};
 const NAMES=["Bobur","Sardor","Jasur","Dilshod","Anvar","Otabek","Aziz","Timur","Rustam","Sherzod","Nodir","Ulug‘bek"];
 const SKULL='<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2C7 2 4 5.5 4 9.5c0 2.6 1.3 4.6 3 5.8V19h3v-2h1v2h2v-2h1v2h3v-3.7c1.7-1.2 3-3.2 3-5.8C20 5.5 17 2 12 2z"/><circle cx="8.6" cy="10" r="2.1" fill="#000"/><circle cx="15.4" cy="10" r="2.1" fill="#000"/><path d="M11 13.4l1-1.5 1 1.5z" fill="#000"/></svg>';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -4229,44 +4246,87 @@ function zoneVis(){const[zx,zz]=zoneHalf(),on=X.zOn,B=300,H=60,z=X.zv,set=(m,x0,
 
 /* ---------- o'yinchilar ---------- */
 function face(p){const c=CI[p.g];return c&&c.head?`<img src="${c.head}" alt="">`:`<b>${esc((p.name||"?").trim()[0]||"?")}</b>`}
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)};
 function mk(team,o){
  const T=THREE,g=makeChar(o.g,{});g.rotation.order="YXZ";
- const ring=new T.Mesh(new T.RingGeometry(.62,.82,24),new T.MeshBasicMaterial({color:team===0?0x22d3ee:0xf43f5e,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
+ const ring=new T.Mesh(new T.RingGeometry(.62,.82,24),new T.MeshBasicMaterial({color:team===X.myT?0x22d3ee:0xf43f5e,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
  X.sc.add(g);
- const p=Object.assign({i:X.P.length,team,g3:g,ring,x:0,y:0,z:0,vx:0,vy:0,vz:0,gr:true,ry:0,hp:100,alive:true,kills:0,dmg:0,dieT:0,fall:0,spd:o.me?1:.84+Math.random()*.14,
+ const p=Object.assign({i:X.P.length,team,g3:g,ring,x:0,y:0,z:0,tx:0,ty:0,tz:0,tr:0,vx:0,vy:0,vz:0,gr:true,ry:0,hp:100,alive:true,kills:0,dmg:0,fall:0,mv:false,air:false,spd:o.me?1:.84+Math.random()*.14,
   ai:{tx:0,tz:0,wt:0,ck:.6,lx:0,lz:0,av:0,ang:0,jmp:false}},o);
  X.P.push(p);if(o.me)X.me=p;return p}
-function setupMatch(){
- X.P.forEach(p=>X.sc.remove(p.g3));X.P=[];X.me=null;X.score=[0,0];X.round=0;
- const inP=typeof lInParty==="function"&&lInParty();
- const mates=inP?LP.members.filter(m=>m.uid!==lMeUid()):[];
- const n=Math.max(1,Math.min(5,1+mates.length));X.n=n;
- const nm=NAMES.slice().sort(()=>Math.random()-.5);
- mk(0,{name:S.name||"Siz",g:lAv(),bn:lBn(),me:true});
- mates.slice(0,n-1).forEach((m,i)=>mk(0,{name:m.n||m.name||m.nm||"Jamoadosh "+(i+1),g:AVALL.includes(m.g)?m.g:AVALL[i%AVALL.length],bn:"b1",bot:true}));
- for(let i=0;i<n;i++)mk(1,{name:nm[i],g:AVALL[(Math.random()*AVALL.length)|0],bn:"b1",bot:true})}
+function setupMatch(m){
+ X.P.forEach(p=>X.sc.remove(p.g3));X.P=[];X.me=null;X.score=[0,0];X.round=0;X.rw=-1;
+ X.you=m.you;X.hostId=m.host;X.isHost=m.host===m.you;X.n=m.n;X.mid=m.mid;
+ const mine=m.pl.find(e=>e.id===m.you);X.myT=mine?mine.team:0;
+ m.pl.forEach((e,i)=>{const bot=!!e.bot,h=hash(m.mid+e.id);
+  mk(e.team,{id:e.id,bot,me:e.id===m.you,name:bot?NAMES[(h+i)%NAMES.length]:(e.n||"O‘yinchi"),g:bot?AVALL[h%AVALL.length]:(AVALL.includes(e.g)?e.g:AVALL[0]),bn:bot?"b1":(e.bn||"b1")})});
+ placeAll()}
+function placeAll(){
+ [0,1].forEach(t=>{const arr=X.P.filter(p=>p.team===t),n=arr.length;
+  arr.forEach((p,i)=>{p.sx=t?70.5:-70.5;p.sz=(i-(n-1)/2)*3.4;p.x=p.tx=p.sx;p.z=p.tz=p.sz;p.y=p.ty=0;p.vx=p.vy=p.vz=0;p.gr=true;p.hp=100;p.alive=true;p.fall=0;p.ry=p.tr=t?-Math.PI/2:Math.PI/2;p.mv=false;p.air=false;
+   p.ai.wt=0;p.ai.av=0;p.ai.ck=.6;p.ai.lx=p.x;p.ai.lz=p.z;const g=p.g3;try{if(g.userData&&g.userData.em)emoteStop(g)}catch(e){}
+   g.rotation.set(0,p.ry,0);g.position.set(p.x,0,p.z);p.ring.visible=true;g.visible=!p.gone})})}
+
+/* ---------- tarmoq (matchmaking + o'yin sinxroni) ---------- */
+const NET={ws:null,ok:false,pg:0};
+function snd(o){const w=NET.ws;if(w&&w.readyState===1)w.send(JSON.stringify(o))}
+const ssend=d=>snd({t:"sh",d});
+function netEnsure(){
+ if(NET.ws&&NET.ws.readyState<=1)return;
+ let w;try{w=new WebSocket(WS_URL)}catch(e){return}
+ NET.ws=w;
+ w.onopen=()=>{NET.ok=true;try{w.send(JSON.stringify({t:"hello",uid:gsUid(),secret:gsSec(),p:{n:S.name,g:lAv()}}))}catch(e){}};
+ w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}onNet(m)};
+ w.onclose=()=>{if(NET.ws!==w)return;NET.ok=false;NET.ws=null;if(X.mm){X.mm=null;mmUi()}if(X.on&&X.st!=="end"){appToast("Aloqa uzildi");exit()}};
+ w.onerror=()=>{}}
+function onNet(m){
+ switch(m.t){
+ case"mmq":X.mm={t0:Date.now()};mmUi();break;
+ case"mmx":X.mm=null;mmUi();if(m.r)appToast(m.r);break;
+ case"mf":X.mm=null;mmUi();if(!X.on&&!X.busy)start(m);break;
+ case"sh":recv(m.f,m.d);break;
+ case"shhost":X.hostId=m.id;if(X.on){const was=X.isHost;X.isHost=m.id===X.you;if(X.isHost&&!was)X.dirty=1}break}}
+function recv(f,d){
+ if(!X.on||!X.P.length||!d)return;
+ const p=X.P.find(q=>q.id===f);
+ switch(d.k){
+ case"p":if(p&&!p.me){p.tx=d.x;p.ty=d.y;p.tz=d.z;p.tr=d.r;p.mv=!!d.v;p.air=!d.j;p.hp=d.h;if(d.d!=null)p.dmg=d.d;if(p.hp<=0&&p.alive)kill(p)}break;
+ case"b":if(!X.isHost)d.a.forEach(a=>{const q=X.P[a[0]];if(q&&q.bot){q.tx=a[1];q.ty=a[2];q.tz=a[3];q.tr=a[4];q.mv=!!a[5];q.air=!a[6];q.hp=a[7];if(q.hp<=0&&q.alive)kill(q)}});break;
+ case"s":if(!X.isHost)applySnap(d);break;
+ case"d":if(p&&p.alive)kill(p);break;
+ case"e":if(p){const g=p.g3;try{if(g.userData.em)emoteStop(g);if(d.id&&EMO[d.id]){emoteStart(g,d.id,X.mt);p.emT=X.mt}}catch(e){}}break;
+ case"left":if(p){p.gone=true;if(p.alive)kill(p);p.g3.visible=false}break}}
+const mask=()=>{let a=0;X.P.forEach((p,i)=>{if(p.alive)a|=1<<i});return a};
+function applySnap(d){
+ if(!X.P.length)return;
+ if(d.r>X.round)newRound(d.r,d.w);
+ X.score=d.sc.slice();X.t=d.t;X.zt=d.zt;X.zf=Math.min(1,X.zt/K.ZONE);
+ if(d.st!==X.st)setSt(d.st,d.rw);
+ if(d.st==="warm")X.wt=d.w;
+ X.P.forEach((p,i)=>{if(p.alive&&!((d.a>>i)&1))kill(p)})}
 
 /* ---------- raund ---------- */
-function newRound(){
- X.round++;X.st="warm";X.wt=K.WARM;X.t=K.ROUND;X.zt=0;X.zf=0;X.zOn=false;zoneVis();
- [0,1].forEach(t=>{const arr=X.P.filter(p=>p.team===t),n=arr.length;
-  arr.forEach((p,i)=>{p.sx=t?70.5:-70.5;p.sz=(i-(n-1)/2)*3.4;p.x=p.sx;p.z=p.sz;p.y=0;p.vx=p.vy=p.vz=0;p.gr=true;p.hp=100;p.alive=true;p.fall=0;p.ry=t?-Math.PI/2:Math.PI/2;
-   p.ai.wt=0;p.ai.av=0;p.ai.ck=.6;p.ai.lx=p.x;p.ai.lz=p.z;
-   p.g3.rotation.set(0,p.ry,0);p.g3.position.set(p.x,0,p.z);p.ring.visible=true;p.g3.visible=true})});
- X.cages.forEach(c=>c.visible=true);
- X.yaw=-Math.PI/2;X.pitch=.5;
- hudBuild();hudTick(true);$("#shov").hidden=true}
-function roundEnd(w){
- X.st="rend";X.rt=3.4;if(w>=0)X.score[w]++;
- ban(w===0?'<b class="g">RAUND SIZNIKI</b><small>Jamoangizga +1 ball</small>':w===1?'<b class="r">RAUND YUTQAZILDI</b><small>Raqibga +1 ball</small>':'<b>DURANG</b><small>Bu raundda ball berilmadi</small>',3200);hudTick(true)}
+function newRound(r,wt){
+ X.round=r;X.st="";X.wt=wt==null?K.WARM:wt;X.t=K.ROUND;X.zt=0;X.zf=0;X.zOn=false;X.lc=-1;X.rw=-1;
+ placeAll();zoneVis();X.yaw=X.myT?Math.PI/2:-Math.PI/2;X.pitch=.5;
+ hudBuild();setSt("warm");hudTick(true);$("#shov").hidden=true;X.snapT=0;X.dirty=1}
+function setSt(st,w){
+ if(X.st===st)return;X.st=st;X.dirty=1;
+ if(X.cages)X.cages.forEach(c=>c.visible=st==="warm");
+ if(st==="play")ban("<b>BOSHLANDI!</b>",900);
+ if(st==="rend"){X.rt=3.4;X.rw=w;
+  ban(w===X.myT?'<b class="g">RAUND SIZNIKI</b><small>Jamoangizga +1 ball</small>':w>=0?'<b class="r">RAUND YUTQAZILDI</b><small>Raqibga +1 ball</small>':'<b>DURANG</b><small>Bu raundda ball berilmadi</small>',3200)}
+ if(st==="end"){X.rw=w;endScreen(w)}
+ hudTick(true)}
+function roundEnd(w){if(w>=0)X.score[w]++;setSt("rend",w)}
 function afterRound(){
- if(X.score[0]>=K.WIN||X.score[1]>=K.WIN||X.round>=K.ROUNDS)return matchEnd();
- newRound()}
-function matchEnd(){
- X.st="end";const a=X.score[0],b=X.score[1],w=a>b?0:b>a?1:-1;
- const o=$("#shend");o.hidden=false;
- o.innerHTML=`<div class="shendb"><h2 class="${w===0?"g":w===1?"r":""}">${w===0?"G‘ALABA!":w===1?"MAG‘LUBIYAT":"DURANG"}</h2><div class="shendsc"><b class="a">${a}</b><span>:</span><b class="b">${b}</b></div><small>${X.round} raund o‘ynaldi</small><button class="btn" onclick="shExit()">Lobbiga qaytish</button></div>`}
-function kill(p){p.hp=0;p.alive=false;p.dieT=X.mt;p.fall=0;p.ring.visible=false}
+ if(X.score[0]>=K.WIN||X.score[1]>=K.WIN||X.round>=K.ROUNDS){const a=X.score[0],b=X.score[1];return setSt("end",a>b?0:b>a?1:-1)}
+ newRound(X.round+1)}
+function endScreen(w){
+ const mine=X.score[X.myT],th=X.score[1-X.myT],o=$("#shend");o.hidden=false;
+ const cls=w===X.myT?"g":w>=0?"r":"";
+ o.innerHTML=`<div class="shendb"><h2 class="${cls}">${w===X.myT?"G‘ALABA!":w>=0?"MAG‘LUBIYAT":"DURANG"}</h2><div class="shendsc"><b class="a">${mine}</b><span>:</span><b class="b">${th}</b></div><small>${X.round} raund o‘ynaldi</small><button class="btn" onclick="shExit()">Lobbiga qaytish</button></div>`}
+function kill(p){p.hp=0;p.alive=false;p.fall=0;p.ring.visible=false;if(p.me)ssend({k:"d"})}
 
 /* ---------- botlar ---------- */
 function route(p){const ax=Math.abs(p.x),sx=p.x<0?-1:1,zs=p.z<0?-1:1;
@@ -4294,7 +4354,7 @@ function bind(){
  const host=$("#shc"),jb=$("#shj"),kn=jb.firstElementChild,ptr=new Map();let jid=null,jo=null;
  const XY=e=>X.rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
  host.style.touchAction="none";
- host.addEventListener("pointerdown",e=>{try{host.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=XY(e);
+ host.addEventListener("pointerdown",e=>{try{host.setPointerCapture(e.pointerId)}catch(_){}$("#shem").hidden=true;const[x,y]=XY(e);
   if(e.pointerType!=="mouse"&&x<X.gw*.5&&y>X.gh*.25&&jid===null){jid=e.pointerId;jo={x,y};jb.style.cssText=`display:block;left:${x-55}px;top:${y-55}px`;kn.style.transform="translate(0,0)"}
   else ptr.set(e.pointerId,{x,y})});
  host.addEventListener("pointermove",e=>{const[x,y]=XY(e);
@@ -4306,10 +4366,13 @@ function bind(){
  const up=e=>{if(e.pointerId===jid){jid=null;X.joy.x=X.joy.y=0;jb.style.display="none"}ptr.delete(e.pointerId)};
  host.addEventListener("pointerup",up);host.addEventListener("pointercancel",up);
  host.addEventListener("wheel",e=>{X.dist=cl(X.dist+e.deltaY*.01,4,16)},{passive:true});
- const jp=$("#shjump");jp.addEventListener("pointerdown",e=>{e.stopPropagation();X.jump=true;jp.classList.add("on")});
- const jr=()=>jp.classList.remove("on");jp.addEventListener("pointerup",jr);jp.addEventListener("pointercancel",jr);
- addEventListener("keydown",e=>{if(!X.on)return;X.keys[e.code]=1;if(e.code==="Space"){X.jump=true;e.preventDefault()}});
- addEventListener("keyup",e=>{X.keys[e.code]=0});
+ const hold=(id,on,off)=>{const b=$(id);b.addEventListener("pointerdown",e=>{e.stopPropagation();b.classList.add("on");on()});const r=()=>{b.classList.remove("on");off&&off()};b.addEventListener("pointerup",r);b.addEventListener("pointercancel",r);b.addEventListener("pointerleave",r)};
+ hold("#shjump",()=>{X.jump=true});
+ hold("#shrun",()=>{X.run=true},()=>{X.run=false});
+ $("#shcam").addEventListener("click",e=>{e.stopPropagation();if(X.me){X.yaw=X.me.ry+Math.PI;X.pitch=.5}});
+ $("#shemb").addEventListener("click",e=>{e.stopPropagation();emoOpen()});
+ addEventListener("keydown",e=>{if(!X.on)return;X.keys[e.code]=1;if(e.code==="Space"){X.jump=true;e.preventDefault()}if(e.code==="ShiftLeft")X.run=true;if(e.code==="KeyM")mapToggle()});
+ addEventListener("keyup",e=>{X.keys[e.code]=0;if(e.code==="ShiftLeft")X.run=false});
  addEventListener("resize",()=>{if(X.on)layout()});addEventListener("orientationchange",()=>{if(X.on)setTimeout(layout,250)})}
 function layout(){
  const ov=$("#sh"),port=innerHeight>innerWidth;X.rot=port;
@@ -4317,52 +4380,97 @@ function layout(){
  const w=port?innerHeight:innerWidth,h=port?innerWidth:innerHeight;X.gw=w;X.gh=h;
  if(X.r){X.r.setPixelRatio(Math.min(devicePixelRatio||1,1.5));X.r.setSize(w,h);X.cam.aspect=w/h;X.cam.updateProjectionMatrix()}}
 
+/* ---------- emotsa ---------- */
+function emoOpen(){
+ const e=$("#shem");if(!e.hidden){e.hidden=true;return}
+ const ids=(Array.isArray(S.gem)&&S.gem.length?S.gem:["em_wave","em_laugh","em_dance","em_clap","em_victory"]).filter(id=>typeof EMO!=="undefined"&&EMO[id]);
+ e.innerHTML=ids.map(id=>`<button onclick="event.stopPropagation();shEmo('${id}')">${esc((EMI[id]&&EMI[id].n)||id)}</button>`).join("")||"<small>Emotsa yo‘q</small>";e.hidden=false}
+function playEmo(id){
+ const me=X.me;$("#shem").hidden=true;if(!me||!me.alive||!EMO[id])return;
+ const g=me.g3;if(g.userData.em)emoteStop(g);emoteStart(g,id,X.mt);me.emT=X.mt;ssend({k:"e",id})}
+
 /* ---------- HUD ---------- */
 function hudBuild(){
- const av=p=>`<div class="shav t${p.team}" id="shav${p.i}"><div class="shf">${face(p)}</div><i class="shsk">${SKULL}</i><u><s id="shhp${p.i}"></s></u></div>`;
- $("#shtop").innerHTML=`<div class="shteam">${X.P.filter(p=>p.team===0).map(av).join("")}</div><div class="shmid"><div class="shsc"><b class="a" id="shsa">0</b><span class="shtm" id="shtm">5:00</span><b class="b" id="shsb">0</b></div><small id="shrd"></small></div><div class="shteam">${X.P.filter(p=>p.team===1).map(av).join("")}</div>`}
+ const ally=X.P.filter(p=>p.team===X.myT),foe=X.P.filter(p=>p.team!==X.myT);
+ const av=p=>`<div class="shav ${p.team===X.myT?"t0":"t1"}" id="shav${p.i}"><div class="shf">${face(p)}</div><i class="shsk">${SKULL}</i><u><s id="shhp${p.i}"></s></u></div>`;
+ const top=$("#shtop");top.classList.toggle("sm",X.n>=4);
+ top.innerHTML=`<div class="shteam">${ally.map(av).join("")}</div><div class="shmid"><div class="shsc"><b class="a" id="shsa">0</b><span class="shtm" id="shtm">5:00</span><b class="b" id="shsb">0</b></div><small id="shrd"></small></div><div class="shteam">${foe.map(av).join("")}</div>`}
 function hudTick(force){
  if(!force&&X.mt-(X.hT||0)<.2)return;X.hT=X.mt;
  const set=(id,t)=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t};
- set("shsa",String(X.score[0]));set("shsb",String(X.score[1]));
+ set("shsa",String(X.score[X.myT]));set("shsb",String(X.score[1-X.myT]));
  const tm=$("#shtm");if(tm){const s=Math.max(0,Math.ceil(X.t)),t=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(tm.textContent!==t)tm.textContent=t;tm.classList.toggle("z",X.zOn)}
  set("shrd","RAUND "+X.round+" / "+K.ROUNDS+" · "+K.WIN+" tagacha");
  for(const p of X.P){const e=document.getElementById("shav"+p.i);if(!e)continue;e.classList.toggle("dead",!p.alive);const h=document.getElementById("shhp"+p.i);if(h)h.style.width=Math.max(0,p.hp)+"%"}}
 let banT=0;
 function ban(html,ms){const e=$("#shban");e.innerHTML=html;e.hidden=false;clearTimeout(banT);if(ms)banT=setTimeout(()=>{e.hidden=true},ms)}
 function board(){
- if(!X.on||X.busy)return;const o=$("#shov");
- const row=p=>`<div class="lbn ${p.bn||"b1"} shrow"><div class="shfc">${face(p)}</div><div class="shnm"><b>${esc(p.name)}</b><small>${p.alive?"Tirik":"Yiqilgan"}</small></div><div class="shst"><span>Kill: <b>${p.kills}</b></span><span>Olgan uron: <b>${Math.round(p.dmg)}</b></span></div></div>`;
- o.innerHTML=`<div class="shbd">${[0,1].map(t=>`<div class="shcol"><h4>${t?"Raqib jamoa":"Sizning jamoa"} <b class="${t?"b":"a"}">${X.score[t]}</b></h4>${X.P.filter(p=>p.team===t).map(row).join("")}</div>`).join("")}</div><div class="shhint">Istalgan joyni bosing — yopiladi</div>`;
+ if(!X.on||X.busy||!X.P.length)return;const o=$("#shov");
+ const row=p=>`<div class="lbn ${p.bn||"b1"} shrow"><div class="shfc">${face(p)}</div><div class="shnm"><b>${esc(p.name)}</b><small>${p.gone?"Chiqib ketdi":p.alive?"Tirik":"Yiqilgan"}${p.bot?" · bot":""}</small></div><div class="shst"><span>Kill: <b>${p.kills}</b></span><span>Olgan uron: <b>${Math.round(p.dmg)}</b></span></div></div>`;
+ o.innerHTML=`<div class="shbd">${[X.myT,1-X.myT].map((t,i)=>`<div class="shcol"><h4>${i?"Raqib jamoa":"Sizning jamoa"} <b class="${i?"b":"a"}">${X.score[t]}</b></h4>${X.P.filter(p=>p.team===t).map(row).join("")}</div>`).join("")}</div><div class="shhint">Istalgan joyni bosing — yopiladi</div>`;
  o.hidden=false;o.onclick=()=>{o.hidden=true}}
-function ask(){if(!X.on||X.st==="end")return;const o=$("#shask");o.hidden=false}
+function ask(){if(!X.on||X.st==="end")return;$("#shask").hidden=false}
+
+/* ---------- minikarta / katta karta ---------- */
+let MAPC=null;
+function mapPre(){
+ if(MAPC)return MAPC;const c=document.createElement("canvas");c.width=640;c.height=400;const g=c.getContext("2d");
+ g.fillStyle="#e8c99a";g.fillRect(0,0,640,400);g.fillStyle="#cdaa72";g.fillRect(58*4,33*4,44*4,34*4);
+ const hx=n=>"#"+("000000"+n.toString(16)).slice(-6);
+ COL.filter(k=>!k[7]&&k[3]-k[2]>.4&&k[2]<1.2&&k[1]-k[0]<150&&(k[3]>.3||(k[2]<-3&&k[3]>-2.5))).sort((a,b)=>a[3]-b[3]).forEach(k=>{g.fillStyle=hx(k[6]);g.fillRect((k[0]+80)*4,(k[4]+50)*4,Math.max(2,(k[1]-k[0])*4),Math.max(2,(k[5]-k[4])*4))});
+ g.strokeStyle="#ff2a2a";g.lineWidth=2;[-70.5,70.5].forEach(cx=>g.strokeRect((cx-7.5+80)*4,(50-8.5)*4,60,68));
+ g.strokeStyle="#4a2f12";g.lineWidth=4;g.strokeRect(2,2,636,396);MAPC=c;return c}
+function mapDraw(cv,big){
+ const g=cv.getContext("2d"),W=cv.width,H=cv.height,sx=W/160,sz=H/100;g.clearRect(0,0,W,H);g.drawImage(mapPre(),0,0,W,H);
+ if(X.zOn){const[zx,zz]=zoneHalf(),x0=(80-zx)*sx,x1=(80+zx)*sx,z0=(50-zz)*sz,z1=(50+zz)*sz;g.fillStyle="rgba(255,40,40,.35)";g.fillRect(0,0,x0,H);g.fillRect(x1,0,W-x1,H);g.fillRect(x0,0,x1-x0,z0);g.fillRect(x0,z1,x1-x0,H-z1);g.strokeStyle="#ff2a2a";g.lineWidth=big?3:2;g.strokeRect(x0,z0,x1-x0,z1-z0)}
+ const r=big?9:5;
+ for(const p of X.P){if(p.team!==X.myT||!p.alive||p.gone)continue;const x=(p.x+80)*sx,y=(p.z+50)*sz;
+  if(p.me){g.save();g.translate(x,y);g.rotate(Math.PI-p.ry);g.fillStyle="#fff";g.strokeStyle="#0891b2";g.lineWidth=2;g.beginPath();g.moveTo(0,-r*1.3);g.lineTo(r*.9,r);g.lineTo(-r*.9,r);g.closePath();g.fill();g.stroke();g.restore();
+   if(big){g.fillStyle="#0f172a";g.font="bold 15px system-ui";g.fillText("Siz",x+r+3,y-r)}}
+  else{g.fillStyle="#22d3ee";g.strokeStyle="#fff";g.lineWidth=1.5;g.beginPath();g.arc(x,y,r*.7,0,7);g.fill();g.stroke()}}}
+function mapToggle(){const b=$("#shmapbig");b.classList.toggle("open");if(b.classList.contains("open"))mapDraw($("#shmapc"),true)}
 
 /* ---------- o'yin sikli ---------- */
 function tick(dt){
- X.mt+=dt;
- if(X.st==="warm"){X.wt-=dt;
-  const c=Math.ceil(X.wt);if(c!==X.lc){X.lc=c;if(c>0)ban(`<small>RAUND ${X.round}</small><b>${c}</b><small>Tayyor bo‘ling</small>`,0)}
-  if(X.wt<=0){X.st="play";X.cages.forEach(c=>c.visible=false);ban("<b>BOSHLANDI!</b>",900)}}
- if(X.st==="warm"||X.st==="play"){
-  const mv=moveVec();
-  for(const p of X.P){
-   if(!p.alive){p.fall=Math.min(1,p.fall+dt*2.2);continue}
+ if(!X.P.length||X.st==="load")return;
+ X.mt+=dt;const host=X.isHost;
+ if(X.st==="warm"){X.wt-=dt;const c=Math.ceil(X.wt);if(c!==X.lc){X.lc=c;if(c>0)ban(`<small>RAUND ${X.round}</small><b>${c}</b><small>Tayyor bo‘ling</small>`,0)}
+  if(X.wt<=0&&host)setSt("play")}
+ const mv=moveVec(),run=X.run?K.RUN:1;
+ for(const p of X.P){
+  if(!p.alive){p.fall=Math.min(1,p.fall+dt*2.2);continue}
+  if(p.me||(p.bot&&host)){
+   if(X.st!=="warm"&&X.st!=="play")continue;
    let mx=0,mz=0,jump=false;
-   if(p===X.me){mx=mv.mx;mz=mv.mz;jump=X.jump}else{const b=botCtl(p,dt);mx=b.mx;mz=b.mz;jump=b.jump}
+   if(p.me){mx=mv.mx*run;mz=mv.mz*run;jump=X.jump}else{const b=botCtl(p,dt);mx=b.mx;mz=b.mz;jump=b.jump}
    step(p,dt,mx,mz,jump);
-   if(X.st==="warm"){const cx=p.sx,h=K.CAGE/2-.5;p.x=cl(p.x,cx-h,cx+h);p.z=cl(p.z,-8,8)}
-   const sp=Math.hypot(p.vx,p.vz);if(sp>.5){let d=Math.atan2(p.vx,p.vz)-p.ry;d=Math.atan2(Math.sin(d),Math.cos(d));p.ry+=d*Math.min(1,14*dt)}}
-  X.jump=false}
+   if(X.st==="warm"){const h=K.CAGE/2-.5;p.x=cl(p.x,p.sx-h,p.sx+h);p.z=cl(p.z,-8,8)}
+   const sp=Math.hypot(p.vx,p.vz);if(sp>.5){let d=Math.atan2(p.vx,p.vz)-p.ry;d=Math.atan2(Math.sin(d),Math.cos(d));p.ry+=d*Math.min(1,14*dt)}
+   p.mv=sp>.8&&p.gr;p.air=!p.gr;
+   if(p.me&&sp>2&&p.g3.userData.em&&X.mt-(p.emT||0)>.5){emoteStop(p.g3);ssend({k:"e",id:""})}}
+  else{const k=Math.min(1,12*dt);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;p.z+=(p.tz-p.z)*k;let d=p.tr-p.ry;d=Math.atan2(Math.sin(d),Math.cos(d));p.ry+=d*k;
+   if(p.mv&&p.g3.userData.em&&X.mt-(p.emT||0)>.6)emoteStop(p.g3)}}
+ X.jump=false;
  if(X.st==="play"){
   if(X.t>0)X.t-=dt;
-  else{if(!X.zOn){X.zOn=true;ban("<b class=\"r\">ZONA YAQINLASHMOQDA!</b><small>Xavfsiz joyga — xarita markaziga yuring</small>",2800)}X.zt+=dt;X.zf=Math.min(1,X.zt/K.ZONE)}
-  if(X.zOn){const[zx,zz]=zoneHalf();
-   for(const p of X.P){if(!p.alive)continue;if(Math.abs(p.x)>zx||Math.abs(p.z)>zz){const d=(8+22*X.zf)*dt;p.hp-=d;p.dmg+=d;if(p.hp<=0)kill(p)}}}
-  const al=[0,0];X.P.forEach(p=>{if(p.alive)al[p.team]++});
-  if(!al[0]||!al[1]){
-   let w;if(!al[0]&&!al[1]){const l=t=>Math.max(...X.P.filter(p=>p.team===t).map(p=>p.dieT));const dm=t=>X.P.filter(p=>p.team===t).reduce((s,p)=>s+p.dmg,0);w=l(0)>l(1)+.001?0:l(1)>l(0)+.001?1:Math.abs(dm(0)-dm(1))<1?-1:dm(0)<dm(1)?0:1}else w=al[0]?0:1;
-   roundEnd(w)}}
- if(X.st==="rend"){X.rt-=dt;if(X.rt<=0)afterRound()}
+  if(X.t<=0&&!X.zOn){X.zOn=true;ban("<b class=\"r\">ZONA YAQINLASHMOQDA!</b><small>Xavfsiz joyga — xarita markaziga yuring</small>",2800)}
+  if(X.zOn){X.zt+=dt;X.zf=Math.min(1,X.zt/K.ZONE);const[zx,zz]=zoneHalf();
+   for(const p of X.P){if(!p.alive||!(p.me||(p.bot&&host)))continue;if(Math.abs(p.x)>zx||Math.abs(p.z)>zz){const d=(8+22*X.zf)*dt;p.hp-=d;p.dmg+=d;if(p.hp<=0)kill(p)}}}
+  if(host){
+   const al=[0,0];X.P.forEach(p=>{if(p.alive)al[p.team]++});
+   if(!al[0]||!al[1]){let w;
+    if(!al[0]&&!al[1]){const l=t=>Math.max(...X.P.filter(p=>p.team===t).map(p=>p.dieT||0)),dm=t=>X.P.filter(p=>p.team===t).reduce((s,p)=>s+p.dmg,0);w=Math.abs(dm(0)-dm(1))<1?-1:dm(0)<dm(1)?0:1}
+    else w=al[0]?0:1;
+    roundEnd(w)}}}
+ if(X.st==="rend"&&host){X.rt-=dt;if(X.rt<=0)afterRound()}
+ if(host&&(X.st==="warm"||X.st==="play"||X.st==="rend")){
+  [0,1].forEach(t=>{const hs=X.P.filter(p=>p.team===t&&!p.bot);if(hs.length&&hs.every(p=>p.gone))setSt("end",1-t)})}
+ /* tarmoqqa yuborish */
+ if(X.st==="warm"||X.st==="play"||X.st==="rend"){
+  X.poseT=(X.poseT||0)-dt;const me=X.me;
+  if(me&&me.alive&&X.poseT<=0){X.poseT=.083;const f=v=>+v.toFixed(2);ssend({k:"p",x:f(me.x),y:f(me.y),z:f(me.z),r:f(me.ry),v:me.mv?1:0,j:me.gr?1:0,h:Math.round(me.hp),d:Math.round(me.dmg)})}
+  if(host){X.botT=(X.botT||0)-dt;if(X.botT<=0){X.botT=.1;const a=[];X.P.forEach((p,i)=>{if(p.bot&&!p.gone){const f=v=>+v.toFixed(2);a.push([i,f(p.x),f(p.y),f(p.z),f(p.ry),p.mv?1:0,p.gr?1:0,Math.round(p.hp)])}});if(a.length)ssend({k:"b",a})}
+   X.snapT-=dt;if(X.dirty||X.snapT<=0){X.snapT=.25;X.dirty=0;ssend({k:"s",r:X.round,st:X.st,t:+X.t.toFixed(1),zt:+X.zt.toFixed(1),w:+Math.max(0,X.wt).toFixed(1),sc:X.score,rw:X.rw,a:mask()})}}}
  hudTick()}
 function camPos(tg){
  const cp=Math.cos(X.pitch),dx=Math.sin(X.yaw)*cp,dy=Math.sin(X.pitch),dz=Math.cos(X.yaw)*cp;let d=X.dist;
@@ -4372,39 +4480,55 @@ function camPos(tg){
  return[tg.x+dx*d,tg.y+dy*d,tg.z+dz*d]}
 function render(){
  for(const p of X.P){const g=p.g3;g.position.set(p.x,p.y,p.z);g.rotation.y=p.ry;
-  if(p.alive){g.rotation.x=0;const mv=Math.hypot(p.vx,p.vz)>.8&&p.gr;try{animChar(g,X.mt,mv,!p.gr)}catch(e){}}
+  if(p.alive){g.rotation.x=0;try{animChar(g,X.mt,p.mv,p.air)}catch(e){}}
   else{g.rotation.x=-1.45*p.fall;g.position.y=p.y+.25*p.fall}}
- let f=X.me;if(f&&!f.alive){const m=X.P.find(q=>q.team===0&&q.alive);if(m)f=m}
+ let f=X.me;if(f&&!f.alive){const m=X.P.find(q=>q.team===X.myT&&q.alive&&!q.gone);if(m)f=m}
  if(f){const tg={x:f.x,y:f.y+1.7,z:f.z},c=camPos(tg);X.cam.position.set(c[0],c[1],c[2]);X.cam.lookAt(tg.x,tg.y,tg.z)}
- zoneVis();X.r.render(X.sc,X.cam)}
+ zoneVis();X.r.render(X.sc,X.cam);
+ if(X.P.length&&performance.now()-(X.mmT||0)>110){X.mmT=performance.now();mapDraw($("#shmm"),false);if($("#shmapbig").classList.contains("open"))mapDraw($("#shmapc"),true)}}
 function frame(ts){
  if(!X.on)return;X.raf=requestAnimationFrame(frame);
  const dt=Math.min(.05,(ts-X.last)/1000||0);X.last=ts;
  X.acc+=dt;let n=0;while(X.acc>=1/60&&n<4){tick(1/60);X.acc-=1/60;n++}if(n===4)X.acc=0;
  render()}
 
+/* ---------- qidiruv tugmasi (START ustida taymer) ---------- */
+function mmUi(){
+ const b=document.querySelector(".lstart");if(!b)return;
+ if(X.mm){const s=Math.floor((Date.now()-X.mm.t0)/1000);b.textContent=s>=30?"Botlar qo‘shilmoqda…":"Qidirilmoqda… "+s;b.classList.add("shsrch")}
+ else if(b.classList.contains("shsrch")){b.textContent="START";b.classList.remove("shsrch")}}
+setInterval(mmUi,400);
+function press(){
+ if(X.on||X.busy)return;
+ if(X.mm){snd({t:"mmc"});X.mm=null;mmUi();return}
+ netEnsure();if(!NET.ok){appToast("Serverga ulanmoqda… bir ozdan keyin qayta bosing");return}
+ X.mm={t0:Date.now()};mmUi();snd({t:"mm",bn:lBn(),p:{n:S.name,g:lAv()}})}
+
 /* ---------- kirish / chiqish ---------- */
 function prog(p,t){const u=$("#shldu");if(u)u.style.width=p+"%";if(t){const e=$("#shldt");if(e)e.textContent=t}}
-async function start(){
+async function start(m){
  if(X.on||X.busy)return;X.busy=true;
- const ov=$("#sh");ov.hidden=false;layout();$("#shld").hidden=false;$("#shend").hidden=true;$("#shov").hidden=true;$("#shask").hidden=true;$("#shban").hidden=true;$("#shlde").hidden=true;
- prog(8,"Cho‘l xaritasi yuklanmoqda…");const t0=performance.now();
+ const ov=$("#sh");ov.hidden=false;layout();$("#shld").hidden=false;$("#shend").hidden=true;$("#shov").hidden=true;$("#shask").hidden=true;$("#shban").hidden=true;$("#shlde").hidden=true;$("#shem").hidden=true;$("#shmapbig").classList.remove("open");
+ prog(8,"O‘yinchilar topildi! Cho‘l xaritasi yuklanmoqda…");const t0=performance.now();
  try{await loadThree();const cv=document.createElement("canvas");if(!(cv.getContext("webgl")||cv.getContext("experimental-webgl")))throw 0}
  catch(e){$("#shldt").textContent="3D yuklanmadi. Internet yoki WebGL tekshiring.";$("#shlde").hidden=false;X.busy=false;return}
  prog(30);await sleep(60);
- try{if(!X.built){init();X.built=true}prog(60);await sleep(60);setupMatch()}
+ try{if(!X.built){init();X.built=true}prog(60);await sleep(60);setupMatch(m);hudBuild();hudTick(true)}
  catch(e){console.error(e);$("#shldt").textContent="Xaritani qurishda xatolik.";$("#shlde").hidden=false;X.busy=false;return}
  prog(85);try{if(!document.fullscreenElement&&typeof lLock==="function")lLock()}catch(e){}
- X.st="load";layout();X.on=true;X.last=performance.now();X.acc=0;X.lc=-1;cancelAnimationFrame(X.raf);X.raf=requestAnimationFrame(frame);
+ X.st="load";layout();X.on=true;X.run=false;X.last=performance.now();X.acc=0;X.lc=-1;cancelAnimationFrame(X.raf);X.raf=requestAnimationFrame(frame);
  await sleep(Math.max(0,1600-(performance.now()-t0)));prog(100);await sleep(180);
- $("#shld").hidden=true;X.busy=false;newRound()}
+ $("#shld").hidden=true;X.busy=false;
+ if(X.isHost)newRound(1,K.WARM+4);else{X.st="wait";ban("<small>Boshqa o‘yinchilar yuklanmoqda…</small>",0)}}
 function exit(){
- X.on=false;X.busy=false;cancelAnimationFrame(X.raf);X.st="";X.joy.x=X.joy.y=0;X.jump=false;
+ snd({t:"ml"});X.on=false;X.busy=false;X.mm=null;cancelAnimationFrame(X.raf);X.st="";X.joy.x=X.joy.y=0;X.jump=false;X.run=false;
  X.P.forEach(p=>{if(X.sc)X.sc.remove(p.g3)});X.P=[];X.me=null;
- clearTimeout(banT);const ov=$("#sh");ov.hidden=true;ov.style.cssText="";["shov","shend","shask","shban","shld"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true});
- try{layoutApp();lobbyRefresh(true)}catch(e){}}
-window.shStart=start;window.shExit=exit;window.shBoard=board;window.shAsk=ask;
-window.GSHOOT={K,X,hit,step,ground,floorY,tick,newRound,setupMatch,init,mapBuild,_test:true};
+ clearTimeout(banT);const ov=$("#sh");ov.hidden=true;ov.style.cssText="";["shov","shend","shask","shban","shld","shem"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true});
+ try{layoutApp();lobbyRefresh(true)}catch(e){}mmUi()}
+window.shStart=press;window.shExit=exit;window.shBoard=board;window.shAsk=ask;window.shMap=mapToggle;window.shEmo=playEmo;
+setTimeout(netEnsure,2500);addEventListener("visibilitychange",()=>{if(!document.hidden)netEnsure()});
+setInterval(()=>{netEnsure();if(NET.ok&&++NET.pg>=5){NET.pg=0;snd({t:"png"})}},5000);
+window.GSHOOT={K,X,NET,hit,step,ground,tick,newRound,setupMatch,init,onNet,recv,mapBuild,_test:true};
 })();
 
 lBoot();
