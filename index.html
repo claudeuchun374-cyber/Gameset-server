@@ -862,6 +862,22 @@ body.nohint #pkhint{display:none!important}
 .hbtn{background:rgba(50,50,56,.62)!important;color:#efe3cf;border-color:rgba(255,255,255,.4)!important}
 .hbtn[data-k=fire]{background:rgba(50,50,56,.62)!important;color:#fff}
 .hbtn[data-k=scope]{color:#fdba74}
+
+/* v6: komanda nomlari + eshik + toj */
+#lnames{position:absolute;left:0;top:0;width:100%;height:0;z-index:4;pointer-events:none}
+.lnt{position:absolute;top:272px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;max-width:170px;padding:3px 9px;border-radius:12px;background:#0b0f33d9;border:1px solid #ffffff44;font:800 12px system-ui;color:#fff;white-space:nowrap}
+.lnt.me{border-color:#fde047}
+.lnt b{display:block;overflow:hidden;text-overflow:ellipsis;max-width:104px}
+.lnt .lcr{display:inline-flex;width:15px;height:15px;flex:none}.lnt .lcr img{width:100%;height:100%}
+.lnt .ldr{pointer-events:auto;width:24px;height:24px;border-radius:8px;background:#ef4444e6;border:1px solid #fff9;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.lnt .ldr svg{width:15px;height:15px}
+/* v6: o'tirish / yotish faol holati + pritsel oynasi */
+#shcrch.on,#shprn.on{color:#fde047;border-color:#fde047}
+#shcrch.on svg,#shprn.on svg{filter:drop-shadow(0 0 4px #fde047aa)}
+#shsdim{position:absolute;inset:0;background:rgba(0,0,0,.3)}
+#shlens{position:absolute;left:50%;top:46%;width:var(--ls,300px);height:var(--ls,300px);transform:translate(-50%,-50%)}
+#shlc{position:absolute;left:12%;top:12%;width:76%;height:76%;border-radius:50%;display:block;background:#000}
+#shlsv{position:absolute;inset:0;width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -905,7 +921,7 @@ body.nohint #pkhint{display:none!important}
  <canvas id="shmm" width="264" height="165" onclick="shMap()"></canvas>
  <div id="shtop" onclick="shBoard()"></div>
  <div id="shban" hidden></div>
- <div id="shscope" hidden><svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><defs><radialGradient id="shsg" cx="50%" cy="50%" r="50%"><stop offset="80%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".6"/></radialGradient></defs><circle cx="400" cy="180" r="168" fill="url(#shsg)"/><path fill="#0a0a0e" fill-rule="evenodd" d="M-2400 -2400H3200V2800H-2400Z M232 180a168 168 0 1 0 336 0a168 168 0 1 0 -336 0Z"/><circle cx="400" cy="180" r="172" fill="none" stroke="#2a2a33" stroke-width="9"/><circle cx="400" cy="180" r="165" fill="none" stroke="#a9442c" stroke-width="2"/><g stroke="#0b0b0b" stroke-width="1.2" fill="none"><path d="M400 24V336M240 180H560"/><path d="M414 180v7M386 180v7M400 194h7M400 166h7M428 180v4M372 180v4M400 208h4M400 152h4M442 180v7M358 180v7M400 222h7M400 138h7M456 180v4M344 180v4M400 236h4M400 124h4M470 180v7M330 180v7M400 250h7M400 110h7M484 180v4M316 180v4M400 264h4M400 96h4M498 180v7M302 180v7M400 278h7M400 82h7M512 180v4M288 180v4M400 292h4M400 68h4M526 180v7M274 180v7M400 306h7M400 54h7M540 180v4M260 180v4M400 320h4M400 40h4" stroke-width="1"/></g><g stroke="#0b0b0b" stroke-width="3.4"><path d="M400 24v56M400 280v56M240 180h76M484 180h76"/></g><circle cx="400" cy="180" r="1.8" fill="#c0392b"/><text x="400" y="350" text-anchor="middle" fill="#e5e7eb" font-size="13" font-weight="800" font-family="system-ui">4X</text></svg></div>
+<div id="shscope" hidden><div id="shsdim"></div><div id="shlens"><canvas id="shlc"></canvas><svg id="shlsv" viewBox="-200 -200 400 400"><defs><radialGradient id="shlg" cx="50%" cy="50%" r="50%"><stop offset="72%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".55"/></radialGradient><linearGradient id="shrg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#454956"/><stop offset=".5" stop-color="#15171d"/><stop offset="1" stop-color="#2d303b"/></linearGradient></defs><circle r="152" fill="url(#shlg)"/><circle r="174" fill="none" stroke="url(#shrg)" stroke-width="44"/><circle r="196" fill="none" stroke="#08090c" stroke-width="3"/><circle r="152" fill="none" stroke="#b34a2e" stroke-width="3"/><circle r="149.5" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="3"/><g fill="#0a0b0f" stroke="#5a5f6e" stroke-width="1.5"><circle cx="174.0" cy="0.0" r="5.5"/><circle cx="123.0" cy="123.0" r="5.5"/><circle cx="0.0" cy="174.0" r="5.5"/><circle cx="-123.0" cy="123.0" r="5.5"/><circle cx="-174.0" cy="0.0" r="5.5"/><circle cx="-123.0" cy="-123.0" r="5.5"/><circle cx="-0.0" cy="-174.0" r="5.5"/><circle cx="123.0" cy="-123.0" r="5.5"/></g><g stroke="#0b0b0b" fill="none"><path d="M0-150V150M-150 0H150" stroke-width="1"/><path d="M0-150V-52M0 52V150M-150 0H-52M52 0H150" stroke-width="3.6"/></g><g fill="#0b0b0b"><circle cx="72" cy="0" r="1.9"/><circle cx="-72" cy="0" r="1.9"/><circle cx="0" cy="72" r="1.9"/><circle cx="0" cy="-72" r="1.9"/><circle cx="98" cy="0" r="1.9"/><circle cx="-98" cy="0" r="1.9"/><circle cx="0" cy="98" r="1.9"/><circle cx="0" cy="-98" r="1.9"/><circle cx="124" cy="0" r="1.9"/><circle cx="-124" cy="0" r="1.9"/><circle cx="0" cy="124" r="1.9"/><circle cx="0" cy="-124" r="1.9"/></g><circle r="2.4" fill="#d1352b"/><text x="0" y="138" text-anchor="middle" fill="#e5e7eb" font-size="15" font-weight="800" font-family="system-ui">4X</text></svg></div></div>
  <div id="shj"><i></i></div><div id="shinfo"></div><button id="shshopb" hidden aria-label="Do‘kon"></button><div id="shxh" hidden></div>
  <button id="shjump" class="gb" aria-label="Sakrash"></button><button id="shfire" class="gb" aria-label="Otish"></button><button id="shrl" class="gb" aria-label="Qayta o‘qlash"></button><button id="shrun" class="gb" aria-label="Yugurish"></button><button id="shcrch" class="gb" aria-label="O‘tirish"></button><button id="shprn" class="gb" aria-label="Yotish"></button><button id="shemb" class="gb" aria-label="Emotsa"></button><button id="shscp" class="gb" aria-label="Pritsel"></button><div id="shswap" class="gb" aria-label="Qurol"></div><div id="shem" hidden></div>
  <div id="shmapbig" onclick="shMap()"><canvas id="shmapc" width="640" height="400"></canvas><div class="shmapl"><b>Siz shu yerdasiz</b> · ko‘k nuqtalar — jamoadoshlar · qizil — zona<br>Yopish uchun bosing</div></div>
@@ -3802,7 +3818,7 @@ function lobbyRender(){
  const xp=LB.xp,lv=Math.min(100,lvOf(xp)),a=XPT[lv-1]||0,b=XPT[lv]||a,pc=lv>=100?100:Math.max(0,Math.min(100,Math.round((xp-a)/(b-a)*100)));
  const menu=[["lInv()","inventory","Inventar"],["lSoon('jackpot')","premium","Djekpot"],["lChat()","chat","Chat"],["lSoon('shop')","shop","Do‘kon"]];
  lo.innerHTML=`<div class="lyr"><div class="lbg"></div>
- <div class="lcard"><div class="lbn ${lBn()}" onclick="lProfile()" style="cursor:pointer">${lFace(lAv())}<div class="lnm"><b>${esc(S.name||"…")}</b><small>${esc(lPid())}</small></div></div>
+ <div class="lcard"><div class="lbn ${lBn()}" onclick="lProfile()" style="cursor:pointer">${lFace(lAv())}<div class="lnm"><b>${esc(S.name||"…")}${lInParty()&&LP.leader===lMeUid()?" "+ic("premium",14):""}</b><small>${esc(lPid())}</small></div></div>
   <div class="llv"><b>LV ${lv}</b><div class="lxb"><u style="width:${pc}%"></u></div><small>${lv>=100?"MAX":xp+" / "+b+" XP"}</small></div></div>
  <button class="lcl" onclick="gemShop()"><span class="cl">${ic("crystal",22)}</span><b id="lclv">${S.gems}</b><i>+</i></button>
  <div class="ltr"><button class="lib" onclick="reqSheet()">${ic("bell",22)}${SO&&SO.req&&SO.req.length?'<i class="ldot"></i>':""}</button><button class="lib" onclick="lSettings()">${ic("settings",22)}</button></div>
@@ -3813,7 +3829,24 @@ function lobbyRender(){
  ${lInParty()?`<button class="lmodeb" onclick="lModePick()"><span class="lpi">${lPerson(1,22)}</span><b>${Math.max(2,LP.mode)} kishilik</b></button>`:""}
  <button class="lchr ${lInParty()?"team":""}" onclick="lChars()">${CI[lAv()]&&CI[lAv()].head?`<img src="${CI[lAv()].head}" alt="">`:""}<span>Personaj</span></button>
  <button class="lstart" onclick="shStart()">START</button></div>`;
- layoutApp();lStage();LB.sig=lSig()}
+ layoutApp();lStage();lNames();LB.sig=lSig()}
+const lDoor='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8"/><path d="M10 12h11M17.5 8.5L21 12l-3.5 3.5"/></svg>';
+/* komandada: har bir personaj tagida nik; o'zimning nik oldida eshik (komandadan chiqish), lider nikining oxirida toj */
+function lNames(){
+ const ly=document.querySelector("#lobby .lyr");if(!ly)return;
+ let box=document.getElementById("lnames");
+ if(!lInParty()){if(box)box.remove();return}
+ const me=lMeUid(),mates=LP.members.filter(m=>m.uid!==me),n=mates.length+1;
+ const cvw=document.getElementById("lstage"),wcv=cvw?(parseFloat(cvw.style.width)||270):270,left=LB.dw/2-wcv/2;
+ const asp=wcv/344,half=2.18*asp,fb=i=>.5+((i-(n-1)/2)*1.6)/(2*half);
+ const okSx=STG.sx&&STG.sx.length===n;
+ const crown=uid=>LP.leader===uid?`<i class="lcr">${ic("premium",15)}</i>`:"";
+ const one=(i,uid,nick,mine)=>{const x=Math.round(left+(okSx?STG.sx[i]:fb(i))*wcv);
+  return `<div class="lnt ${mine?"me":""}" style="left:${x}px">${mine?`<button class="ldr" aria-label="Komandadan chiqish" onclick="event.stopPropagation();lLeaveParty()">${lDoor}</button>`:""}<b>${esc(nick||"…")}</b>${crown(uid)}</div>`};
+ const html=one(0,me,S.name,true)+mates.map((m,i)=>one(i+1,m.uid,m.nick,false)).join("");
+ if(!box){ly.insertAdjacentHTML("beforeend",'<div id="lnames"></div>');box=document.getElementById("lnames")}
+ if(box.dataset.k!==html){box.dataset.k=html;box.innerHTML=html}}
+setInterval(()=>{try{const lo=document.getElementById("lobby");if(!document.hidden&&lo&&!lo.hidden)lNames()}catch(e){}},400);
 const lSig=()=>[S.name,gsID(),lAv(),lBn(),LB.xp,SO&&SO.req?SO.req.length:0,FRIENDS.map(f=>f.uid+(f.on?1:0)).join(","),LP.id,LP.leader,LP.mode,LP.members.map(m=>m.uid+(m.on?1:0)+m.g).join(",")].join("|");
 function lobbyRefresh(force){if(force||(!lOpen()&&lSig()!==LB.sig))lobbyRender()}
 async function lStage(){
@@ -4182,8 +4215,8 @@ const HUDI=(()=>{
  fire:S+'<path d="M12 2.2c2.8 2.3 4.2 5.1 4.2 8.4V16H7.8v-5.4c0-3.3 1.4-6.1 4.2-8.4z" fill="currentColor"/><path d="M7.8 18h8.4" stroke-width="2.4"/><path d="M9.5 21h5"/><path d="M12 5.5v6" stroke="#0b1030" stroke-width="1.4"/>'+E,
  jump:S+'<circle cx="12" cy="4.2" r="2" fill="currentColor" stroke="none"/><path d="M12 7v6M12 8.6L8 5.8M12 8.6l4-2.8M12 13l-3.6 4.4M12 13l3.8 2.2.4 3.6"/><path d="M5 21.5h14" opacity=".55"/>'+E,
  run:S+'<circle cx="15.6" cy="4.4" r="2" fill="currentColor" stroke="none"/><path d="M14 7.6l-2.2 4.2 3 2.4.8 4.6M13 9l-4.2 1-1.6 3.2M11.8 11.8L8.2 17.6"/><path d="M3 8.5h4M2 12.5h4.5M4 16.5h3" opacity=".7"/>'+E,
- crouch:S+'<circle cx="10" cy="4.8" r="2" fill="currentColor" stroke="none"/><path d="M10 7.4l1.6 4.4-3.8 1.4M11.6 11.8l4 1.8-.2 5.6M7.8 13.2l-1.6 5.4h2.6"/><path d="M5.5 10.8l15-2.6" stroke-width="1.7"/><path d="M11 9.2l4.6.2"/><path d="M4 21h16" opacity=".4"/>'+E,
- prone:S+'<circle cx="19.4" cy="10" r="1.9" fill="currentColor" stroke="none"/><path d="M17.4 11.4L6.4 14.6M6.4 14.6L2.8 17M6.4 14.9l-3.4 2.8M16 12.6l4.6 1.2"/><path d="M9.5 16l13-2.6" stroke-width="1.6"/><path d="M2 20.6h20" opacity=".4"/>'+E,
+ crouch:S+'<circle cx="9" cy="4.6" r="2.1" fill="currentColor" stroke="none"/><path d="M9.6 7.6l1.2 5.2" stroke-width="2.6"/><path d="M10.8 12.8l4.6 1.6-.4 5.4"/><path d="M10.8 12.8l-2.6 5.8H5.4"/><path d="M10 9.4l4.8.9"/><path d="M5.6 11.6l14.4-3.2" stroke-width="2"/><path d="M3.5 21.5h17" opacity=".4"/>'+E,
+ prone:S+'<circle cx="19.6" cy="9.6" r="2" fill="currentColor" stroke="none"/><path d="M17.6 11.6L6 15.2" stroke-width="2.8"/><path d="M6 15.2l-3.4 2.4M6.6 15.6l-1.4 3.2"/><path d="M16.4 12.8l3.6 1.8"/><path d="M8.5 17l14-3.4" stroke-width="1.9"/><path d="M2 20.8h20" opacity=".4"/>'+E,
  rl:S+'<path d="M20 11.5a8 8 0 1 0-2.3 5.6"/><path d="M20.4 4v7.5h-7.5"/>'+E,
  emo:S+'<circle cx="12" cy="12" r="9"/><path d="M8.2 14.4c1 1.8 2.3 2.7 3.8 2.7s2.8-.9 3.8-2.7"/><circle cx="9" cy="9.7" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="9.7" r="1.1" fill="currentColor" stroke="none"/>'+E,
  scope:S+'<circle cx="12" cy="11" r="6"/><path d="M12 1.6v4.6M12 15.8v4.6M2.6 11h4.6M16.8 11h4.6"/><circle cx="12" cy="11" r="1.2" fill="currentColor" stroke="none"/>'+E,
@@ -5416,8 +5449,10 @@ function killLocal(p,by){
 async function awardXp(){
  if(X.awarded||!X.me||!X.t0)return null;X.awarded=true;
  const mins=Math.max(0,(performance.now()-X.t0)/60000),kills=X.me.kills|0,kx=kills*K.XPK,mx=Math.round(mins*K.XPM),tot=kx+mx;let lv=0,up=0;
- try{if(typeof netInit==="function"){await netInit();const p=PK.prof;if(p&&typeof p.xp==="number"){p.xp+=tot;while(p.lv<MAXLV&&p.xp>=lvNeed(p.lv)){p.xp-=lvNeed(p.lv);p.lv++;up++}lv=p.lv;queueSave()}}}catch(e){}
- return{kills,kx,mins,mx,tot,lv,up}}
+ let ok=false;
+ try{if(tot>0){const j=await lApp("xp_add",{amt:tot,key:"m"+String(X.mid||"x")+Math.floor(X.t0)});
+  if(j&&typeof j.xp==="number"){ok=true;const was=Math.min(100,lvOf(Math.max(0,j.xp-(j.dup?0:tot))));LB.xp=j.xp;lv=Math.min(100,lvOf(j.xp));up=j.dup?0:Math.max(0,lv-was);try{lobbyRefresh()}catch(e){}try{lMe()}catch(e){}}}else ok=true}catch(e){}
+ return{kills,kx,mins,mx,tot,lv,up,ok}}
 function xpFloat(t){const e=document.createElement("div");e.className="shxp";e.textContent=t;const h=$("#sh");if(h&&h.appendChild)h.appendChild(e);setTimeout(()=>{try{e.remove()}catch(x){}},1600)}
 /* do'kon */
 function shopOpen(){if(X.st!=="warm"||!X.me||!X.me.alive)return;shopRender();$("#shshop").hidden=false}
@@ -5490,7 +5525,7 @@ function endScreen(w){
  const mine=X.score[X.myT],th=X.score[1-X.myT],o=$("#shend");o.hidden=false;
  const cls=w===X.myT?"g":w>=0?"r":"";
  o.innerHTML=`<div class="shendb"><h2 class="${cls}">${w===X.myT?"G‘ALABA!":w>=0?"MAG‘LUBIYAT":"DURANG"}</h2><div class="shendsc"><b class="a">${mine}</b><span>:</span><b class="b">${th}</b></div><small>${X.round} raund o‘ynaldi</small><div class="shxpb" id="shxpb">XP hisoblanmoqda…</div><button class="btn" onclick="shExit()">Lobbiga qaytish</button></div>`;
- awardXp().then(r=>{const e=document.getElementById("shxpb");if(!e||!r)return;e.innerHTML=`Kill: ${r.kills} × ${K.XPK} = <b>${r.kx}</b> XP<br>O‘yin vaqti: ${r.mins.toFixed(1)} daq × ${K.XPM} = <b>${r.mx}</b> XP<br><em>Jami +${r.tot} XP${r.lv?" · Level "+r.lv:""}${r.up?" (+"+r.up+" level!)":""}</em>`})}
+ awardXp().then(r=>{const e=document.getElementById("shxpb");if(!e||!r)return;e.innerHTML=`Kill: ${r.kills} × ${K.XPK} = <b>${r.kx}</b> XP<br>O‘yin vaqti: ${r.mins.toFixed(1)} daq × ${K.XPM} = <b>${r.mx}</b> XP<br><em>Jami +${r.tot} XP${r.lv?" · Level "+r.lv:""}${r.up?" (+"+r.up+" level!)":""}${r.ok?"":" · saqlanmadi (aloqa yo‘q)"}</em>`})}
 
 /* ---------- botlar ---------- */
 function route(p){const ax=Math.abs(p.x),sx=p.x<0?-1:1,zs=p.z<0?-1:1;
@@ -5549,6 +5584,7 @@ function layout(){
  ov.style.cssText=port?`inset:auto;left:0;top:0;width:${innerHeight}px;height:${innerWidth}px;transform-origin:0 0;transform:translateX(${innerWidth}px) rotate(90deg)`:"";
  const w=port?innerHeight:innerWidth,h=port?innerWidth:innerHeight;X.gw=w;X.gh=h;
  applyHud();
+ {const so=document.getElementById("shscope");if(so)so.style.setProperty("--ls",Math.round(Math.min(h*1.05,w*.62))+"px")}
  if(X.r){X.r.setPixelRatio(gfxPR());X.r.setSize(w,h);X.cam.aspect=w/h;X.cam.updateProjectionMatrix()}}
 
 /* ---------- emotsa ---------- */
@@ -5658,6 +5694,17 @@ function camPos(tg){
   if(!bad)for(let i=0;i<COL.length;i++){const k=COL[i];if(k[7])continue;if(x>k[0]&&x<k[1]&&y>k[2]&&y<k[3]&&z>k[4]&&z<k[5]){bad=true;break}}
   if(bad){d=Math.max(1.4,s-.9);break}}
  return[tg.x+dx*d,tg.y+dy*d,tg.z+dz*d]}
+/* pritsel linzasi: ko'z balandligidan 4X yaqinlashtirilgan ko'rinish alohida aylana oynada, tashqarisi oddiy ko'rinishda qoladi */
+function lensRender(f){
+ const T=THREE;
+ if(!X.lr2){const cv=document.getElementById("shlc");if(!cv)return;
+  try{X.lr2=new T.WebGLRenderer({canvas:cv,antialias:false});X.lcam=new T.PerspectiveCamera(15,1,.3,500);X.lsz=0}catch(e){X.lr2=null;X.scope=false;btnState();return}}
+ const cv=X.lr2.domElement,px=Math.max(96,Math.round((cv.clientWidth||220)*Math.min(gfxPR(),1.25)));
+ if(X.lsz!==px){X.lsz=px;X.lr2.setPixelRatio(1);X.lr2.setSize(px,px,false)}
+ const ps=f.pose||0,eh=[2.15,1.6,.78][ps],cp=Math.cos(X.pitch),ex=[f.x,f.y+eh,f.z],d=[-Math.sin(X.yaw)*cp,-Math.sin(X.pitch),-Math.cos(X.yaw)*cp];
+ X.lcam.position.set(ex[0],ex[1],ex[2]);X.lcam.lookAt(ex[0]+d[0]*10,ex[1]+d[1]*10,ex[2]+d[2]*10);
+ X.cpos=ex;X.cdir=d; /* o'q nishon markaziga tushadi */
+ const g=f.g3,v=g.visible;g.visible=false;try{X.lr2.render(X.sc,X.lcam)}catch(e){}g.visible=v}
 function render(){
  for(const p of X.P){const g=p.g3;g.position.set(p.x,p.y,p.z);g.rotation.y=p.ry;
   if(p.alive){g.rotation.x=0;try{animChar(g,X.mt,p.mv,p.air)}catch(e){}
@@ -5669,15 +5716,15 @@ function render(){
    if(p.me)g.visible=X.zk<.6}
   else{g.scale.y=1;g.rotation.x=-1.45*p.fall;g.position.y=p.y+.25*p.fall}}
  let f=X.me;if(f&&!f.alive){const m=X.P.find(q=>q.team===X.myT&&q.alive&&!q.gone);if(m)f=m}
- X.zk+=((X.scope&&f&&f.alive?1:0)-X.zk)*.22;if(X.zk<.01)X.zk=0;
+ X.zk=0;
  if(f){const ps=f.pose||0,hh=[1.7,1.25,.8][ps],base={x:f.x,y:f.y+hh,z:f.z},rx=Math.cos(X.yaw),rz=-Math.sin(X.yaw);
   let tg={x:base.x+rx*1.05,y:base.y+.35,z:base.z+rz*1.05};if(ptSolid(tg.x,tg.y,tg.z))tg=base;
   const c3=camPos(tg),cp=Math.cos(X.pitch),eh=[2.15,1.6,.78][ps],ex=[f.x,f.y+eh,f.z],zk=X.zk,
    look=[tg.x+(ex[0]-Math.sin(X.yaw)*cp*10-tg.x)*zk,tg.y+(ex[1]-Math.sin(X.pitch)*10-tg.y)*zk,tg.z+(ex[2]-Math.cos(X.yaw)*cp*10-tg.z)*zk],
    c=[c3[0]+(ex[0]-c3[0])*zk,c3[1]+(ex[1]-c3[1])*zk,c3[2]+(ex[2]-c3[2])*zk];
   X.cam.position.set(c[0],c[1],c[2]);X.cam.lookAt(look[0],look[1],look[2]);X.cpos=c;X.cdir=nrm([look[0]-c[0],look[1]-c[1],look[2]-c[2]])}
- {const tf=X.scope?16.5:60;if(Math.abs(X.cam.fov-tf)>.1){X.cam.fov+=(tf-X.cam.fov)*.22;X.cam.updateProjectionMatrix()}
-  const so=document.getElementById("shscope");if(so)so.hidden=!(X.scope&&X.cam.fov<32)}
+ {if(Math.abs(X.cam.fov-60)>.1){X.cam.fov=60;X.cam.updateProjectionMatrix()}
+  const so=document.getElementById("shscope"),on=!!(X.scope&&f&&f.alive&&f===X.me);if(so)so.hidden=!on;if(on)lensRender(f)}
  if(X.trc)for(const e of X.trc){if(e.t>0){e.t-=1/60;if(e.t<=0)e.l.visible=false}}
  zoneVis();X.r.render(X.sc,X.cam);
  if(X.P.length&&performance.now()-(X.mmT||0)>110){X.mmT=performance.now();mapDraw($("#shmm"),false);if($("#shmapbig").classList.contains("open"))mapDraw($("#shmapc"),true)}}

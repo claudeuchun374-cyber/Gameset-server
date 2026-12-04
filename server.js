@@ -792,6 +792,22 @@ async function appApi(b, ip) {
   }
   if (op === "set_save") { await putDoc("uset", uid, cleanSettings(b.set)); return [200, { ok: true }]; }
 
+  if (op === "xp_add") { // shooter o'yini tugaganda XP qo'shish (bir match = bir marta)
+    const amt = Math.floor(+b.amt), key = String(b.key || "");
+    if (!(amt >= 1 && amt <= 20000)) return bad("xp noto'g'ri");
+    if (!/^[A-Za-z0-9_]{4,60}$/.test(key)) return bad("kalit noto'g'ri");
+    if (blocked("xp|" + uid, 15)) return [429, { error: "Juda ko'p so'rov, birozdan keyin urinib ko'ring" }];
+    return serial(async () => {
+      const kid = "xk_" + uid + "_" + key, cur = (await getDoc("xp", uid)) || {}, v0 = Math.max(0, Math.floor(+cur.v || 0));
+      if (await getDoc("xpk", kid)) return [200, { ok: true, dup: true, xp: v0 }];
+      addTry("xp|" + uid);
+      const v = Math.min(1e9, v0 + amt);
+      await putDoc("xpk", kid, { amt, t: Date.now() });
+      await putDoc("xp", uid, { v });
+      return [200, { ok: true, xp: v }];
+    });
+  }
+
   if (op === "peek") { // boshqa o'yinchining ochiq profili: nik, ID, XP, personaj
     const t = String(b.target || "");
     if (!/^u[a-f0-9]{16}$/.test(t)) return bad("noto'g'ri akkaunt");
@@ -1155,6 +1171,67 @@ function leave(ws) {
   ws.room = null;
 }
 
+// ===== SHOOTER MATCHMAKING (haqiqiy odamlar bilan; 30 soniyada odam topilmasa botlar qo'shiladi) =====
+const MMQ = {}; // jamoa kattaligi -> navbat [{n, ws:[...], t0}]
+const MATCHES = new Map();
+const MM_BOT_MS = 30000;
+const wsByUid = (uid) => { for (const c of wss.clients) if (c.sh && c.uid === uid && c.readyState === 1) return c; };
+function mmRemove(en, why) {
+  if (!en) return;
+  const q = MMQ[en.n];
+  if (q) { const i = q.indexOf(en); if (i >= 0) q.splice(i, 1); }
+  for (const w of en.ws) { if (w.mm === en) { w.mm = null; send(w, { t: "mmx", r: why || "" }); } }
+}
+function mmStart(ws, bn) {
+  if (ws.match || ws.mm) return;
+  ws.bn = String(bn || "b1").replace(/[^a-z0-9]/g, "").slice(0, 6) || "b1";
+  let team = [ws];
+  if (ws.uid) {
+    const P = PARTIES.get(PARTY_OF.get(ws.uid));
+    if (P && P.members.length > 1) {
+      if (P.leader !== ws.uid) return send(ws, { t: "mmx", r: "Faqat komanda boshlig‘i START bosadi" });
+      team = [];
+      for (const u of P.members) {
+        const w = wsByUid(u);
+        if (!w || w.match || w.mm) return send(ws, { t: "mmx", r: "Hamma komandadosh onlayn bo‘lishi kerak" });
+        team.push(w);
+      }
+    }
+  }
+  if (team.length > 5) return send(ws, { t: "mmx", r: "Komanda juda katta" });
+  const en = { n: team.length, ws: team, t0: Date.now() };
+  (MMQ[en.n] = MMQ[en.n] || []).push(en);
+  for (const w of team) { w.mm = en; if (!w.bn) w.bn = "b1"; send(w, { t: "mmq", n: en.n }); }
+  mmTry(en.n);
+}
+function mmTry(n) {
+  const q = MMQ[n];
+  while (q && q.length >= 2) mmMatch(q.shift(), q.shift());
+}
+function mmMatch(a, b) {
+  const n = a.n, mid = "m" + nodeCrypto.randomBytes(4).toString("hex"), pl = [];
+  const add = (w, team) => pl.push({ id: w.id, team, n: String((w.p && w.p.n) || "Player").slice(0, 16), g: String((w.p && w.p.g) || "boy").slice(0, 12), bn: w.bn || "b1" });
+  a.ws.forEach((w) => add(w, 0));
+  if (b) b.ws.forEach((w) => add(w, 1)); else for (let i = 0; i < n; i++) pl.push({ id: "b" + i, team: 1, bot: 1 });
+  const hum = [...a.ws, ...(b ? b.ws : [])];
+  const M = { mid, ws: new Set(hum), host: hum[0].id };
+  MATCHES.set(mid, M);
+  for (const en of [a, b]) if (en) for (const w of en.ws) { w.mm = null; w.match = M; }
+  for (const w of hum) send(w, { t: "mf", mid, you: w.id, host: M.host, n, pl });
+}
+function matchLeave(ws) {
+  const M = ws.match;
+  if (!M) return;
+  ws.match = null; M.ws.delete(ws);
+  for (const c of M.ws) send(c, { t: "sh", f: ws.id, d: { k: "left" } });
+  if (M.host === ws.id) { const nh = [...M.ws][0]; if (nh) { M.host = nh.id; for (const c of M.ws) send(c, { t: "shhost", id: nh.id }); } }
+  if (M.ws.size === 0) MATCHES.delete(M.mid);
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const n in MMQ) for (const en of [...MMQ[n]]) if (now - en.t0 >= MM_BOT_MS) { MMQ[n].splice(MMQ[n].indexOf(en), 1); mmMatch(en, null); }
+}, 1000);
+
 wss.on("connection", (ws) => {
   ws.id = nextId++;
   ws.room = null;
@@ -1163,7 +1240,7 @@ wss.on("connection", (ws) => {
   const timer = setInterval(() => (ws.msgCount = 0), 1000); // soniyasiga 40 tadan ko'p xabar e'tiborsiz
 
   ws.on("message", (raw) => {
-    if (++ws.msgCount > 40) return;
+    if (++ws.msgCount > (ws.match ? 90 : 40)) return;
     let m;
     try { m = JSON.parse(raw); } catch { return; }
 
@@ -1194,13 +1271,28 @@ wss.on("connection", (ws) => {
       ws.ch.last = now; ws.ch.hist.push(now); ws.ch.txt = text; ws.ch.tt = now;
       const r = rooms.get(ws.room);
       if (r) for (const c of r) send(c, { t: "chat", id: ws.id, u: ws.uid, n: ws.p.n, g: ws.p.g, text, ts: now });
+    } else if (m.t === "hello") {
+      ws.sh = 1;
+      ws.p = Object.assign(ws.p || {}, clean(m.p));
+      ws.uid = "";
+      if (m.uid && m.secret && /^u[a-f0-9]{16}$/.test(String(m.uid))) checkAuth(String(m.uid), String(m.secret)).then((ok) => { if (ok) ws.uid = String(m.uid); }).catch(() => {});
+    } else if (m.t === "mm") {
+      if (m.p) ws.p = Object.assign(ws.p || {}, clean(m.p));
+      if (!ws.sh) ws.sh = 1;
+      mmStart(ws, m.bn);
+    } else if (m.t === "mmc") {
+      if (ws.mm) mmRemove(ws.mm, "");
+    } else if (m.t === "ml") {
+      matchLeave(ws);
+    } else if (m.t === "sh" && ws.match && m.d && typeof m.d === "object") {
+      if (JSON.stringify(m.d).length > 900) return;
+      for (const c of ws.match.ws) if (c !== ws) send(c, { t: "sh", f: ws.id, d: m.d });
     }
   });
 
-  ws.on("close", () => { clearInterval(timer); leave(ws); });
+  ws.on("close", () => { clearInterval(timer); if (ws.mm) mmRemove(ws.mm, "Aloqa uzildi"); matchLeave(ws); leave(ws); });
   ws.on("error", () => {});
 });
 
 server.listen(PORT, () => console.log("GAMESET server port " + PORT));
-require("./shooter-mm")({ wss, PARTIES, PARTY_OF, checkAuth, send, nodeCrypto });
 if (HAS_DB) { loadBans(); setInterval(loadBans, 120000); }
