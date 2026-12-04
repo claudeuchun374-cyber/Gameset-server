@@ -752,6 +752,90 @@ async function payApi(b) {
   return bad("op");
 }
 
+
+// ---------- JEKPOT: 10 katakli taxta, har ochish qimmatroq, sovg'alar takrorlanmaydi (hamma narsa SERVERDA) ----------
+const JP_COST = [9, 29, 49, 69, 119, 159, 229, 499, 549, 699];
+const JP_CELLS = [ // k: skin (Gold Snake) | hat (Black Beanie) | xp (2x XP); life = umrbod, h = soat; w = tushish vazni (10000 dan)
+  { k: "skin", life: 1, w: 190 }, { k: "xp", h: 24, w: 1700 }, { k: "skin", h: 24, w: 1300 }, { k: "xp", h: 72, w: 1300 }, { k: "hat", h: 24, w: 1200 },
+  { k: "skin", h: 48, w: 900 }, { k: "xp", h: 168, w: 900 }, { k: "hat", h: 48, w: 600 }, { k: "xp", h: 24, w: 1700 }, { k: "hat", life: 1, w: 210 },
+];
+const HOUR = 36e5;
+const JP_END = Date.parse("2026-12-25T23:59:59+05:00"); // jekpot 25-dekabrda tugaydi (Toshkent vaqti)
+async function jpGet(uid) {
+  const d = (await getDoc("jp", uid)) || {};
+  const it = (x) => ({ life: x && x.life ? 1 : 0, until: Math.max(0, +(x && x.until) || 0) });
+  return {
+    n: Math.max(0, d.n | 0), taken: (Array.isArray(d.taken) ? d.taken : []).filter((i) => Number.isInteger(i) && i >= 0 && i < JP_CELLS.length),
+    skin: it(d.skin), hat: it(d.hat), boost: { until: Math.max(0, +(d.boost && d.boost.until) || 0) },
+    eq: { skin: d.eq && d.eq.skin === 0 ? 0 : 1, hat: d.eq && d.eq.hat === 0 ? 0 : 1 }, last: d.last || null,
+  };
+}
+function jpView(s) {
+  const now = Date.now(), left = JP_CELLS.map((_, i) => i).filter((i) => !s.taken.includes(i));
+  const one = (x, e) => ({ has: !!(x.life || x.until > now), life: !!x.life, until: x.until, eq: !!e });
+  return { n: s.n, taken: s.taken, done: !left.length, cost: left.length ? JP_COST[Math.min(s.n, JP_COST.length - 1)] : 0,
+    skin: one(s.skin, s.eq.skin), hat: one(s.hat, s.eq.hat), boost: { until: s.boost.until > now ? s.boost.until : 0 }, now, end: JP_END, ended: now > JP_END };
+}
+async function jpApi(b) {
+  const uid = String(b.uid || "");
+  if (!(await checkAuth(uid, String(b.secret || "")))) return [403, { error: "akkaunt tasdiqlanmadi" }];
+  if (!(await getDoc("uname", uid))) return [403, { error: "Avval akkaunt yarating" }];
+  const op = String(b.op || "");
+  if (op === "get") return [200, { view: jpView(await jpGet(uid)) }];
+  if (blocked("jp|" + uid, 80)) return [429, { error: "Juda ko'p so'rov, birozdan keyin urinib ko'ring" }];
+  addTry("jp|" + uid);
+
+  if (op === "equip") {
+    const what = b.what === "hat" ? "hat" : b.what === "skin" ? "skin" : "";
+    if (!what) return bad("equip");
+    return serial(async () => {
+      const s = await jpGet(uid);
+      s.eq[what] = b.on ? 1 : 0;
+      await putDoc("jp", uid, s);
+      return [200, { ok: true, view: jpView(s) }];
+    });
+  }
+
+  if ((op === "reset" || op === "spin") && Date.now() > JP_END) return [409, { error: "Jekpot 25-dekabrda yakunlandi" }];
+  if (op === "reset") {
+    return serial(async () => {
+      const s = await jpGet(uid), v = jpView(s);
+      if (!v.done) return [409, { error: "Davr hali tugamagan" }];
+      s.n = 0; s.last = null;
+      s.taken = [];
+      if (s.skin.life) s.taken.push(0);
+      if (s.hat.life) s.taken.push(9);
+      await putDoc("jp", uid, s);
+      return [200, { ok: true, view: jpView(s) }];
+    });
+  }
+
+  if (op === "spin") {
+    const key = String(b.key || "");
+    if (!/^[A-Za-z0-9_]{6,60}$/.test(key)) return bad("kalit noto'g'ri");
+    return serial(async () => {
+      const s = await jpGet(uid), now = Date.now();
+      if (s.last && s.last.key === key) return [200, { ok: true, dup: true, cell: s.last.cell, price: s.last.price, lid: s.last.lid, view: jpView(s) }];
+      const left = JP_CELLS.map((_, i) => i).filter((i) => !s.taken.includes(i));
+      if (!left.length) return [409, { error: "Davr tugadi, yangi davrni boshlang" }];
+      const price = JP_COST[Math.min(s.n, JP_COST.length - 1)];
+      if (calcBal(await ledgerOf(uid)) < price) return [409, { error: "CL yetarli emas" }];
+      const lid = "jp_" + uid + "_" + key;
+      await putDoc("ledger", lid, { uid, type: "spend", cur: "cl", amt: price, ref: "jp:" + (s.n + 1), by: uid, t: now });
+      const tot = left.reduce((a, i) => a + JP_CELLS[i].w, 0);
+      let r = nodeCrypto.randomInt(tot), cell = left[left.length - 1];
+      for (const i of left) { if (r < JP_CELLS[i].w) { cell = i; break; } r -= JP_CELLS[i].w; }
+      const c = JP_CELLS[cell];
+      if (c.k === "xp") s.boost.until = Math.max(now, s.boost.until) + c.h * HOUR;
+      else { const t = s[c.k]; if (c.life) t.life = 1; else t.until = Math.max(now, t.until) + c.h * HOUR; }
+      s.taken.push(cell); s.n++; s.last = { key, cell, price, lid };
+      await putDoc("jp", uid, s);
+      return [200, { ok: true, cell, price, lid, view: jpView(s) }];
+    });
+  }
+  return bad("op");
+}
+
 // ---------- ilova: sozlamalar, parol, ban, statistika ----------
 const BANS = new Set();
 async function loadBans() {
@@ -788,7 +872,7 @@ async function appApi(b, ip) {
   if (op === "me") {
     const [xp, us, au] = await Promise.all([getDoc("xp", uid), getDoc("uset", uid), getDoc("auth", uid)]);
     const dev = au ? Math.max(1, (au.h ? 1 : 0) + (Array.isArray(au.hs) ? au.hs.length : 0)) : 1;
-    return [200, { xp: Math.max(0, Math.floor(+(xp && xp.v) || 0)), set: us || null, dev, admin }];
+    return [200, { xp: Math.max(0, Math.floor(+(xp && xp.v) || 0)), set: us || null, dev, admin, jp: jpView(await jpGet(uid)) }];
   }
   if (op === "set_save") { await putDoc("uset", uid, cleanSettings(b.set)); return [200, { ok: true }]; }
 
@@ -799,12 +883,13 @@ async function appApi(b, ip) {
     if (blocked("xp|" + uid, 15)) return [429, { error: "Juda ko'p so'rov, birozdan keyin urinib ko'ring" }];
     return serial(async () => {
       const kid = "xk_" + uid + "_" + key, cur = (await getDoc("xp", uid)) || {}, v0 = Math.max(0, Math.floor(+cur.v || 0));
-      if (await getDoc("xpk", kid)) return [200, { ok: true, dup: true, xp: v0 }];
+      if (await getDoc("xpk", kid)) return [200, { ok: true, dup: true, xp: v0, add: 0, mult: 1 }];
       addTry("xp|" + uid);
-      const v = Math.min(1e9, v0 + amt);
-      await putDoc("xpk", kid, { amt, t: Date.now() });
+      const mult = (await jpGet(uid)).boost.until > Date.now() ? 2 : 1, add = amt * mult; // jekpotdan yutilgan 2x XP
+      const v = Math.min(1e9, v0 + add);
+      await putDoc("xpk", kid, { amt: add, t: Date.now() });
       await putDoc("xp", uid, { v });
-      return [200, { ok: true, xp: v }];
+      return [200, { ok: true, xp: v, add, mult }];
     });
   }
 
@@ -1035,6 +1120,7 @@ async function api(name, body, ip) {
   if (name === "shop") return shopApi(body);
   if (name === "pay") return payApi(body);
   if (name === "party") return partyApi(body);
+  if (name === "jp") return jpApi(body);
   if (name === "publish") return publishGame(body);
   if (name === "games_list") return gamesList();
   if (name === "game") return gameGet(body);
