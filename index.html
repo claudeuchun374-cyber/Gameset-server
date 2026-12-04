@@ -821,6 +821,34 @@ body.nohint #pkhint{display:none!important}
 .wsi{width:120px;padding:6px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff22;text-align:center;font-size:10px;color:#cbd5ff}
 .wsi.on{border-color:#22d3ee}.wsi img{width:100%;height:50px;object-fit:contain}
 .wsi.plus{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;opacity:.7}
+
+/* v4: haqiqiy ikonkali tugmalar, HUD joylashuvi S.set dan */
+#sh .gb{position:absolute!important;right:auto!important;bottom:auto!important;z-index:2;border-radius:50%;border:2px solid #ffffffb0;background:#0b1030b0;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;font-size:0;touch-action:none;transform:translate(-50%,-50%);box-shadow:0 2px 10px #0008}
+#sh .gb svg{width:56%;height:56%;pointer-events:none}
+#sh .gb.on{background:#22d3eeaa;border-color:#fde047;filter:none}
+#shfire{background:radial-gradient(circle at 35% 30%,#fca5a5cc,#ef4444dd 55%,#7f1d1dee)!important}
+#shfire.on{filter:brightness(1.35)!important}
+#shjump{background:radial-gradient(circle at 35% 30%,#fde68acc,#f472b6dd 55%,#8b5cf6ee)!important}
+#shemb{background:linear-gradient(135deg,#be185dcc,#8b5cf6cc)!important}
+#shswap{width:118px;height:46px;border-radius:23px;gap:6px;padding:0 6px}
+#shswap button{flex:1;height:34px;border-radius:17px;border:0;background:#ffffff1f;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+#shswap button svg{width:24px;height:24px}
+#shswap button.on{background:#22d3eeaa}#shswap button.dis{opacity:.4}
+#shx,#shshopb{display:flex;align-items:center;justify-content:center;color:#fff}
+#shx svg{width:22px;height:22px}
+#shshopb{left:8px;top:126px;width:44px;height:44px;padding:0;border-radius:50%}#shshopb svg{width:24px;height:24px}
+.shnote{font-size:10px;color:#a3acea;margin:4px 0}
+.shxpb{margin:8px 0;font-size:12px;color:#cbd5ff;line-height:1.5}.shxpb b{color:#fde68a}.shxpb em{display:block;font-style:normal;color:#34d399;font-weight:900;font-size:14px;margin-top:2px}
+/* lobbi HUD tahrirlagich: o'yin sahnasi fonida */
+.lhda{background:#0b1030 url(data:image/jpeg;base64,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) center/cover no-repeat!important;border:1px dashed #ffffff99!important}
+.hbtn{background:#0b1030b8!important;color:#fff;font-size:0!important}
+.hbtn svg{width:56%;height:56%;pointer-events:none}
+.hbtn[data-k=fire]{width:66px;height:66px;margin:-33px 0 0 -33px;background:radial-gradient(circle at 35% 30%,#fca5a5cc,#ef4444dd 55%,#7f1d1dee)!important}
+.hbtn[data-k=jump]{width:62px;height:62px;margin:-31px 0 0 -31px}
+.hbtn[data-k=crouch],.hbtn[data-k=prone],.hbtn[data-k=scope]{width:51px;height:51px;margin:-25px 0 0 -25px}
+.hbtn[data-k=emo],.hbtn[data-k=rl]{width:49px;height:49px;margin:-24px 0 0 -24px}
+.hbtn[data-k=swap]{width:108px;height:42px;margin:-21px 0 0 -54px;border-radius:21px;padding:0 6px}
+.hsw{display:flex;gap:6px;width:100%}.hsw i{flex:1;height:30px;border-radius:15px;background:#ffffff22;display:flex;align-items:center;justify-content:center}.hsw i.on{background:#22d3eeaa}.hsw svg{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -860,11 +888,12 @@ body.nohint #pkhint{display:none!important}
 </div>
 <div id="sh" hidden>
  <div id="shc"></div>
- <button id="shx" onclick="shSetOpen()" aria-label="Sozlamalar">⚙</button>
+ <button id="shx" onclick="shSetOpen()" aria-label="Sozlamalar"></button>
  <canvas id="shmm" width="264" height="165" onclick="shMap()"></canvas>
  <div id="shtop" onclick="shBoard()"></div>
  <div id="shban" hidden></div>
- <div id="shj"><i></i></div><button id="shjump">Sakrash</button><button id="shfire" class="shb">🔫</button><button id="shrl" class="shb">R</button><div id="shinfo"></div><button id="shshopb" hidden>🛒 Do‘kon</button><div id="shxh" hidden></div><button id="shrun">Yugurish</button><button id="shemb">😀</button><button id="shcam">⌖</button><div id="shem" hidden></div>
+ <div id="shj"><i></i></div><div id="shinfo"></div><button id="shshopb" hidden aria-label="Do‘kon"></button><div id="shxh" hidden></div>
+ <button id="shjump" class="gb" aria-label="Sakrash"></button><button id="shfire" class="gb" aria-label="Otish"></button><button id="shrl" class="gb" aria-label="Qayta o‘qlash"></button><button id="shrun" class="gb" aria-label="Yugurish"></button><button id="shcrch" class="gb" aria-label="O‘tirish"></button><button id="shprn" class="gb" aria-label="Yotish"></button><button id="shemb" class="gb" aria-label="Emotsa"></button><button id="shscp" class="gb" aria-label="Pritsel"></button><div id="shswap" class="gb" aria-label="Qurol"></div><div id="shem" hidden></div>
  <div id="shmapbig" onclick="shMap()"><canvas id="shmapc" width="640" height="400"></canvas><div class="shmapl"><b>Siz shu yerdasiz</b> · ko‘k nuqtalar — jamoadoshlar · qizil — zona<br>Yopish uchun bosing</div></div>
  <div id="shshop" hidden onclick="shShop(0)"></div><div id="shset" hidden onclick="shSetClose()"></div><div id="shov" hidden></div><div id="shend" hidden></div>
  <div id="shask" hidden><div class="shendb"><h2 style="font-size:20px">O‘yindan chiqasizmi?</h2><div style="display:flex;gap:10px;justify-content:center"><button class="btn" style="width:auto;padding:10px 24px" onclick="shExit()">Ha</button><button class="btn sec" style="width:auto;padding:10px 24px" onclick="document.getElementById('shask').hidden=true">Yo‘q</button></div></div></div>
@@ -3695,6 +3724,8 @@ var LB={team:0,xp:0,dev:1,adm:false,s:1,dw:640,dh:360,rot:false,sig:""};
 const LS={tab:"main",d:null,hk:"fire"};
 const HUDN=[["jump","Sakrash"],["crouch","O‘tirish"],["prone","Yotish"],["run","Yugurish"],["fire","Otish"],["swap","Qurol"]];
 const HUDD={1:{jump:{x:89,y:60},crouch:{x:78,y:83},prone:{x:91,y:85},run:{x:72,y:58},fire:{x:80,y:36},swap:{x:58,y:86}},2:{fire:{x:12,y:58},jump:{x:88,y:52},crouch:{x:76,y:78},prone:{x:90,y:81},run:{x:70,y:54},swap:{x:50,y:88}}};
+HUDN.push(["emo","Emotsa"],["scope","Pritsel"],["rl","Qayta o‘qlash"]);
+Object.assign(HUDD[1],{emo:{x:66,y:36},scope:{x:92,y:36},rl:{x:66,y:72}});Object.assign(HUDD[2],{emo:{x:88,y:30},scope:{x:76,y:32},rl:{x:62,y:66}});
 Object.assign(DEFSET,{fps:60,shadow:true,joyS:1,hud:1,hudl:{}});
 const lAuth=()=>({uid:gsUid(),secret:gsSec()});
 const lApp=(op,x)=>gsCall("app",{op,...lAuth(),...x});
@@ -3920,7 +3951,7 @@ const lHud1=k=>({s:1,o:1,...(HUDD[LS.d.hud]||HUDD[1])[k],...((LS.d.hudl||{})[k]|
 function lHud(){
  lOv("Tugmalarni joylashtirish",`<button class="lt ${LS.d.hud===1?"on":""}" onclick="lsOpt2(1)">HUD 1</button><button class="lt ${LS.d.hud===2?"on":""}" onclick="lsOpt2(2)">HUD 2</button><button class="lt" onclick="LS.d.hudl={};lHud()">Tiklash</button><button class="lt go" onclick="lSettings('main')">Tayyor</button>`,"","lSettings('main')");
  const c=$("#lovc");c.style.cssText="position:relative;padding:0";
- c.innerHTML=`<div class="lhda" id="hda" style="left:10px;right:200px;top:10px;bottom:10px">${HUDN.map(([k,n])=>{const h=lHud1(k);return `<button class="hbtn ${LS.hk===k?"sel":""}" data-k="${k}" style="left:${h.x}%;top:${h.y}%;opacity:${h.o};transform:scale(${h.s})" onpointerdown="lHudDrag(event,'${k}')">${n}</button>`}).join("")}</div>
+ c.innerHTML=`<div class="lhda" id="hda" style="left:10px;right:200px;top:10px;bottom:10px">${HUDN.map(([k,n])=>{const h=lHud1(k);return `<button class="hbtn ${LS.hk===k?"sel":""}" data-k="${k}" style="left:${h.x}%;top:${h.y}%;opacity:${h.o};transform:scale(${h.s})" onpointerdown="lHudDrag(event,'${k}')" title="${n}">${hudIcon(k)}</button>`}).join("")}</div>
  <div class="lhdp" style="right:10px;top:10px"><b id="hsel"></b><div class="lrow" style="flex-direction:column;align-items:flex-start;gap:4px;border:0;padding:4px 0"><span>Kattalik</span><input id="hs" type="range" min="0.6" max="1.6" step="0.05" style="width:160px;accent-color:#22d3ee" oninput="lHudSet('s',this.value)"></div><div class="lrow" style="flex-direction:column;align-items:flex-start;gap:4px;border:0;padding:4px 0"><span>Shaffoflik</span><input id="ho" type="range" min="0.2" max="1" step="0.05" style="width:160px;accent-color:#22d3ee" oninput="lHudSet('o',this.value)"></div><p class="lmute">Tugmani bosib suring. Keyin "Tayyor" va "Saqlash" ni bosing.</p></div>`;
  lHudSel()}
 function lsOpt2(h){LS.d.hud=h;LS.d.hudl={};lHud()}
@@ -4129,6 +4160,28 @@ const LRX=[
 ];
 window.lRx=function(k,lg){for(const r of LRX){for(const L of ["uz","en","ru"]){const mm=r.re[L].exec(k);if(mm)return r.t[lg].replace(/\$(\d)/g,(_,i)=>mm[i])}}return null};
 R.forEach(e=>{LANGD.push(e);["uz","en","ru"].forEach((lg,j)=>{e.forEach(x=>{LMAP[lg][x]=e[j]})})});})();
+
+/* ===== HUD ikonkalari (haqiqiy tugma rasmlari, emoji emas) ===== */
+const HUDI=(()=>{
+ const S='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',E='</svg>';
+ return{
+ fire:S+'<path d="M12 2.2c2.8 2.3 4.2 5.1 4.2 8.4V16H7.8v-5.4c0-3.3 1.4-6.1 4.2-8.4z" fill="currentColor"/><path d="M7.8 18h8.4" stroke-width="2.4"/><path d="M9.5 21h5"/><path d="M12 5.5v6" stroke="#0b1030" stroke-width="1.4"/>'+E,
+ jump:S+'<circle cx="12" cy="4.2" r="2" fill="currentColor" stroke="none"/><path d="M12 7v6M12 8.6L8 5.8M12 8.6l4-2.8M12 13l-3.6 4.4M12 13l3.8 2.2.4 3.6"/><path d="M5 21.5h14" opacity=".55"/>'+E,
+ run:S+'<circle cx="15.6" cy="4.4" r="2" fill="currentColor" stroke="none"/><path d="M14 7.6l-2.2 4.2 3 2.4.8 4.6M13 9l-4.2 1-1.6 3.2M11.8 11.8L8.2 17.6"/><path d="M3 8.5h4M2 12.5h4.5M4 16.5h3" opacity=".7"/>'+E,
+ crouch:S+'<circle cx="9.6" cy="5" r="2" fill="currentColor" stroke="none"/><path d="M9.6 7.6l1.5 4.2-3.4 3.4v4.3M11.1 11.8l4.4.8 1.2 5.2M7.7 15.2l4.3 1.1"/><path d="M4.5 21h15" opacity=".55"/>'+E,
+ prone:S+'<circle cx="19.2" cy="9.4" r="2" fill="currentColor" stroke="none"/><path d="M17 11l-10 3.7M7 14.7l-3.6 2.4M7 14.7l-3.2-.3M14.2 12.2l2.4 3.6"/><path d="M2.5 20h19" opacity=".55"/>'+E,
+ rl:S+'<path d="M20 11.5a8 8 0 1 0-2.3 5.6"/><path d="M20.4 4v7.5h-7.5"/>'+E,
+ emo:S+'<circle cx="12" cy="12" r="9"/><path d="M8.2 14.4c1 1.8 2.3 2.7 3.8 2.7s2.8-.9 3.8-2.7"/><circle cx="9" cy="9.7" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="9.7" r="1.1" fill="currentColor" stroke="none"/>'+E,
+ scope:S+'<circle cx="12" cy="12" r="6.5"/><path d="M12 1.8v5M12 17.2v5M1.8 12h5M17.2 12h5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>'+E,
+ hand:S+'<path d="M7 12V8.4a1.5 1.5 0 0 1 3 0V11M10 10.6V7a1.5 1.5 0 0 1 3 0v3.6M13 10.6V8a1.5 1.5 0 0 1 3 0v3.4M16 11.6a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.4a6 6 0 0 1-5-2.7L4.8 15.4a1.5 1.5 0 0 1 2.3-1.8L9 15.4V12"/>'+E,
+ gun:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="1.2" y="10" width="3.4" height="4.6" rx=".9"/><rect x="4.5" y="10.6" width="11.2" height="3.2" rx=".9"/><rect x="15.6" y="11.3" width="7.4" height="1.6"/><rect x="8" y="8.7" width="5.6" height="1.9" rx=".6"/><rect x="9.4" y="13.6" width="2.5" height="5.2" rx=".9"/><rect x="5.4" y="13.6" width="2.1" height="3.4" rx=".6"/></svg>',
+ cart:S+'<circle cx="9" cy="20" r="1.5" fill="currentColor"/><circle cx="17" cy="20" r="1.5" fill="currentColor"/><path d="M2 3h3l2.4 11.5a1 1 0 0 0 1 .8h8.2a1 1 0 0 0 1-.8L19.6 8H6"/>'+E,
+ gear:S+'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>'+E
+ }})();
+function hudIcon(k){
+ if(k==="swap")return'<span class="hsw"><i class="on">'+HUDI.hand+'</i><i>'+HUDI.gun+'</i></span>';
+ return HUDI[k]||"";
+}
 
 /* ===== M4A7 qurol modeli (M4A7.obj / M4A7.mtl) + ombordagi 3D ko'rinish ===== */
 const M4_OBJ=`# M4A7 - game asset (units: meters, +X = muzzle, +Y = up)
@@ -5073,8 +5126,8 @@ async function wvStart(){
    Raund 5 daqiqa, undan keyin zona yopiladi. 7 raund yoki birinchi bo'lib 4 ball.
    Qurollar keyingi yangilanishda. Hozir raqiblar va jamoadoshlar BOT (server ulanmagan). */
 (function(){
-const K={ROUND:/shfast/.test(location.search)?12:300,ZONE:100,WARM:15,WIN:4,ROUNDS:7,SP:7.6,JV:11.5,GR:32,HW:.36,PH:2.3,ST:.62,CAGE:15,RUN:1.5,DMG:20,HEAD:2.2,RATE:.11,MAG:30,RLT:2.2,PRICE:1900,INCOME:2000,XP:100};
-const X={on:false,busy:false,built:false,keys:{},joy:{x:0,y:0},jump:false,yaw:-Math.PI/2,pitch:.55,dist:9,P:[],score:[0,0],round:0,st:"",mt:0,t:0,zt:0,zf:0,zOn:false,gw:800,gh:360,rot:false,myT:0,isHost:true,mm:null,run:false,snapT:0,dirty:0,fire:false,ammo:30,fcd:0,rl:0,hurt:0,hitm:0};
+const K={ROUND:/shfast/.test(location.search)?12:300,ZONE:100,WARM:15,WIN:4,ROUNDS:7,SP:7.6,JV:11.5,GR:32,HW:.36,PH:2.3,ST:.62,CAGE:15,RUN:1.5,DMG:20,HEAD:2.2,RATE:.11,MAG:30,RLT:2.2,PRICE:1900,INCOME:2000,XPK:247,XPM:156,PHS:[2.3,1.5,.9],BOXS:[2.65,1.95,.95],PSP:[1,.55,.28]};
+const X={on:false,busy:false,built:false,keys:{},joy:{x:0,y:0},jump:false,yaw:-Math.PI/2,pitch:.15,dist:7.5,P:[],score:[0,0],round:0,st:"",mt:0,t:0,zt:0,zf:0,zOn:false,gw:800,gh:360,rot:false,myT:0,isHost:true,mm:null,run:false,snapT:0,dirty:0,fire:false,ammo:30,fcd:0,rl:0,hurt:0,hitm:0,scope:false,t0:0,awarded:false};
 const NAMES=["Bobur","Sardor","Jasur","Dilshod","Anvar","Otabek","Aziz","Timur","Rustam","Sherzod","Nodir","Ulug‘bek"];
 const SKULL='<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2C7 2 4 5.5 4 9.5c0 2.6 1.3 4.6 3 5.8V19h3v-2h1v2h2v-2h1v2h3v-3.7c1.7-1.2 3-3.2 3-5.8C20 5.5 17 2 12 2z"/><circle cx="8.6" cy="10" r="2.1" fill="#000"/><circle cx="15.4" cy="10" r="2.1" fill="#000"/><path d="M11 13.4l1-1.5 1 1.5z" fill="#000"/></svg>';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -5175,21 +5228,21 @@ return{col,GW,GD}}
 
 /* ---------- fizika ---------- */
 function ground(x,z){const ax=Math.abs(x),az=Math.abs(z);if(ax<22&&az<17){if(az<4&&ax>10)return -4*(22-ax)/12;if(ax<4&&az>5)return -4*(17-az)/12;return -4}return 0}
-function hit(x,y,z){if(ground(x,z)>y+K.ST+.001)return true;const a=x-K.HW,b=x+K.HW,c=z-K.HW,d=z+K.HW,e=y+.02,f=y+K.PH;for(let i=0;i<COL.length;i++){const k=COL[i];if(b>k[0]&&a<k[1]&&f>k[2]&&e<k[3]&&d>k[4]&&c<k[5])return true}return false}
+function hit(x,y,z,h){if(ground(x,z)>y+K.ST+.001)return true;const a=x-K.HW,b=x+K.HW,c=z-K.HW,d=z+K.HW,e=y+.02,f=y+(h||K.PH);for(let i=0;i<COL.length;i++){const k=COL[i];if(b>k[0]&&a<k[1]&&f>k[2]&&e<k[3]&&d>k[4]&&c<k[5])return true}return false}
 function floorY(x,z,y){let h=ground(x,z);const a=x-K.HW,b=x+K.HW,c=z-K.HW,d=z+K.HW,lim=y+K.ST;for(let i=0;i<COL.length;i++){const k=COL[i];if(k[3]<=lim&&k[3]>h&&b>k[0]&&a<k[1]&&d>k[4]&&c<k[5])h=k[3]}return h}
 function step(p,dt,mx,mz,jump){
- const sp=K.SP*(p.spd||1),k=Math.min(1,(p.gr?14:4)*dt);
+ const H=p.ph||K.PH,sp=K.SP*(p.spd||1)*K.PSP[p.pose||0],k=Math.min(1,(p.gr?14:4)*dt);
  p.vx+=(mx*sp-p.vx)*k;p.vz+=(mz*sp-p.vz)*k;
  if(jump&&p.gr){p.vy=K.JV;p.gr=false}
  p.vy=Math.max(-40,p.vy-K.GR*dt);
  let nx=p.x+p.vx*dt;
- if(hit(nx,p.y,p.z)){let ok=false;if(p.gr)for(const l of[.2,.4,.62]){if(!hit(nx,p.y+l,p.z)){p.y+=l;ok=true;break}}if(!ok){nx=p.x;p.vx=0}}
+ if(hit(nx,p.y,p.z,H)){let ok=false;if(p.gr)for(const l of[.2,.4,.62]){if(!hit(nx,p.y+l,p.z,H)){p.y+=l;ok=true;break}}if(!ok){nx=p.x;p.vx=0}}
  p.x=nx;
  let nz=p.z+p.vz*dt;
- if(hit(p.x,p.y,nz)){let ok=false;if(p.gr)for(const l of[.2,.4,.62]){if(!hit(p.x,p.y+l,nz)){p.y+=l;ok=true;break}}if(!ok){nz=p.z;p.vz=0}}
+ if(hit(p.x,p.y,nz,H)){let ok=false;if(p.gr)for(const l of[.2,.4,.62]){if(!hit(p.x,p.y+l,nz,H)){p.y+=l;ok=true;break}}if(!ok){nz=p.z;p.vz=0}}
  p.z=nz;
  let ny=p.y+p.vy*dt;
- if(p.vy>0&&hit(p.x,ny,p.z)){p.vy=0;ny=p.y}
+ if(p.vy>0&&hit(p.x,ny,p.z,H)){p.vy=0;ny=p.y}
  const fl=floorY(p.x,p.z,p.y);
  if(p.vy<=0){if(ny<=fl){ny=fl;p.vy=0;p.gr=true}else if(p.gr&&p.y-fl<.2){ny=fl;p.vy=0}else p.gr=false}else p.gr=false;
  p.y=ny;
@@ -5216,7 +5269,7 @@ function init(){
  MP=mapBuild(X.sc);COL=MP.col;
  X.cages=[cageMake(-70.5),cageMake(70.5)];X.cages.forEach(c=>X.sc.add(c));
  X.zv=[0,1,2,3].map(()=>{const m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.26,depthWrite:false}));m.visible=false;X.sc.add(m);return m});
- bind();layout()}
+ iconsInit();bind();layout()}
 function zoneVis(){const[zx,zz]=zoneHalf(),on=X.zOn,B=300,H=60,z=X.zv,set=(m,x0,x1,z0,z1)=>{m.visible=on&&x1>x0&&z1>z0;m.position.set((x0+x1)/2,H/2-6,(z0+z1)/2);m.scale.set(Math.max(.01,x1-x0),H,Math.max(.01,z1-z0))};
  set(z[0],-B,-zx,-B,B);set(z[1],zx,B,-B,B);set(z[2],-zx,zx,-B,-zz);set(z[3],-zx,zx,zz,B)}
 
@@ -5227,7 +5280,7 @@ function mk(team,o){
  const T=THREE,g=makeChar(o.g,{});g.rotation.order="YXZ";
  const ring=new T.Mesh(new T.RingGeometry(.62,.82,24),new T.MeshBasicMaterial({color:team===X.myT?0x22d3ee:0xf43f5e,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
  X.sc.add(g);
- const p=Object.assign({i:X.P.length,team,g3:g,ring,x:0,y:0,z:0,tx:0,ty:0,tz:0,tr:0,vx:0,vy:0,vz:0,gr:true,ry:0,hp:100,alive:true,kills:0,dmg:0,fall:0,coin:0,wp:false,gun:null,mv:false,air:false,spd:o.me?1:.84+Math.random()*.14,
+ const p=Object.assign({i:X.P.length,team,g3:g,ring,x:0,y:0,z:0,tx:0,ty:0,tz:0,tr:0,vx:0,vy:0,vz:0,gr:true,ry:0,hp:100,alive:true,kills:0,dmg:0,fall:0,coin:0,wp:false,gun:null,pose:0,ph:K.PH,eq:true,mv:false,air:false,spd:o.me?1:.84+Math.random()*.14,
   ai:{tx:0,tz:0,wt:0,ck:.6,lx:0,lz:0,av:0,ang:0,jmp:false}},o);
  X.P.push(p);if(o.me)X.me=p;return p}
 function setupMatch(m){
@@ -5239,7 +5292,7 @@ function setupMatch(m){
  placeAll()}
 function placeAll(){
  [0,1].forEach(t=>{const arr=X.P.filter(p=>p.team===t),n=arr.length;
-  arr.forEach((p,i)=>{p.sx=t?70.5:-70.5;p.sz=(i-(n-1)/2)*3.4;p.x=p.tx=p.sx;p.z=p.tz=p.sz;p.y=p.ty=0;p.vx=p.vy=p.vz=0;p.gr=true;p.hp=100;p.alive=true;p.fall=0;p.ry=p.tr=t?-Math.PI/2:Math.PI/2;p.mv=false;p.air=false;
+  arr.forEach((p,i)=>{p.sx=t?70.5:-70.5;p.sz=(i-(n-1)/2)*3.4;p.x=p.tx=p.sx;p.z=p.tz=p.sz;p.y=p.ty=0;p.vx=p.vy=p.vz=0;p.gr=true;p.hp=100;p.alive=true;p.fall=0;p.ry=p.tr=t?-Math.PI/2:Math.PI/2;p.mv=false;p.air=false;p.pose=0;p.ph=K.PH;p.eq=true;
    p.ai.wt=0;p.ai.av=0;p.ai.ck=.6;p.ai.lx=p.x;p.ai.lz=p.z;const g=p.g3;try{if(g.userData&&g.userData.em)emoteStop(g)}catch(e){}
    g.rotation.set(0,p.ry,0);g.position.set(p.x,0,p.z);p.ring.visible=true;g.visible=!p.gone})})}
 
@@ -5266,7 +5319,7 @@ function recv(f,d){
  if(!X.on||!X.P.length||!d)return;
  const p=X.P.find(q=>q.id===f);
  switch(d.k){
- case"p":if(p&&!p.me){p.tx=d.x;p.ty=d.y;p.tz=d.z;p.tr=d.r;p.mv=!!d.v;p.air=!d.j;p.hp=d.h;if(d.d!=null)p.dmg=d.d;if(p.hp<=0&&p.alive)killLocal(p)}break;
+ case"p":if(p&&!p.me){p.pose=d.a||0;p.ph=K.PHS[p.pose];p.eq=d.g!==0;p.tx=d.x;p.ty=d.y;p.tz=d.z;p.tr=d.r;p.mv=!!d.v;p.air=!d.j;p.hp=d.h;if(d.d!=null)p.dmg=d.d;if(p.hp<=0&&p.alive)killLocal(p)}break;
  case"b":if(!X.isHost)d.a.forEach(a=>{const q=X.P[a[0]];if(q&&q.bot){q.tx=a[1];q.ty=a[2];q.tz=a[3];q.tr=a[4];q.mv=!!a[5];q.air=!a[6];q.hp=a[7];if(q.hp<=0&&q.alive)killLocal(q)}});break;
  case"s":if(!X.isHost)applySnap(d);break;
  case"d":{const v=d.i!=null?X.P[d.i]:p;if(v&&v.alive)killLocal(v,d.by)}break;
@@ -5288,7 +5341,7 @@ function applySnap(d){
 /* ---------- qurol, otish, do'kon ---------- */
 const BOXH=2.65,r2=v=>+v.toFixed(2),r3=a=>a.map(r2);
 function wrapGun(){const T=THREE,w=new T.Group(),g=m4Build();g.scale.setScalar(1.45);g.rotation.y=-Math.PI/2;w.add(g);w.position.set(.12,1.4,.62);return w}
-function gunSync(p){if(!p.gun){if(!p.wp)return;p.gun=wrapGun();p.g3.add(p.gun)}p.gun.visible=!!(p.wp&&p.alive)}
+function gunSync(p){if(!p.gun){if(!p.wp)return;p.gun=wrapGun();p.g3.add(p.gun)}p.gun.visible=!!(p.wp&&p.alive&&p.eq!==false)}
 function rayBox(o,d,k){let t0=0,t1=1e9;
  for(let a=0;a<3;a++){const lo=k[a*2],hi=k[a*2+1],oo=o[a],dd=d[a];
   if(Math.abs(dd)<1e-9){if(oo<lo||oo>hi)return -1}
@@ -5300,8 +5353,8 @@ function rayWorld(o,d,max){let best=max;
  return best}
 function rayShot(o,d,max,sh){const tw=rayWorld(o,d,max);let t=tw,hp=null,head=false;
  for(const q of X.P){if(!q.alive||q.gone||q===sh||q.team===sh.team)continue;
-  const tt=rayBox(o,d,[q.x-.45,q.x+.45,q.y,q.y+BOXH,q.z-.45,q.z+.45]);
-  if(tt>=0&&tt<t){t=tt;hp=q;head=o[1]+d[1]*tt>q.y+1.85}}
+  const bh=K.BOXS[q.pose||0],tt=rayBox(o,d,[q.x-.45,q.x+.45,q.y,q.y+bh,q.z-.45,q.z+.45]);
+  if(tt>=0&&tt<t){t=tt;hp=q;head=o[1]+d[1]*tt>q.y+bh-.8}}
  return{t,p:hp,head}}
 const nrm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
 /* o'qlar izi */
@@ -5312,19 +5365,24 @@ function dealDmg(p,dm,by){if(!p.alive)return;p.hp-=dm;p.dmg+=dm;if(p.me)X.hurt=.
 function sendHit(t,dm,byId){if(t.me||(t.bot&&X.isHost))dealDmg(t,dm,byId);else ssend({k:"h",t:t.id,dm:Math.round(dm),by:byId})}
 function startReload(){if(X.rl>0||X.ammo>=K.MAG)return;X.rl=K.RLT}
 function aimMe(me){
- const fy=[-Math.sin(X.yaw),-Math.cos(X.yaw)],o=[me.x,me.y+1.55,me.z];let best=null,ba=.13;
- for(const q of X.P){if(!q.alive||q.gone||q.team===me.team)continue;const dx=q.x-me.x,dz=q.z-me.z,dist=Math.hypot(dx,dz);if(dist<1||dist>70)continue;
-  const ang=Math.acos(cl((dx*fy[0]+dz*fy[1])/dist,-1,1));if(ang<ba){ba=ang;best=q}}
- if(best)return{o,dir:nrm([best.x-o[0],best.y+1.3-o[1],best.z-o[2]])};
- const el=(.3-X.pitch)*.8,c=Math.cos(el);return{o,dir:[fy[0]*c,Math.sin(el),fy[1]*c]}}
+ const c=X.cpos,cd=X.cdir;if(!c||!cd)return null;
+ const o=[me.x,me.y+(me.pose===2?.5:me.pose===1?1.0:1.5),me.z];
+ const rc=rayShot(c,cd,130,me);let tp=[c[0]+cd[0]*rc.t,c[1]+cd[1]*rc.t,c[2]+cd[2]*rc.t],best=null,ba=.06;
+ for(const q of X.P){if(!q.alive||q.gone||q.team===me.team)continue;
+  const e=[q.x,q.y+(q.pose===2?.4:q.pose===1?.9:1.3),q.z],v=[e[0]-c[0],e[1]-c[1],e[2]-c[2]],dl=Math.hypot(v[0],v[1],v[2]);if(dl<2||dl>90)continue;
+  const ang=Math.acos(cl((v[0]*cd[0]+v[1]*cd[1]+v[2]*cd[2])/dl,-1,1));
+  if(ang<ba&&rayWorld(c,nrm(v),dl)>=dl-.5){ba=ang;best=e}}
+ if(best)tp=best;
+ return{o,dir:nrm([tp[0]-o[0],tp[1]-o[1],tp[2]-o[2]])}}
 function fireMe(){
- const me=X.me,a=aimMe(me),sp=me.mv?.022:.007;
+ const me=X.me,a=aimMe(me);if(!a)return;
+ const sp=(me.mv?.022:.007)*(X.scope?.45:1)*(me.pose?.7:1);
  const d=nrm([a.dir[0]+(Math.random()-.5)*sp,a.dir[1]+(Math.random()-.5)*sp,a.dir[2]+(Math.random()-.5)*sp]);
- const res=rayShot(a.o,d,120,me),end=[a.o[0]+d[0]*res.t,a.o[1]+d[1]*res.t,a.o[2]+d[2]*res.t];
- const f=[Math.sin(me.ry),Math.cos(me.ry)],mz=[me.x+f[0]*1.2,me.y+1.5,me.z+f[1]*1.2];
+ const res=rayShot(a.o,d,130,me),end=[a.o[0]+d[0]*res.t,a.o[1]+d[1]*res.t,a.o[2]+d[2]*res.t];
+ const f=[Math.sin(me.ry),Math.cos(me.ry)],mz=[me.x+f[0]*1.2,a.o[1],me.z+f[1]*1.2];
  tracer(mz,end);ssend({k:"f",o:r3(mz),e:r3(end)});
  if(res.p){sendHit(res.p,res.head?K.DMG*K.HEAD:K.DMG,me.id);X.hitm=.18}
- X.ammo--;X.fcd=K.RATE;X.pitch=cl(X.pitch-.003,.08,1.3);if(X.ammo<=0)startReload()}
+ X.ammo--;X.fcd=K.RATE;X.pitch=cl(X.pitch-.003,-.55,1.3);if(X.ammo<=0)startReload()}
 function botShoot(p,dt){
  if(!p.wp||X.st!=="play")return;p.ai.fc=(p.ai.fc||0)-dt;if(p.ai.fc>0)return;
  let best=null,bd=1e9;for(const q of X.P){if(!q.alive||q.gone||q.team===p.team)continue;const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd&&d<42){best=q;bd=d}}
@@ -5340,10 +5398,12 @@ function kill(p,by){if(!p.alive)return;killLocal(p,by);ssend({k:"d",by,i:p.bot?p
 function killLocal(p,by){
  if(!p.alive)return;p.hp=0;p.alive=false;p.fall=0;p.ring.visible=false;
  const kp=by!=null?X.P.find(q=>q.id===by):null;
- if(kp&&kp.team!==p.team){kp.kills++;if(kp.me)giveXP(K.XP)}}
-async function giveXP(n){
- xpFloat("+"+n+" XP");
- try{if(typeof netInit!=="function")return;await netInit();const p=PK.prof;if(!p||typeof p.xp!=="number")return;p.xp+=n;let up=0;while(p.lv<MAXLV&&p.xp>=lvNeed(p.lv)){p.xp-=lvNeed(p.lv);p.lv++;up++}queueSave();if(up)xpFloat("LEVEL "+p.lv+"!")}catch(e){}}
+ if(kp&&kp.team!==p.team){kp.kills++;if(kp.me)xpFloat("KILL +"+K.XPK+" XP")}}
+async function awardXp(){
+ if(X.awarded||!X.me||!X.t0)return null;X.awarded=true;
+ const mins=Math.max(0,(performance.now()-X.t0)/60000),kills=X.me.kills|0,kx=kills*K.XPK,mx=Math.round(mins*K.XPM),tot=kx+mx;let lv=0,up=0;
+ try{if(typeof netInit==="function"){await netInit();const p=PK.prof;if(p&&typeof p.xp==="number"){p.xp+=tot;while(p.lv<MAXLV&&p.xp>=lvNeed(p.lv)){p.xp-=lvNeed(p.lv);p.lv++;up++}lv=p.lv;queueSave()}}}catch(e){}
+ return{kills,kx,mins,mx,tot,lv,up}}
 function xpFloat(t){const e=document.createElement("div");e.className="shxp";e.textContent=t;const h=$("#sh");if(h&&h.appendChild)h.appendChild(e);setTimeout(()=>{try{e.remove()}catch(x){}},1600)}
 /* do'kon */
 function shopOpen(){if(X.st!=="warm"||!X.me||!X.me.alive)return;shopRender();$("#shshop").hidden=false}
@@ -5353,26 +5413,51 @@ function shopRender(){
  $("#shshop").innerHTML=`<div class="shsp" onclick="event.stopPropagation()"><div class="shsph"><b>DO‘KON</b><span>🪙 ${me.coin}</span><button onclick="shShop(0)">✕</button></div><div class="shspi"><img src="${m4Thumb(240,104)}" alt=""><div><b>M4A7</b><small>Avtomat · ${K.MAG} o‘q · optik nishon</small><em>🪙 ${K.PRICE}</em></div><button class="btn" ${own||!aff?"disabled":""} onclick="shBuy()">${own?"Sotib olingan":aff?"Sotib olish":"Tanga yetmaydi"}</button></div><small>Har raundda ${K.INCOME} tanga beriladi. Kill uchun tanga emas, XP beriladi. Yiqilsangiz qurol yo‘qoladi.</small></div>`}
 function buy(){
  const me=X.me;if(!me||X.st!=="warm"||!me.alive||me.wp||me.coin<K.PRICE)return;
- me.coin-=K.PRICE;me.wp=true;X.ammo=K.MAG;X.rl=0;ssend({k:"w"});gunSync(me);shopRender();hudTick(true)}
-/* sozlamalar */
-const SET=(()=>{let s={};try{s=JSON.parse(localStorage.getItem("gsSh")||"{}")}catch(e){}return Object.assign({sens:1,hs:1,ho:1,mm:true,q:1},s)})();
-const QPR=[.7,1,1.5];
-function setVars(){const ov=$("#sh");if(!ov||!ov.style||!ov.style.setProperty)return;ov.style.setProperty("--hs",SET.hs);ov.style.setProperty("--ho",SET.ho);const m=$("#shmm");if(m&&m.style)m.style.display=SET.mm?"":"none"}
-function setSave(){try{localStorage.setItem("gsSh",JSON.stringify(SET))}catch(e){}}
-function setPut(k,v){if(k==="mm")SET.mm=!SET.mm;else if(k==="q")SET.q=+v;else SET[k]=+v;setSave();setVars();if(X.r)layout();if(k==="mm"||k==="q")setOpen()}
+ me.coin-=K.PRICE;me.wp=true;me.eq=true;X.ammo=K.MAG;X.rl=0;ssend({k:"w"});gunSync(me);shopRender();hudTick(true)}
+/* sozlamalar (lobbidagi Sozlamalar bilan bir xil: S.set) + HUD joylashuvi */
+const HUDS={fire:1.25,jump:1.2,run:1,crouch:.95,prone:.95,emo:.9,scope:.95,rl:.9};
+const HUDM={fire:"#shfire",jump:"#shjump",run:"#shrun",crouch:"#shcrch",prone:"#shprn",emo:"#shemb",scope:"#shscp",rl:"#shrl",swap:"#shswap"};
+function hudLay(k){return Object.assign({s:1,o:1},(HUDD[setv("hud")]||HUDD[1])[k],(setv("hudl")||{})[k]||{})}
+function applyHud(){
+ for(const k in HUDM){const e=$(HUDM[k]);if(!e||!e.style)continue;const h=hudLay(k);if(h.x==null)continue;
+  e.style.left=h.x+"%";e.style.top=h.y+"%";e.style.opacity=h.o;e.style.transform="translate(-50%,-50%) scale("+h.s+")";
+  if(k!=="swap"){const sz=58*(HUDS[k]||1);e.style.width=sz+"px";e.style.height=sz+"px"}}
+ const mm=$("#shmm");if(mm&&mm.style)mm.style.display=(S.set&&S.set.mm===false)?"none":""}
+function iconsInit(){
+ for(const k in HUDM){const e=$(HUDM[k]);if(e)e.innerHTML=k==="swap"?'<button data-s="0">'+HUDI.hand+'</button><button data-s="1">'+HUDI.gun+'</button>':HUDI[k]}
+ const g=$("#shx");if(g)g.innerHTML=HUDI.gear;const c=$("#shshopb");if(c)c.innerHTML=HUDI.cart}
+function poseSet(p,n){if(n<(p.pose||0)&&hit(p.x,p.y,p.z,K.PHS[n]))return false;p.pose=n;p.ph=K.PHS[n];return true}
+function btnState(){
+ const me=X.me;if(!me)return;
+ [["#shcrch",me.pose===1],["#shprn",me.pose===2],["#shscp",X.scope]].forEach(([id,on])=>{const e=$(id);if(e&&e.classList)e.classList.toggle("on",!!on)});
+ const sw=$("#shswap");if(sw&&sw.children&&sw.children.length>1){const b=sw.children;b[0].classList.toggle("on",!(me.eq&&me.wp));b[1].classList.toggle("on",!!(me.eq&&me.wp));b[1].classList.toggle("dis",!me.wp)}}
+function poseTog(n){const me=X.me;if(!me||!me.alive||(X.st!=="warm"&&X.st!=="play"))return;poseSet(me,me.pose===n?0:n);X.scope=false;btnState()}
+function eqSet(v){const me=X.me;if(!me||!me.alive)return;
+ if(v&&!me.wp){ban("<small>Qurol yo‘q — tayyorlanish vaqtida do‘kondan sotib oling</small>",1800);return}
+ me.eq=v;X.fire=false;if(!v)X.scope=false;gunSync(me);btnState()}
+function scopeTog(){const me=X.me;if(!me||!me.alive||!me.wp||!me.eq)return;X.scope=!X.scope;btnState()}
+function setSync(){try{lApp("set_save",{set:S.set}).catch(()=>{})}catch(e){}}
+function setPut(k,v){
+ S.set=S.set||{};
+ if(k==="mm")S.set.mm=S.set.mm===false;
+ else if(k==="gfx")S.set.gfx=v;
+ else{S.set[k]=+v;if(k==="hud")S.set.hudl={}}
+ save();applyHud();if(k==="gfx"&&X.r)layout();
+ if(k==="mm"||k==="gfx"||k==="fps"||k==="hud")setOpen()}
 function setOpen(){
- const row=(l,k,mn,mx,st)=>`<label class="shsr"><span>${l} <b>${(+SET[k]).toFixed(2)}</b></span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${SET[k]}" oninput="shSet('${k}',this.value);this.previousElementSibling.lastElementChild.textContent=(+this.value).toFixed(2)"></label>`;
+ const row=(l,k,mn,mx)=>`<label class="shsr"><span>${l} <b>${(+setv(k)).toFixed(1)}</b></span><input type="range" min="${mn}" max="${mx}" step="0.1" value="${setv(k)}" oninput="shSet('${k}',this.value);this.previousElementSibling.lastElementChild.textContent=(+this.value).toFixed(1)"></label>`;
+ const seg=(k,arr)=>`<div class="shseg">${arr.map(a=>`<button class="${String(setv(k))===String(a[0])?"on":""}" onclick="shSet('${k}','${a[0]}')">${a[1]}</button>`).join("")}</div>`;
  $("#shset").innerHTML=`<div class="shsp shsetp" onclick="event.stopPropagation()"><div class="shsph"><b>SOZLAMALAR</b><button onclick="shSetClose()">✕</button></div>
- <h5>Sezgirlik</h5>${row("Kamera sezgirligi","sens",.5,2,.05)}
- <h5>HUD</h5>${row("Tugmalar o‘lchami","hs",.8,1.3,.05)}${row("Tugmalar shaffofligi","ho",.4,1,.05)}<div class="shsr"><span>Minikarta</span><button class="shtg ${SET.mm?"on":""}" onclick="shSet('mm')">${SET.mm?"Yoqilgan":"O‘chiq"}</button></div>
- <h5>Grafika</h5><div class="shseg">${["Past","O‘rta","Yuqori"].map((n,i)=>`<button class="${SET.q===i?"on":""}" onclick="shSet('q',${i})">${n}</button>`).join("")}</div>
+ <h5>Sezgirlik</h5>${row("Kamera sezgirligi","camS",.4,2.5)}${row("Joystik sezgirligi","joyS",.4,2.5)}
+ <h5>HUD</h5>${seg("hud",[[1,"HUD 1"],[2,"HUD 2"]])}<p class="shnote">Tugmalarni surish: lobbi → Sozlamalar → Asosiy → Tahrirlash. U yerda saqlangan joylashuv o‘yinda ham shunday bo‘ladi.</p><div class="shsr"><span>Minikarta</span><button class="shtg ${S.set&&S.set.mm===false?"":"on"}" onclick="shSet('mm')">${S.set&&S.set.mm===false?"O‘chiq":"Yoqilgan"}</button></div>
+ <h5>Grafika</h5>${seg("gfx",[["low","Past"],["std","O‘rta"],["high","Yuqori"]])}${seg("fps",[[30,"30 FPS"],[60,"60 FPS"]])}
  <button class="btn shexit" onclick="shAsk()">Chiqish</button></div>`;$("#shset").hidden=false}
 
 /* ---------- raund ---------- */
 function newRound(r,wt){
  if(r>1)X.P.forEach(p=>{if(!p.alive)p.wp=false});X.P.forEach(p=>{p.coin+=K.INCOME;gunSync(p)});if(X.isHost)X.P.forEach(p=>{if(p.bot&&!p.wp&&p.coin>=K.PRICE){p.coin-=K.PRICE;p.wp=true}});X.ammo=K.MAG;X.rl=0;X.fire=false;
  X.round=r;X.st="";X.wt=wt==null?K.WARM:wt;X.t=K.ROUND;X.zt=0;X.zf=0;X.zOn=false;X.lc=-1;X.rw=-1;
- placeAll();zoneVis();X.yaw=X.myT?Math.PI/2:-Math.PI/2;X.pitch=.35;
+ placeAll();zoneVis();X.yaw=X.myT?Math.PI/2:-Math.PI/2;X.pitch=.15;
  hudBuild();setSt("warm");hudTick(true);$("#shov").hidden=true;X.snapT=0;X.dirty=1}
 function setSt(st,w){
  if(X.st===st)return;X.st=st;X.dirty=1;
@@ -5390,7 +5475,8 @@ function afterRound(){
 function endScreen(w){
  const mine=X.score[X.myT],th=X.score[1-X.myT],o=$("#shend");o.hidden=false;
  const cls=w===X.myT?"g":w>=0?"r":"";
- o.innerHTML=`<div class="shendb"><h2 class="${cls}">${w===X.myT?"G‘ALABA!":w>=0?"MAG‘LUBIYAT":"DURANG"}</h2><div class="shendsc"><b class="a">${mine}</b><span>:</span><b class="b">${th}</b></div><small>${X.round} raund o‘ynaldi</small><button class="btn" onclick="shExit()">Lobbiga qaytish</button></div>`}
+ o.innerHTML=`<div class="shendb"><h2 class="${cls}">${w===X.myT?"G‘ALABA!":w>=0?"MAG‘LUBIYAT":"DURANG"}</h2><div class="shendsc"><b class="a">${mine}</b><span>:</span><b class="b">${th}</b></div><small>${X.round} raund o‘ynaldi</small><div class="shxpb" id="shxpb">XP hisoblanmoqda…</div><button class="btn" onclick="shExit()">Lobbiga qaytish</button></div>`;
+ awardXp().then(r=>{const e=document.getElementById("shxpb");if(!e||!r)return;e.innerHTML=`Kill: ${r.kills} × ${K.XPK} = <b>${r.kx}</b> XP<br>O‘yin vaqti: ${r.mins.toFixed(1)} daq × ${K.XPM} = <b>${r.mx}</b> XP<br><em>Jami +${r.tot} XP${r.lv?" · Level "+r.lv:""}${r.up?" (+"+r.up+" level!)":""}</em>`})}
 
 /* ---------- botlar ---------- */
 function route(p){const ax=Math.abs(p.x),sx=p.x<0?-1:1,zs=p.z<0?-1:1;
@@ -5422,10 +5508,10 @@ function bind(){
   if(e.pointerType!=="mouse"&&x<X.gw*.5&&y>X.gh*.25&&jid===null){jid=e.pointerId;jo={x,y};jb.style.cssText=`display:block;left:${x-55}px;top:${y-55}px`;kn.style.transform="translate(0,0)"}
   else ptr.set(e.pointerId,{x,y})});
  host.addEventListener("pointermove",e=>{const[x,y]=XY(e);
-  if(e.pointerId===jid){let dx=x-jo.x,dy=y-jo.y;const l=Math.hypot(dx,dy),m=Math.min(l,50);if(l>0){dx*=m/l;dy*=m/l}kn.style.transform=`translate(${dx}px,${dy}px)`;X.joy.x=dx/50;X.joy.y=-dy/50;return}
+  if(e.pointerId===jid){let dx=x-jo.x,dy=y-jo.y;const l=Math.hypot(dx,dy),m=Math.min(l,50);if(l>0){dx*=m/l;dy*=m/l}kn.style.transform=`translate(${dx}px,${dy}px)`;{const js=+setv("joyS")||1;X.joy.x=cl(dx/50*js,-1,1);X.joy.y=cl(-dy/50*js,-1,1)}return}
   const p=ptr.get(e.pointerId);if(!p)return;
   if(ptr.size>=2){const o=[...ptr.entries()].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(x-o.x,y-o.y);if(d1>0)X.dist=cl(X.dist*d0/d1,4,16)}
-  else{const k=typeof camK==="function"?camK():1;X.yaw-=(x-p.x)*.006*k*SET.sens;X.pitch=cl(X.pitch+(y-p.y)*.005*k*SET.sens,.08,1.3)}
+  else{const k=typeof camK==="function"?camK():1;const sc=X.scope?.55:1;X.yaw-=(x-p.x)*.006*k*sc;X.pitch=cl(X.pitch+(y-p.y)*.005*k*sc,-.55,1.3)}
   p.x=x;p.y=y});
  const up=e=>{if(e.pointerId===jid){jid=null;X.joy.x=X.joy.y=0;jb.style.display="none"}ptr.delete(e.pointerId)};
  host.addEventListener("pointerup",up);host.addEventListener("pointercancel",up);
@@ -5436,23 +5522,26 @@ function bind(){
  hold("#shfire",()=>{X.fire=true},()=>{X.fire=false});
  $("#shrl").addEventListener("click",e=>{e.stopPropagation();startReload()});
  $("#shshopb").addEventListener("click",e=>{e.stopPropagation();shopOpen()});
- $("#shcam").addEventListener("click",e=>{e.stopPropagation();if(X.me){X.yaw=X.me.ry+Math.PI;X.pitch=.5}});
+ $("#shcrch").addEventListener("click",e=>{e.stopPropagation();poseTog(1)});
+ $("#shprn").addEventListener("click",e=>{e.stopPropagation();poseTog(2)});
+ $("#shscp").addEventListener("click",e=>{e.stopPropagation();scopeTog()});
+ $("#shswap").addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest&&e.target.closest("button");if(b)eqSet(b.dataset.s==="1")});
  $("#shemb").addEventListener("click",e=>{e.stopPropagation();emoOpen()});
- addEventListener("keydown",e=>{if(!X.on)return;X.keys[e.code]=1;if(e.code==="Space"){X.jump=true;e.preventDefault()}if(e.code==="ShiftLeft")X.run=true;if(e.code==="KeyM")mapToggle();if(e.code==="KeyR")startReload();if(e.code==="KeyF"||e.code==="KeyB")shopOpen();if(e.code==="KeyE"||e.code==="Enter")X.fire=true});
+ addEventListener("keydown",e=>{if(!X.on)return;X.keys[e.code]=1;if(e.code==="Space"){X.jump=true;e.preventDefault()}if(e.code==="ShiftLeft")X.run=true;if(e.code==="KeyM")mapToggle();if(e.code==="KeyR")startReload();if(e.code==="KeyC")poseTog(1);if(e.code==="KeyZ")poseTog(2);if(e.code==="KeyQ")eqSet(!(X.me&&X.me.eq));if(e.code==="KeyF"||e.code==="KeyB")shopOpen();if(e.code==="KeyE"||e.code==="Enter")X.fire=true});
  addEventListener("keyup",e=>{X.keys[e.code]=0;if(e.code==="ShiftLeft")X.run=false;if(e.code==="KeyE"||e.code==="Enter")X.fire=false});
  addEventListener("resize",()=>{if(X.on)layout()});addEventListener("orientationchange",()=>{if(X.on)setTimeout(layout,250)})}
 function layout(){
  const ov=$("#sh"),port=innerHeight>innerWidth;X.rot=port;
  ov.style.cssText=port?`inset:auto;left:0;top:0;width:${innerHeight}px;height:${innerWidth}px;transform-origin:0 0;transform:translateX(${innerWidth}px) rotate(90deg)`:"";
  const w=port?innerHeight:innerWidth,h=port?innerWidth:innerHeight;X.gw=w;X.gh=h;
- setVars();
- if(X.r){X.r.setPixelRatio(Math.min(devicePixelRatio||1,QPR[SET.q]||1));X.r.setSize(w,h);X.cam.aspect=w/h;X.cam.updateProjectionMatrix()}}
+ applyHud();
+ if(X.r){X.r.setPixelRatio(gfxPR());X.r.setSize(w,h);X.cam.aspect=w/h;X.cam.updateProjectionMatrix()}}
 
 /* ---------- emotsa ---------- */
 function emoOpen(){
  const e=$("#shem");if(!e.hidden){e.hidden=true;return}
  const ids=(Array.isArray(S.gem)&&S.gem.length?S.gem:["em_wave","em_laugh","em_dance","em_clap","em_victory"]).filter(id=>typeof EMO!=="undefined"&&EMO[id]);
- e.innerHTML=ids.map(id=>`<button onclick="event.stopPropagation();shEmo('${id}')">${esc((EMI[id]&&EMI[id].n)||id)}</button>`).join("")||"<small>Emotsa yo‘q</small>";e.hidden=false}
+ e.innerHTML=ids.map(id=>`<button onclick="event.stopPropagation();shEmo('${id}')">${esc((EMI[id]&&EMI[id].n)||id)}</button>`).join("")||"<small>Emotsa yo‘q</small>";{const h=hudLay("emo");e.style.left=h.x+"%";e.style.top=h.y+"%";e.style.right="auto";e.style.bottom="auto";e.style.transform="translate(-50%,calc(-100% - 36px))"}e.hidden=false}
 function playEmo(id){
  const me=X.me;$("#shem").hidden=true;if(!me||!me.alive||!EMO[id])return;
  const g=me.g3;if(g.userData.em)emoteStop(g);emoteStart(g,id,X.mt);me.emT=X.mt;ssend({k:"e",id})}
@@ -5469,7 +5558,7 @@ function hudTick(force){
  set("shsa",String(X.score[X.myT]));set("shsb",String(X.score[1-X.myT]));
  const tm=$("#shtm");if(tm){const s=Math.max(0,Math.ceil(X.t)),t=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(tm.textContent!==t)tm.textContent=t;tm.classList.toggle("z",X.zOn)}
  set("shrd","RAUND "+X.round+" / "+K.ROUNDS+" · "+K.WIN+" tagacha");
- {const me=X.me;if(me){set("shinfo","🪙 "+me.coin+" · "+(me.wp?"M4A7 "+(X.rl>0?"…":X.ammo)+"/∞":"Qurolsiz"));const sb=$("#shshopb");if(sb)sb.hidden=!(X.st==="warm"&&me.alive);const ch=$("#shxh");if(ch){ch.hidden=!(me.wp&&me.alive&&X.st==="play");ch.classList.toggle("hit",X.hitm>0)}}}
+ {const me=X.me;if(me){btnState();set("shinfo","🪙 "+me.coin+" · "+(me.wp?"M4A7 "+(X.rl>0?"…":X.ammo)+"/∞":"Qurolsiz"));const sb=$("#shshopb");if(sb)sb.hidden=!(X.st==="warm"&&me.alive);const ch=$("#shxh");if(ch){ch.hidden=!(me.wp&&me.alive&&X.st==="play");ch.classList.toggle("hit",X.hitm>0)}}}
  for(const p of X.P){const e=document.getElementById("shav"+p.i);if(!e)continue;e.classList.toggle("dead",!p.alive);const h=document.getElementById("shhp"+p.i);if(h)h.style.width=Math.max(0,p.hp)+"%"}}
 let banT=0;
 function ban(html,ms){const e=$("#shban");e.innerHTML=html;e.hidden=false;clearTimeout(banT);if(ms)banT=setTimeout(()=>{e.hidden=true},ms)}
@@ -5511,11 +5600,11 @@ function tick(dt){
   if(p.me||(p.bot&&host)){
    if(X.st!=="warm"&&X.st!=="play")continue;
    let mx=0,mz=0,jump=false;
-   if(p.me){mx=mv.mx*run;mz=mv.mz*run;jump=X.jump}else{const b=botCtl(p,dt);mx=b.mx;mz=b.mz;jump=b.jump}
+   if(p.me){mx=mv.mx*run;mz=mv.mz*run;jump=X.jump;if(jump&&p.pose)poseSet(p,0)}else{const b=botCtl(p,dt);mx=b.mx;mz=b.mz;jump=b.jump}
    step(p,dt,mx,mz,jump);
    if(X.st==="warm"){const h=K.CAGE/2-.5;p.x=cl(p.x,p.sx-h,p.sx+h);p.z=cl(p.z,-8,8)}
    const sp=Math.hypot(p.vx,p.vz);
-   if(p.me&&X.fire&&p.wp&&X.st==='play'){let d=Math.atan2(-Math.sin(X.yaw),-Math.cos(X.yaw))-p.ry;d=Math.atan2(Math.sin(d),Math.cos(d));p.ry+=d*Math.min(1,22*dt)}
+   if(p.me&&X.fire&&p.wp&&p.eq&&X.st==='play'){let d=Math.atan2(-Math.sin(X.yaw),-Math.cos(X.yaw))-p.ry;d=Math.atan2(Math.sin(d),Math.cos(d));p.ry+=d*Math.min(1,22*dt)}
    else if(sp>.5){let d=Math.atan2(p.vx,p.vz)-p.ry;d=Math.atan2(Math.sin(d),Math.cos(d));p.ry+=d*Math.min(1,14*dt)}
    p.mv=sp>.8&&p.gr;p.air=!p.gr;
    if(!p.me&&X.st==='play')botShoot(p,dt);
@@ -5525,7 +5614,7 @@ function tick(dt){
  X.jump=false;
  if(X.fcd>0)X.fcd-=dt;if(X.hurt>0)X.hurt-=dt;if(X.hitm>0)X.hitm-=dt;
  if(X.rl>0){X.rl-=dt;if(X.rl<=0){X.rl=0;X.ammo=K.MAG}}
- {const me=X.me;if(me&&me.alive&&me.wp&&X.st==="play"&&X.fire&&X.fcd<=0&&X.rl<=0&&X.ammo>0)fireMe()}
+ {const me=X.me;if(me&&me.alive&&me.wp&&me.eq&&X.st==="play"&&X.fire&&X.fcd<=0&&X.rl<=0&&X.ammo>0)fireMe()}
  if(X.st!=="warm"&&!$("#shshop").hidden)shopClose();
  if(X.st==="play"){
   if(X.t>0)X.t-=dt;
@@ -5544,23 +5633,28 @@ function tick(dt){
  /* tarmoqqa yuborish */
  if(X.st==="warm"||X.st==="play"||X.st==="rend"){
   X.poseT=(X.poseT||0)-dt;const me=X.me;
-  if(me&&me.alive&&X.poseT<=0){X.poseT=.083;const f=v=>+v.toFixed(2);ssend({k:"p",x:f(me.x),y:f(me.y),z:f(me.z),r:f(me.ry),v:me.mv?1:0,j:me.gr?1:0,h:Math.round(me.hp),d:Math.round(me.dmg)})}
+  if(me&&me.alive&&X.poseT<=0){X.poseT=.083;const f=v=>+v.toFixed(2);ssend({k:"p",x:f(me.x),y:f(me.y),z:f(me.z),r:f(me.ry),v:me.mv?1:0,j:me.gr?1:0,a:me.pose||0,g:me.eq?1:0,h:Math.round(me.hp),d:Math.round(me.dmg)})}
   if(host){X.botT=(X.botT||0)-dt;if(X.botT<=0){X.botT=.1;const a=[];X.P.forEach((p,i)=>{if(p.bot&&!p.gone){const f=v=>+v.toFixed(2);a.push([i,f(p.x),f(p.y),f(p.z),f(p.ry),p.mv?1:0,p.gr?1:0,Math.round(p.hp)])}});if(a.length)ssend({k:"b",a})}
    X.snapT-=dt;if(X.dirty||X.snapT<=0){X.snapT=.25;X.dirty=0;ssend({k:"s",r:X.round,st:X.st,t:+X.t.toFixed(1),zt:+X.zt.toFixed(1),w:+Math.max(0,X.wt).toFixed(1),sc:X.score,rw:X.rw,a:mask(),wk:wmask(),kl:X.P.map(p=>p.kills)})}}}
  hudTick()}
+function ptSolid(x,y,z){if(y<ground(x,z)+.2)return true;for(let i=0;i<COL.length;i++){const k=COL[i];if(k[7])continue;if(x>k[0]&&x<k[1]&&y>k[2]&&y<k[3]&&z>k[4]&&z<k[5])return true}return false}
 function camPos(tg){
- const cp=Math.cos(X.pitch),dx=Math.sin(X.yaw)*cp,dy=Math.sin(X.pitch),dz=Math.cos(X.yaw)*cp;let d=X.dist;
- for(let s=.6;s<=X.dist;s+=.6){const x=tg.x+dx*s,y=tg.y+dy*s,z=tg.z+dz*s;let bad=y<ground(x,z)+.25;
+ const cp=Math.cos(X.pitch),dx=Math.sin(X.yaw)*cp,dy=Math.sin(X.pitch),dz=Math.cos(X.yaw)*cp,D=X.dist*(X.scope?.72:1);let d=D;
+ for(let s=.6;s<=D;s+=.6){const x=tg.x+dx*s,y=tg.y+dy*s,z=tg.z+dz*s;let bad=y<ground(x,z)+.25;
   if(!bad)for(let i=0;i<COL.length;i++){const k=COL[i];if(k[7])continue;if(x>k[0]&&x<k[1]&&y>k[2]&&y<k[3]&&z>k[4]&&z<k[5]){bad=true;break}}
   if(bad){d=Math.max(1.4,s-.9);break}}
  return[tg.x+dx*d,tg.y+dy*d,tg.z+dz*d]}
 function render(){
  for(const p of X.P){const g=p.g3;g.position.set(p.x,p.y,p.z);g.rotation.y=p.ry;
   if(p.alive){g.rotation.x=0;try{animChar(g,X.mt,p.mv,p.air)}catch(e){}
-   if(p.wp){gunSync(p);const u=g.userData;if(!u.em&&u.ra&&u.la){u.ra.rotation.set(-1.45,0,-.5);u.la.rotation.set(-1.35,0,.55)}}}
-  else{g.rotation.x=-1.45*p.fall;g.position.y=p.y+.25*p.fall}}
+   gunSync(p);if(p.wp&&p.eq!==false){const u=g.userData;if(!u.em&&u.ra&&u.la){u.ra.rotation.set(-1.45,0,-.5);u.la.rotation.set(-1.35,0,.55)}}
+   const ps=p.pose||0;g.scale.y=ps===1?.74:1;if(ps===2){g.rotation.x=1.45;g.position.y=p.y+.32}}
+  else{g.scale.y=1;g.rotation.x=-1.45*p.fall;g.position.y=p.y+.25*p.fall}}
  let f=X.me;if(f&&!f.alive){const m=X.P.find(q=>q.team===X.myT&&q.alive&&!q.gone);if(m)f=m}
- if(f){const tg={x:f.x,y:f.y+1.7,z:f.z},c=camPos(tg);X.cam.position.set(c[0],c[1],c[2]);X.cam.lookAt(tg.x,tg.y,tg.z);X.cpos=c;X.ctg=[tg.x,tg.y,tg.z]}
+ if(f){const hh=[1.7,1.25,.8][f.pose||0],base={x:f.x,y:f.y+hh,z:f.z},rx=Math.cos(X.yaw),rz=-Math.sin(X.yaw),so=X.scope?.55:1;
+  let tg={x:base.x+rx*1.05*so,y:base.y+.35,z:base.z+rz*1.05*so};if(ptSolid(tg.x,tg.y,tg.z))tg=base;
+  const c=camPos(tg);X.cam.position.set(c[0],c[1],c[2]);X.cam.lookAt(tg.x,tg.y,tg.z);X.cpos=c;X.cdir=nrm([tg.x-c[0],tg.y-c[1],tg.z-c[2]])}
+ {const tf=X.scope?36:60;if(Math.abs(X.cam.fov-tf)>.1){X.cam.fov+=(tf-X.cam.fov)*.25;X.cam.updateProjectionMatrix()}}
  if(X.trc)for(const e of X.trc){if(e.t>0){e.t-=1/60;if(e.t<=0)e.l.visible=false}}
  zoneVis();X.r.render(X.sc,X.cam);
  if(X.P.length&&performance.now()-(X.mmT||0)>110){X.mmT=performance.now();mapDraw($("#shmm"),false);if($("#shmapbig").classList.contains("open"))mapDraw($("#shmapc"),true)}}
@@ -5568,7 +5662,7 @@ function frame(ts){
  if(!X.on)return;X.raf=requestAnimationFrame(frame);
  const dt=Math.min(.05,(ts-X.last)/1000||0);X.last=ts;
  X.acc+=dt;let n=0;while(X.acc>=1/60&&n<4){tick(1/60);X.acc-=1/60;n++}if(n===4)X.acc=0;
- render()}
+ if(+setv("fps")===30&&ts-(X.lr||0)<30)return;X.lr=ts;render()}
 
 /* ---------- qidiruv tugmasi (START ustida taymer) ---------- */
 function mmUi(){
@@ -5594,16 +5688,17 @@ async function start(m){
  try{if(typeof netInit==="function")netInit().catch(()=>{});if(!X.built){init();X.built=true}prog(60);await sleep(60);setupMatch(m);hudBuild();hudTick(true)}
  catch(e){console.error(e);$("#shldt").textContent="Xaritani qurishda xatolik.";$("#shlde").hidden=false;X.busy=false;return}
  prog(85);try{if(!document.fullscreenElement&&typeof lLock==="function")lLock()}catch(e){}
- X.st="load";layout();X.on=true;X.run=false;X.fire=false;X.last=performance.now();X.acc=0;X.lc=-1;cancelAnimationFrame(X.raf);X.raf=requestAnimationFrame(frame);
+ X.st="load";X.t0=performance.now();X.awarded=false;X.scope=false;layout();X.on=true;X.run=false;X.fire=false;X.last=performance.now();X.acc=0;X.lc=-1;cancelAnimationFrame(X.raf);X.raf=requestAnimationFrame(frame);
  await sleep(Math.max(0,1600-(performance.now()-t0)));prog(100);await sleep(180);
  $("#shld").hidden=true;X.busy=false;
  if(X.isHost)newRound(1,K.WARM+4);else{X.st="wait";ban("<small>Boshqa o‘yinchilar yuklanmoqda…</small>",0)}}
 function exit(){
+ if(X.t0&&!X.awarded&&X.P.length)awardXp();
  snd({t:"ml"});X.on=false;X.busy=false;X.mm=null;cancelAnimationFrame(X.raf);X.st="";X.joy.x=X.joy.y=0;X.jump=false;X.run=false;
  X.P.forEach(p=>{if(X.sc)X.sc.remove(p.g3)});X.P=[];X.me=null;
  clearTimeout(banT);const ov=$("#sh");ov.hidden=true;ov.style.cssText="";["shov","shend","shask","shban","shld","shem","shshop","shset"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true});
  try{layoutApp();lobbyRefresh(true)}catch(e){}mmUi()}
-window.shStart=press;window.shShop=(on)=>{on?shopOpen():shopClose()};window.shBuy=buy;window.shSet=setPut;window.shSetOpen=setOpen;window.shSetClose=()=>{$("#shset").hidden=true};window.shExit=exit;window.shBoard=board;window.shAsk=ask;window.shMap=mapToggle;window.shEmo=playEmo;
+window.shStart=press;window.shShop=(on)=>{on?shopOpen():shopClose()};window.shBuy=buy;window.shSet=setPut;window.shSetOpen=setOpen;window.shSetClose=()=>{$("#shset").hidden=true;setSync()};window.shExit=exit;window.shBoard=board;window.shAsk=ask;window.shMap=mapToggle;window.shEmo=playEmo;
 setTimeout(netEnsure,2500);addEventListener("visibilitychange",()=>{if(!document.hidden)netEnsure()});
 setInterval(()=>{netEnsure();if(NET.ok&&++NET.pg>=5){NET.pg=0;snd({t:"png"})}},5000);
 window.GSHOOT={getCOL:()=>COL,K,X,NET,hit,step,ground,tick,newRound,setupMatch,init,onNet,recv,mapBuild,_test:true};
