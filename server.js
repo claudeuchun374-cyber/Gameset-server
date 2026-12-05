@@ -185,7 +185,7 @@ async function playerApi(b) {
     const admin = (await adminUid()) === uid;
     const cfg = (await getDoc("config", "app")) || {};
     const u = (await getDoc("users", uid)) || {};
-    const nick = str(b.nick || "Player", 16), g = str(b.g, 8);
+    const nick = u.nl && u.nick ? str(u.nick, 16) : str(b.nick || "Player", 16), g = str(b.g, 8);
     let playerId = String(u.playerId || "");
     let next = Math.max(100002, Number(cfg.nextId) || 100002); // faqat raqamli ID: admin 100001, qolganlar 100002 dan
     if (admin) playerId = "100001";
@@ -193,8 +193,8 @@ async function playerApi(b) {
     const old = Array.isArray(u.old) ? u.old.slice(0, 8) : [];
     if (u.nick && u.nick !== nick && !old.includes(u.nick)) old.unshift(u.nick);
     await putDoc("config", "app", { ...cfg, nextId: next, firstPlayerId: "100001", updatedAt: Date.now() });
-    await putDoc("users", uid, { nick, g, playerId, idVersion: 3, role: admin ? "admin" : "player", old: old.slice(0, 8), upd: Date.now() });
-    return [200, { adminUid: await adminUid(), adminNick: cfg.adminNick || ADMIN_NICK, playerId, firstPlayerId: "100001" }];
+    await putDoc("users", uid, { nick, g, playerId, idVersion: 3, role: admin ? "admin" : "player", old: old.slice(0, 8), upd: Date.now(), nl: u.nl ? 1 : 0 });
+    return [200, { adminUid: await adminUid(), adminNick: cfg.adminNick || ADMIN_NICK, playerId, firstPlayerId: "100001", nick }];
   });
 }
 
@@ -523,6 +523,7 @@ const ownedOf = (rows) => { const o = new Set(); for (const r of rows) if (r.typ
 const canUse = (id, owned) => CATALOG[id] !== undefined && (CATALOG[id] === 0 || owned.has(id));
 async function nickOf(uid) { const u = (await getDoc("users", uid)) || {}, n = (await getDoc("uname", uid)) || {}; return str(u.nick || n.un || "Player", 16); }
 
+const SHOP_ITEMS = { nc: { price: 119 } }; // Name Change Card: 119 CL
 async function shopApi(b) {
   const uid = String(b.uid || "");
   if (!(await checkAuth(uid, String(b.secret || "")))) return [403, { error: "akkaunt tasdiqlanmadi" }];
@@ -609,6 +610,60 @@ async function shopApi(b) {
     const id = "r" + Date.now() + nodeCrypto.randomBytes(3).toString("hex");
     await putDoc("rep", id, { from: uid, target: UID_RE.test(String(b.target || "")) ? String(b.target) : "", text: str(b.text, 120), room: str(b.room, 12), t: Date.now() });
     return [200, { ok: true }];
+  }
+
+  /* ---- DO'KON BUYUMLARI: Name Change Card (sotib olish / sovg'a qilish / ishlatish) ---- */
+  if (op === "item_get") {
+    const d = (await getDoc("itm", uid)) || {};
+    return [200, { items: { nc: d.nc | 0 } }];
+  }
+  if (op === "item_buy") {
+    const id = String(b.id || ""), key = String(b.key || ""), it = SHOP_ITEMS[id], to = b.to ? String(b.to) : "";
+    if (!it) return bad("buyum topilmadi");
+    if (!/^[A-Za-z0-9_]{6,40}$/.test(key)) return bad("kalit noto'g'ri");
+    if (to && (!UID_RE.test(to) || to === uid)) return bad("qabul qiluvchi noto'g'ri");
+    if (blocked("ib|" + uid, 40)) return [429, { error: "Juda ko'p so'rov, birozdan keyin urinib ko'ring" }];
+    return serial(async () => {
+      if (to && !(await getDoc("uname", to))) return [404, { error: "Qabul qiluvchi topilmadi" }];
+      const lid = "ib_" + uid + "_" + key, had = await getDoc("ledger", lid);
+      if (!had) {
+        const rows = await ledgerOf(uid);
+        if (calcBal(rows) < it.price) return [409, { error: "CL yetarli emas" }];
+        addTry("ib|" + uid);
+        await putDoc("ledger", lid, { uid, type: "spend", cur: "cl", amt: it.price, ref: to ? "gift:" + id + ":" + to : "it:" + id, by: uid, t: Date.now() });
+        const tgt = to || uid, cur = (await getDoc("itm", tgt)) || {};
+        cur[id] = (cur[id] | 0) + 1;
+        await putDoc("itm", tgt, cur);
+        if (to) await putDoc("gift", "g_" + lid, { from: uid, to, id, msg: str(b.msg, 60), fn: await nickOf(uid), t: Date.now(), seen: 0 });
+      }
+      const mine = (await getDoc("itm", uid)) || {};
+      return [200, { ok: true, dup: !!had, items: { nc: mine.nc | 0 } }];
+    });
+  }
+  if (op === "gift_pull") {
+    const r = await sb("docs?collection=eq.gift&data->>to=eq." + uid + "&data->>seen=eq.0&limit=10&select=id,data"), out = [];
+    for (const x of r) { out.push({ fn: str(x.data.fn, 16), id: str(x.data.id, 12), msg: str(x.data.msg, 60), t: x.data.t || 0 }); await putDoc("gift", x.id, { ...x.data, seen: 1 }); }
+    return [200, { gifts: out }];
+  }
+  if (op === "name_change") {
+    const key = String(b.key || ""), nick = String(b.nick || "").trim().replace(/\s+/g, " ");
+    if (!/^[A-Za-z0-9_]{6,40}$/.test(key)) return bad("kalit noto'g'ri");
+    if (!/^[\p{L}\p{N}_.'‘’\- ]{3,16}$/u.test(nick)) return [400, { error: "Nik 3-16 belgi bo'lsin: harf, raqam, probel, _ . - '" }];
+    if (blocked("nc|" + uid, 20)) return [429, { error: "Juda ko'p urinish, birozdan keyin urinib ko'ring" }];
+    return serial(async () => {
+      const lid = "nc_" + uid + "_" + key, u = (await getDoc("users", uid)) || {}, cur = (await getDoc("itm", uid)) || {};
+      if (await getDoc("ncl", lid)) return [200, { ok: true, dup: true, nick: str(u.nick, 16), items: { nc: cur.nc | 0 } }];
+      if ((cur.nc | 0) < 1) return [409, { error: "Name Change Card yo'q" }];
+      addTry("nc|" + uid);
+      cur.nc = (cur.nc | 0) - 1;
+      await putDoc("itm", uid, cur);
+      const old = Array.isArray(u.old) ? u.old.slice(0, 8) : [];
+      if (u.nick && u.nick !== nick && !old.includes(u.nick)) old.unshift(u.nick);
+      await putDoc("users", uid, { ...u, nick, nl: 1, old: old.slice(0, 8), upd: Date.now() });
+      UCACHE.delete(uid);
+      await putDoc("ncl", lid, { uid, nick, t: Date.now() });
+      return [200, { ok: true, nick, items: { nc: cur.nc | 0 } }];
+    });
   }
 
   if (op === "carp_get") {
