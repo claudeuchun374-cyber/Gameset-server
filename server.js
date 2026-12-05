@@ -843,11 +843,12 @@ async function loadBans() {
 }
 const HUD_KEYS = ["jump", "crouch", "prone", "run", "fire", "swap"];
 const numIn = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+const BN_IDS = ["b1", "b2", "b3", "b4", "b5", "b6", "b7"];
 function cleanSettings(x) {
   x = x && typeof x === "object" ? x : {};
   const out = {
     vol: numIn(x.vol, 0, 1, 0.7), sfx: x.sfx !== false, vib: x.vib !== false,
-    lang: ["uz", "en", "ru"].includes(x.lang) ? x.lang : "uz", bn: x.bn === "b1" ? "b1" : "b1",
+    lang: ["uz", "en", "ru"].includes(x.lang) ? x.lang : "uz", bn: BN_IDS.includes(x.bn) ? x.bn : "b1",
     gfx: ["low", "std", "high"].includes(x.gfx) ? x.gfx : "std", fps: +x.fps === 30 ? 30 : 60, shadow: x.shadow !== false,
     camS: numIn(x.camS, 0.4, 2.5, 1), joyS: numIn(x.joyS, 0.4, 2.5, 1), hud: +x.hud === 2 ? 2 : 1, hudl: {},
   };
@@ -898,7 +899,7 @@ async function appApi(b, ip) {
     if (!/^u[a-f0-9]{16}$/.test(t)) return bad("noto'g'ri akkaunt");
     const [pu, px] = await Promise.all([getDoc("users", t), getDoc("xp", t)]);
     if (!pu) return [404, { error: "topilmadi" }];
-    return [200, { nick: str(pu.nick || "?", 16), pid: str(pu.playerId || "", 12), xp: Math.max(0, Math.floor(+(px && px.v) || 0)), g: ["boy", "dgirl"].includes(pu.g) ? pu.g : "boy", bn: "b1" }];
+    return [200, { nick: str(pu.nick || "?", 16), pid: str(pu.playerId || "", 12), xp: Math.max(0, Math.floor(+(px && px.v) || 0)), g: ["boy", "dgirl"].includes(pu.g) ? pu.g : "boy", bn: await (async () => { try { const us = await getDoc("uset", t); return us && BN_IDS.includes(us.bn) ? us.bn : "b1"; } catch (e) { return "b1"; } })() }];
   }
 
   if (op === "pw_change") {
