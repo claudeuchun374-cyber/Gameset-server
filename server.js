@@ -646,9 +646,9 @@ async function shopApi(b) {
     return [200, { gifts: out }];
   }
   if (op === "name_change") {
-    const key = String(b.key || ""), nick = String(b.nick || "").trim().replace(/\s+/g, " ");
+    const key = String(b.key || ""), nick = String(b.nick || "").trim();
     if (!/^[A-Za-z0-9_]{6,40}$/.test(key)) return bad("kalit noto'g'ri");
-    if (!/^[\p{L}\p{N}_.'‘’\- ]{3,16}$/u.test(nick)) return [400, { error: "Nik 3-16 belgi bo'lsin: harf, raqam, probel, _ . - '" }];
+    if (nick.length < 1 || nick.length > 16 || /\s/.test(nick) || /[\u0000-\u001f\u007f]/.test(nick)) return [400, { error: "Nik 1-16 belgi bo'lsin, probelsiz (probel o'rniga ㅤ ishlating)" }];
     if (blocked("nc|" + uid, 20)) return [429, { error: "Juda ko'p urinish, birozdan keyin urinib ko'ring" }];
     return serial(async () => {
       const lid = "nc_" + uid + "_" + key, u = (await getDoc("users", uid)) || {}, cur = (await getDoc("itm", uid)) || {};
