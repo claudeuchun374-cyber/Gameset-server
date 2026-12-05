@@ -769,13 +769,6 @@ body.nohint #pkhint{display:none!important}
 .lov{z-index:6}
 
 .lbn::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,#ffffff33,transparent 45%);pointer-events:none}
-.lbn.b2{background:linear-gradient(110deg,#7f1d1d 0%,#ea580c 55%,#facc15 100%)}
-.lbn.b3{background:linear-gradient(110deg,#0f172a 0%,#1e3a8a 50%,#7c3aed 100%)}
-.lbn.b4{background:linear-gradient(110deg,#064e3b 0%,#16a34a 55%,#a3e635 100%)}
-.lbn.b5{background:linear-gradient(110deg,#78350f 0%,#b45309 50%,#f59e0b 100%)}
-.lbn.b6{background:linear-gradient(110deg,#831843 0%,#db2777 55%,#f9a8d4 100%)}
-.lbn.b7{background:linear-gradient(110deg,#155e75 0%,#0891b2 55%,#67e8f9 100%)}
-.lbn.b2::before,.lbn.b3::before,.lbn.b4::before,.lbn.b5::before,.lbn.b6::before,.lbn.b7::before{content:"GAMESET";position:absolute;right:-4px;bottom:-9px;font:900 34px/1 system-ui;letter-spacing:2px;color:#ffffff22}
 
 .lov.inv .lovt{width:128px}
 .lov.inv .lovc{padding:8px 10px;overflow:hidden}
@@ -3891,7 +3884,7 @@ else{
 /* ===== LOBBY: gorizontal ilova (Free Fire uslubi) ===== */
 const XPT=[0, 500, 1000, 2500, 3500, 6000, 9500, 13000, 16500, 20000, 23000, 25100, 27400, 30000, 32800, 35800, 39100, 42700, 46600, 51000, 55700, 60800, 66400, 72600, 79300, 86600, 94600, 103500, 113000, 123500, 134500, 147000, 161000, 175500, 192000, 209500, 229000, 250000, 273000, 298500, 326000, 356000, 389000, 425000, 464500, 507500, 554000, 605500, 661500, 722500, 789000, 862000, 942000, 1030000, 1125000, 1230000, 1340000, 1465000, 1600000, 1750000, 1910000, 2085000, 2280000, 2490000, 2720000, 2970000, 3245000, 3545000, 3875000, 4230000, 4625000, 5050000, 5515000, 6025000, 6585000, 7190000, 7855000, 8585000, 9375000, 10250000, 11200000, 12200000, 13350000, 14600000, 15950000, 17400000, 19000000, 20750000, 22700000, 24800000, 27100000, 29600000, 32300000, 35300000, 38550000, 42150000, 46000000, 50300000, 54900000, 60000000];
 const lvOf=xp=>{let l=1;for(let i=1;i<XPT.length;i++){if(xp>=XPT[i])l=i+1;else break}return l};
-const BANNERS=[{id:"b1",n:"GAMESET Classic"},{id:"b2",n:"Olov"},{id:"b3",n:"Tun"},{id:"b4",n:"O‘rmon"},{id:"b5",n:"Oltin"},{id:"b6",n:"Gul"},{id:"b7",n:"Muz"}];
+const BANNERS=[{id:"b1",n:"GAMESET Classic"}];
 var LB={team:0,xp:0,dev:1,adm:false,s:1,dw:640,dh:360,rot:false,sig:""};
 const LS={tab:"main",d:null,hk:"fire"};
 const HUDN=[["jump","Sakrash"],["crouch","O‘tirish"],["prone","Yotish"],["run","Yugurish"],["fire","Otish"],["swap","Qurol"]];
@@ -4243,10 +4236,13 @@ function skEmoInfo(){const e=EMI[SKX.emo];if(!e)return"";const own=owns(e.id);
  return `<b>${e.n}</b><small>${e.d}</small>${act}`}
 function skPem(id){S.pem=id;save();custSave();lInv("emo")}
 function skEmoSel(id){SKX.emo=id;document.querySelectorAll(".skce.em").forEach(b=>b.classList.toggle("on",b.dataset.e===id));const f=document.getElementById("skinfo");if(f)f.innerHTML=skEmoInfo();if(SKC.play)SKC.play(id)}
+const SK_EMO_IDS=[]; /* yangilanish/jekpotda chiqadigan emotsa id lari shu yerga qo'shiladi */
 function skEmo(){
- emoWant(EMS.map(e=>e.id));if(!SKX.emo||!EMI[SKX.emo])SKX.emo=EMS[0].id;
+ const list=EMS.filter(e=>SK_EMO_IDS.includes(e.id));emoWant(list.map(e=>e.id));
+ if(!list.some(e=>e.id===SKX.emo))SKX.emo=list.length?list[0].id:"";
  const cell=e=>`<button class="skce em ${SKX.emo===e.id?"on":""}" data-e="${e.id}" onclick="skEmoSel('${e.id}')"><div class="skem">${emoCv(e.id)}</div><span>${e.n}</span>${owns(e.id)?"":`<em class="lkk">${skI("lock",14)}</em>`}</button>`;
- return `<div class="skl half"><div class="skm"><h4>O‘yin emotsalari</h4><div class="skg emo">${EMS.filter(e=>e.k==="game").map(cell).join("")}</div><h4 style="margin-top:10px">Profil emotsalari</h4><div class="skg emo">${EMS.filter(e=>e.k==="profile").map(cell).join("")}</div></div><div class="skp"><canvas id="skc"></canvas><div class="skinfo" id="skinfo">${skEmoInfo()}</div></div></div>`}
+ const left=list.length?`<h4>Emotsalar</h4><div class="skg emo">${list.map(cell).join("")}</div>`:`<h4>Emotsalar</h4><p class="lmute">Hozircha emotsa yo‘q. Yangilanish va jekpotlarda chiqadi.</p>`;
+ return `<div class="skl half"><div class="skm">${left}</div><div class="skp"><canvas id="skc"></canvas><div class="skinfo" id="skinfo">${skEmoInfo()}</div></div></div>`}
 
 /* --- PROFIL: rasm va banner --- */
 function skProf(){

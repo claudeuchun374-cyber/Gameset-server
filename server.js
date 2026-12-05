@@ -843,7 +843,7 @@ async function loadBans() {
 }
 const HUD_KEYS = ["jump", "crouch", "prone", "run", "fire", "swap"];
 const numIn = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-const BN_IDS = ["b1", "b2", "b3", "b4", "b5", "b6", "b7"];
+const BN_IDS = ["b1"]; // yangi bannerlar chiqqanda shu yerga qo'shiladi
 function cleanSettings(x) {
   x = x && typeof x === "object" ? x : {};
   const out = {
