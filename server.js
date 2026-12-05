@@ -844,11 +844,16 @@ async function loadBans() {
 const HUD_KEYS = ["jump", "crouch", "prone", "run", "fire", "swap"];
 const numIn = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
 const BN_IDS = ["b1"]; // yangi bannerlar chiqqanda shu yerga qo'shiladi
+async function holdFix(uid, h) { // lobbida qo'lda ushlanadigan qurol: faqat umrbod skin (Gold Snake) yoki oddiy
+  h = h === "m4g" ? "m4g" : h === "m4" ? "m4" : "";
+  if (h === "m4g") { const s = await jpGet(uid); if (!s.skin.life) h = "m4"; }
+  return h;
+}
 function cleanSettings(x) {
   x = x && typeof x === "object" ? x : {};
   const out = {
     vol: numIn(x.vol, 0, 1, 0.7), sfx: x.sfx !== false, vib: x.vib !== false,
-    lang: ["uz", "en", "ru"].includes(x.lang) ? x.lang : "uz", bn: BN_IDS.includes(x.bn) ? x.bn : "b1",
+    lang: ["uz", "en", "ru"].includes(x.lang) ? x.lang : "uz", bn: BN_IDS.includes(x.bn) ? x.bn : "b1", hold: x.hold === "m4g" || x.hold === "m4" ? x.hold : "",
     gfx: ["low", "std", "high"].includes(x.gfx) ? x.gfx : "std", fps: +x.fps === 30 ? 30 : 60, shadow: x.shadow !== false,
     camS: numIn(x.camS, 0.4, 2.5, 1), joyS: numIn(x.joyS, 0.4, 2.5, 1), hud: +x.hud === 2 ? 2 : 1, hudl: {},
   };
@@ -875,7 +880,7 @@ async function appApi(b, ip) {
     const dev = au ? Math.max(1, (au.h ? 1 : 0) + (Array.isArray(au.hs) ? au.hs.length : 0)) : 1;
     return [200, { xp: Math.max(0, Math.floor(+(xp && xp.v) || 0)), set: us || null, dev, admin, jp: jpView(await jpGet(uid)) }];
   }
-  if (op === "set_save") { await putDoc("uset", uid, cleanSettings(b.set)); return [200, { ok: true }]; }
+  if (op === "set_save") { const cs = cleanSettings(b.set); cs.hold = await holdFix(uid, cs.hold); await putDoc("uset", uid, cs); return [200, { ok: true }]; }
 
   if (op === "xp_add") { // shooter o'yini tugaganda XP qo'shish (bir match = bir marta)
     const amt = Math.floor(+b.amt), key = String(b.key || "");
@@ -899,7 +904,7 @@ async function appApi(b, ip) {
     if (!/^u[a-f0-9]{16}$/.test(t)) return bad("noto'g'ri akkaunt");
     const [pu, px] = await Promise.all([getDoc("users", t), getDoc("xp", t)]);
     if (!pu) return [404, { error: "topilmadi" }];
-    return [200, { nick: str(pu.nick || "?", 16), pid: str(pu.playerId || "", 12), xp: Math.max(0, Math.floor(+(px && px.v) || 0)), g: ["boy", "dgirl"].includes(pu.g) ? pu.g : "boy", bn: await (async () => { try { const us = await getDoc("uset", t); return us && BN_IDS.includes(us.bn) ? us.bn : "b1"; } catch (e) { return "b1"; } })() }];
+    return [200, { nick: str(pu.nick || "?", 16), pid: str(pu.playerId || "", 12), xp: Math.max(0, Math.floor(+(px && px.v) || 0)), g: ["boy", "dgirl"].includes(pu.g) ? pu.g : "boy", bn: await (async () => { try { const us = await getDoc("uset", t); return us && BN_IDS.includes(us.bn) ? us.bn : "b1"; } catch (e) { return "b1"; } })(), hold: await holdFix(t, ((await getDoc("uset", t)) || {}).hold) }];
   }
 
   if (op === "pw_change") {
@@ -959,7 +964,7 @@ async function uInfo(uid) {
   const c = UCACHE.get(uid);
   if (c && Date.now() - c.t < 60000) return c.v;
   const u = (await getDoc("users", uid)) || {};
-  const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12) };
+  const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12), hold: await holdFix(uid, ((await getDoc("uset", uid)) || {}).hold) };
   UCACHE.set(uid, { t: Date.now(), v });
   return v;
 }

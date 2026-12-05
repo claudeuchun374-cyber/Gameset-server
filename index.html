@@ -817,7 +817,9 @@ body.nohint #pkhint{display:none!important}
 .arbar{font-size:11px;font-weight:800;color:#cbd5ff}.arbar b{float:right;color:#fff}
 .arbar i{display:block;height:5px;margin-top:3px;border-radius:3px;background:#ffffff22;overflow:hidden}
 .arbar s{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#fff)}
-.arbtn{margin-top:auto}
+.arbtn{margin-top:auto;display:flex;gap:8px;align-items:center}
+.arhome{width:42px;height:42px;flex:none;border-radius:10px;border:2px solid #ffffff33;background:#ffffff10;color:#cbd5ff;display:flex;align-items:center;justify-content:center;padding:0}
+.arhome.on{border-color:#22d3ee;color:#22d3ee;background:#22d3ee22}.arhome.off{opacity:.45}
 .arv{flex:1;min-width:0;position:relative;border-radius:14px;border:1px solid #ffffff1a;background:radial-gradient(circle at 50% 60%,#4c1d9566,transparent 70%),#ffffff08}
 .arv canvas{width:100%;height:100%;display:block}
 .arv small{position:absolute;left:0;right:0;bottom:4px;text-align:center;color:#8da0ff;font-size:10px}
@@ -1726,14 +1728,14 @@ function loadThree(){return new Promise((res,rej)=>{if(window.THREE)return res()
 function label(text,color,w){const T=THREE,c=document.createElement("canvas");c.width=256;c.height=64;const x=c.getContext("2d");x.font="bold 34px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.lineWidth=7;x.strokeStyle="#070b24";x.strokeText(text,128,34);x.fillStyle=color||"#fff";x.fillText(text,128,34);
  const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(w||3,(w||3)/4,1);s.renderOrder=9;return s}
 const faceCache={},RB={},SKIN="#f3cba6";
-function faceMat(skin,girl,face){const k=skin+girl+(face||"");if(faceCache[k])return faceCache[k];const T=THREE,c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.fillStyle=skin;x.fillRect(0,0,128,128);
+function faceMat(skin,girl,face){const k=skin+girl+(face||"");if(faceCache[k])return faceCache[k];const T=THREE,c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.scale(2,2);x.fillStyle=skin;x.fillRect(0,0,128,128);
  if(face==="evil"){x.fillStyle="#a855f7";x.shadowColor="#c084fc";x.shadowBlur=10;[[44,-1],[84,1]].forEach(([ex,s])=>{x.beginPath();x.moveTo(ex-13,52-s*5);x.lineTo(ex+13,52+s*5);x.lineTo(ex+11,63);x.lineTo(ex-13,59);x.closePath();x.fill()});x.shadowBlur=0;x.strokeStyle="#1b0b2e";x.lineWidth=6;x.lineCap="round";x.beginPath();x.moveTo(24,38);x.lineTo(58,46);x.moveTo(104,38);x.lineTo(70,46);x.stroke();x.beginPath();x.moveTo(38,82);x.lineTo(48,92);x.lineTo(57,82);x.lineTo(66,92);x.lineTo(75,82);x.lineTo(84,92);x.lineTo(92,82);x.stroke()}
  else if(face==="ice"){x.fillStyle="#38bdf8";[44,84].forEach(ex=>{x.beginPath();x.arc(ex,54,11,0,7);x.fill()});x.fillStyle="#fff";[44,84].forEach(ex=>{x.beginPath();x.arc(ex+3,50,4,0,7);x.fill()});x.fillStyle="#0c4a6e";[44,84].forEach(ex=>{x.beginPath();x.arc(ex,56,5,0,7);x.fill()});x.strokeStyle="#0369a1";x.lineWidth=6;x.lineCap="round";x.beginPath();x.arc(64,76,20,.2*Math.PI,.8*Math.PI);x.stroke();x.fillStyle="rgba(125,211,252,.45)";x.beginPath();x.ellipse(26,78,10,6,0,0,7);x.ellipse(102,78,10,6,0,0,7);x.fill()}
  else if(face==="rainbow"){x.fillStyle="#0a0a0a";[44,84].forEach(ex=>{x.beginPath();x.ellipse(ex,52,8,11,0,0,7);x.fill()});x.fillStyle="#fff";[44,84].forEach(ex=>{x.beginPath();x.arc(ex+3,47,3.5,0,7);x.fill()});x.fillStyle="#fff";x.beginPath();x.arc(64,80,24,0,Math.PI);x.fill();x.strokeStyle="#0a0a0a";x.lineWidth=5;x.beginPath();x.arc(64,76,26,.1*Math.PI,.9*Math.PI);x.stroke();x.fillStyle="rgba(255,90,150,.45)";x.beginPath();x.ellipse(24,76,10,6,0,0,7);x.ellipse(104,76,10,6,0,0,7);x.fill()}
  else{x.fillStyle="#0a0a0a";x.beginPath();const ey=girl?10:8,ex=girl?7:6.5;x.ellipse(44,52,ex,ey,0,0,7);x.ellipse(84,52,ex,ey,0,0,7);x.fill();x.lineWidth=7;x.lineCap="round";x.strokeStyle="#0a0a0a";x.beginPath();x.arc(64,74,26,.15*Math.PI,.85*Math.PI);x.stroke();
   if(girl){x.fillStyle="rgba(255,110,140,.35)";x.beginPath();x.ellipse(26,78,9,5,0,0,7);x.ellipse(102,78,9,5,0,0,7);x.fill()}}
  return faceCache[k]=new T.MeshLambertMaterial({map:new T.CanvasTexture(c)})}
-function rbox(w,h,d,r){const k=[w,h,d,r].join();if(RB[k])return RB[k];const T=THREE,g=new T.BoxGeometry(w,h,d,3,3,3),p=g.attributes.position,v=new T.Vector3(),c=new T.Vector3(),a=w/2-r,b=h/2-r,e=d/2-r;
+function rbox(w,h,d,r){const k=[w,h,d,r].join();if(RB[k])return RB[k];r=Math.min(r*1.35,Math.min(w,h,d)*.45);const T=THREE,g=new T.BoxGeometry(w,h,d,6,6,6),p=g.attributes.position,v=new T.Vector3(),c=new T.Vector3(),a=w/2-r,b=h/2-r,e=d/2-r;
  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(clamp(v.x,-a,a),clamp(v.y,-b,b),clamp(v.z,-e,e));v.sub(c);if(v.lengthSq()>0)v.normalize().multiplyScalar(r);p.setXYZ(i,c.x+v.x,c.y+v.y,c.z+v.z)}
  g.computeVertexNormals();return RB[k]=g}
 /* shared materials / geometries (used by the game AND the shop's 3D preview) */
@@ -3112,21 +3114,21 @@ function emoPut(i,id){if(!owns(id))return;const j=S.gem.indexOf(id),old=S.gem[i]
 /* ---- 3D avatar sahnasi (profil): bosilganda profil emotsasi ---- */
 const STG={};
 function stageStop(){if(STG.raf)cancelAnimationFrame(STG.raf);STG.raf=0;if(STG.r){try{STG.r.dispose()}catch(e){}}STG.r=null}
-async function stageMount(cv,gid,eq,pem){stageStop();if(!cv)return;STG.spin=0;STG.cvId=cv.id;gid=(gid==="dgirl")?"dgirl":"boy";eq={};pem=null;
+async function stageMount(cv,gid,eq,pem,hold){stageStop();if(!cv)return;STG.spin=0;STG.cvId=cv.id;gid=(gid==="dgirl")?"dgirl":"boy";eq={};pem=null;
  try{await loadThree()}catch(e){return}
- if(!document.body.contains(cv))return;ensureAssets();const T=THREE,w=cv.clientWidth||240,h=cv.clientHeight||280,dpr=Math.min((devicePixelRatio||1)*(window.LB?LB.s:1),3)*({low:.7,std:1,high:1.25}[setv("gfx")]||1);cv.width=w*dpr;cv.height=h*dpr;
- const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setSize(w*dpr,h*dpr,false);STG.r=r;const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x8899cc,1.05));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,6,5);s.add(dl);
- const cam=new T.PerspectiveCamera(32,w/h,.1,60),m=makeChar(gid,eq,{preview:true});if(cv.id==="lstage"&&jpOn("hat"))m.add(makeBeanie());s.add(m);STG.m=m;STG.pem=pem;STG.sx=[];STG.xs=[0];
- let ex=[];try{const crew=(cv.id==="lstage"&&window.LB&&LB.crew)?LB.crew:[],N=crew.length+1,meI=Math.floor((N-1)/2),xs=[...Array(N)].map((_,i)=>(i-(N-1)/2)*1.6);m.position.x=xs[meI];const rest=xs.filter((_,i)=>i!==meI);ex=crew.map((g2,i)=>{const mm=makeChar(g2==="dgirl"?"dgirl":"boy",{},{preview:true});mm.position.x=rest[i];s.add(mm);return mm});STG.xs=[xs[meI],...rest]}catch(e){ex=[]}
+ if(!document.body.contains(cv))return;ensureAssets();const T=THREE,w=cv.clientWidth||240,h=cv.clientHeight||280,dpr=Math.min((devicePixelRatio||1)*(window.LB?LB.s:1),3)*({low:.7,std:1,high:1.25}[setv("gfx")]||1);cv.width=w*dpr+128;cv.height=h*dpr+128*h/w;
+ const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setSize(cv.width,cv.height,false);STG.r=r;const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x8899cc,1.05));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,6,5);s.add(dl);const rim=new T.DirectionalLight(0x9db4ff,.55);rim.position.set(-4,3,-4);s.add(rim);
+ const cam=new T.PerspectiveCamera(32,w/h,.1,60),m=makeChar(gid,eq,{preview:true});if(cv.id==="lstage"&&jpOn("hat"))m.add(makeBeanie());{const hk=cv.id==="lstage"?lHold():(hold||"");if(hk)holdGun(m,hk)}s.add(m);STG.m=m;STG.pem=pem;STG.sx=[];STG.xs=[0];
+ let ex=[];try{const crew=(cv.id==="lstage"&&window.LB&&LB.crew)?LB.crew:[],N=crew.length+1,meI=Math.floor((N-1)/2),xs=[...Array(N)].map((_,i)=>(i-(N-1)/2)*1.6);m.position.x=xs[meI];const rest=xs.filter((_,i)=>i!==meI);ex=crew.map((g2,i)=>{const mm=makeChar(g2==="dgirl"?"dgirl":"boy",{},{preview:true});mm.position.x=rest[i];{const ch=(LB.crewHold||[])[i];if(ch)holdGun(mm,ch)}s.add(mm);return mm});STG.xs=[xs[meI],...rest]}catch(e){ex=[]}
  cv.onclick=()=>{if(STG.pem&&EMO[STG.pem]&&!m.userData.em){emoteStart(m,STG.pem,performance.now()/1000)}};
  const loop=t=>{if(!STG.r||STG.r!==r||!document.body.contains(cv)){try{r.dispose()}catch(e){}return}STG.raf=requestAnimationFrame(loop);if(+setv("fps")===30){if(t-(STG.lt||0)<30)return;STG.lt=t}const ts=t/1000;
   if(!m.userData.em){m.position.y=.015*Math.sin(ts*1.8);animChar(m,ts,false,false);m.rotation.y=.3+.12*Math.sin(ts*.6)+(cv.id==="lstage"?(STG.spin||0):0);if(cv.id==="lstage"&&window.lSpinStep)lSpinStep()}else animChar(m,ts,false,false);
-  const em=m.userData.em,E=em&&EMO[em.id],ly=(E&&E.ly)||1.15,d=(E&&E.d)||7.6;cam.position.set(Math.sin(.2)*d,ly+.35,Math.cos(.2)*d);cam.lookAt(0,ly,0);try{if(ex.length){ex.forEach((mm,i)=>{mm.position.y=.015*Math.sin(ts*1.8+i+1);animChar(mm,ts,false,false);mm.rotation.y=.3+.12*Math.sin(ts*.6+i+1)});cam.updateMatrixWorld();const v=new T.Vector3();STG.sx=(STG.xs||[]).map(x=>{v.set(x,1,0).project(cam);return(v.x+1)/2})}}catch(e){}r.render(s,cam)};
+  holdTick(m);const em=m.userData.em,E=em&&EMO[em.id],ly=(E&&E.ly)||1.15,d=(E&&E.d)||7.6;cam.position.set(Math.sin(.2)*d,ly+.35,Math.cos(.2)*d);cam.lookAt(0,ly,0);try{if(ex.length){ex.forEach((mm,i)=>{mm.position.y=.015*Math.sin(ts*1.8+i+1);animChar(mm,ts,false,false);holdTick(mm);mm.rotation.y=.3+.12*Math.sin(ts*.6+i+1)});cam.updateMatrixWorld();const v=new T.Vector3();STG.sx=(STG.xs||[]).map(x=>{v.set(x,1,0).project(cam);return(v.x+1)/2})}}catch(e){}r.render(s,cam)};
  STG.raf=requestAnimationFrame(loop)}
 
 /* ---- PROFIL sahifasi ---- */
 const bgCls=id=>{const b=BGS.find(x=>x.id===id);return b?"pbg-"+b.c:"pbg-galaxy"};
-function viewProfile(){setTimeout(()=>stageMount($("#pstage"),S.gender,S.eq,S.pem),30);const nTotal=Object.keys(CAT).filter(k=>owns(k)&&CAT[k].price>0).length;return `
+function viewProfile(){setTimeout(()=>stageMount($("#pstage"),S.gender,S.eq,S.pem,lHold()),30);const nTotal=Object.keys(CAT).filter(k=>owns(k)&&CAT[k].price>0).length;return `
 <div class="phero ${bgCls(S.bg)} rv"><canvas id="pstage"></canvas>${S.pem?`<span class="phint">Avatarni bosing: ${EMI[S.pem].n}</span>`:`<span class="phint">Emote Shop da profil emotsa oling</span>`}
  <div class="pnm"><b>${esc(S.name)}</b> ${S.premium?ic("premium",22):""}${isAdmin()?'<em>ADMIN</em>':""}</div><div class="pid">${esc(gsID())}</div></div>
 <div class="pcl rv"><span class="cl">${ic("crystal",46)}</span><div><b>${S.gems} CL</b><small>CL Crystal · ${nTotal} ta sotib olingan buyum</small></div><button class="btn sm" onclick="gemShop()" ${typeof gemShop==="function"?"":"hidden"}>+ CL</button></div>
@@ -4159,6 +4161,22 @@ function lOv(title,tabs,body,back,act){
  const lyr=$("#lobby .lyr");const old=$("#lobby .lov");if(old)old.remove();
  lyr.insertAdjacentHTML("beforeend",`<div class="lov"><div class="lovh"><button class="lback" onclick="${back}">‹</button><b>${title}</b>${act||""}</div><div class="lovb"><div class="lovt">${tabs}</div><div class="lovc" id="lovc">${body}</div></div></div>`)}
 
+/* --- QO'LDAGI QUROL (lobbi, komanda, profil) --- */
+const lHold=()=>{const h=(S.set&&S.set.hold)||"",v=(LB.jp&&LB.jp.skin)||{};return h==="m4g"?((v.has&&v.life)?"m4g":"m4"):h==="m4"?"m4":""};
+function holdGun(m,kind){
+ if(!m||!kind||!window.THREE||typeof M4_OBJ==="undefined")return;
+ try{const T=THREE,yaw=new T.Group(),pit=new T.Group(),gun=m4Build(kind==="m4g");
+  gun.position.set(-.02,.03,0);pit.add(gun);pit.rotation.z=.1;pit.scale.set(1.7,1.7,1.7);yaw.add(pit);
+  yaw.rotation.y=-Math.PI/2-.45;yaw.position.set(.5,1.2,.62);m.add(yaw);m.userData.hold=yaw}catch(e){}}
+function holdTick(m){const h=m.userData.hold;if(!h)return;const em=!!m.userData.em;h.visible=!em;if(!em&&m.userData.ra)m.userData.ra.rotation.x=-1}
+function holdSave(){save();lApp("set_save",{set:S.set}).catch(()=>{});SKX.holdDirty=1}
+function lHoldSet(kind){
+ const v=(LB.jp&&LB.jp.skin)||{};
+ if(kind==="m4g"&&!(v.has&&v.life)){try{toast("Faqat umrbod skinni lobbida ushlab bo‘ladi")}catch(e){}return}
+ S.set=S.set||{};S.set.hold=lHold()===kind?"":kind;holdSave();
+ try{toast(S.set.hold?"Lobbida qurol qo‘lingizda":"Lobbida qurol olib tashlandi")}catch(e){}
+ lArs()}
+function lHoldFollow(k){const v=(LB.jp&&LB.jp.skin)||{};if(!lHold())return;if(k==="m4g"&&!(v.has&&v.life))return;S.set.hold=k;holdSave()}
 /* --- INVENTAR (Free Fire "Sklad" uslubida) --- */
 let LI="clo";
 const SKX={sub:{clo:"head",oth:"xp",prof:"bn"},emo:"",hat:0,sk:"",cp:"cp_1",cpL:0};
@@ -4173,6 +4191,7 @@ const SKP={
  ticket:'<path d="M3.5 6.5h17v3.2a2.3 2.3 0 0 0 0 4.6v3.2h-17v-3.2a2.3 2.3 0 0 0 0-4.6z"/><path d="M14.5 7v10" stroke-dasharray="2 2.2"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.7 3.8-5.7 7.5-5.7s6.7 2 7.5 5.7"/>',
  banner:'<path d="M3 6.5h18v11H3z"/><circle cx="8" cy="12" r="2"/><path d="M12.5 10.8h5.5M12.5 13.6h4"/>',
+ home:'<path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
  lock:'<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>'};
 const skI=(k,s=28)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SKP[k]}</svg>`;
 const SK_CLO=[["head","Bosh kiyim"],["mask","Yuz"],["top","Tana kiyimi"],["glove","Qo‘lqop"],["pants","Shim"],["shoe","Oyoq kiyimi"]];
@@ -4196,9 +4215,9 @@ async function skStage(opt){
  try{await loadThree()}catch(e){return}
  if(!document.body.contains(cv))return;ensureAssets();
  const T=THREE,w=cv.clientWidth||200,h=cv.clientHeight||260,dpr=Math.min((devicePixelRatio||1)*(window.LB?LB.s:1),3);
- cv.width=w*dpr;cv.height=h*dpr;SKC.cv=cv;SKC.id=opt.emo||"";SKC.wait=0;
- const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setSize(w*dpr,h*dpr,false);
- const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x8899cc,1.05));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,6,5);sc.add(dl);
+ cv.width=w*dpr+128;cv.height=h*dpr+128*h/w;SKC.cv=cv;SKC.id=opt.emo||"";SKC.wait=0;
+ const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setSize(cv.width,cv.height,false);
+ const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x8899cc,1.05));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,6,5);sc.add(dl);const rim=new T.DirectionalLight(0x9db4ff,.55);rim.position.set(-4,3,-4);sc.add(rim);
  const cam=new T.PerspectiveCamera(32,w/h,.1,60),m=makeChar(lAv(),{},{preview:true});sc.add(m);
  let hat=null;if(opt.hat){hat=makeBeanie();m.add(hat)}
  let spin=.3,drag=null;cv.style.touchAction="none";
@@ -4273,10 +4292,11 @@ function lArs(){
  const sel=SKX.sk||(eq?"gold":"std");SKX.sk=sel;const NM={std:"Standart",gold:"Gold Snake"};
  const ST=[["Zarar","20",20],["Otish tezligi","9 / s",60],["Magazin","30",50],["Qayta o‘qlash","2.2 s",44],["Boshga zarar","×2.2",44]];
  const done=sel==="std"?!eq:eq;
- const btn=sel==="gold"&&!has?`<button class="btn sm" onclick="jpOpen()">Jekpotdan yuting</button>`:done?`<button class="btn sm" disabled>Jihozlangan</button>`:`<button class="btn sm" onclick="SKX.sk='';jpEquip('skin',${sel==="gold"?1:0})">Jihozlash</button>`;
+ const btn=sel==="gold"&&!has?`<button class="btn sm" onclick="jpOpen()">Jekpotdan yuting</button>`:done?`<button class="btn sm" disabled>Jihozlangan</button>`:`<button class="btn sm" onclick="SKX.sk='';lHoldFollow('${sel==="gold"?"m4g":"m4"}');jpEquip('skin',${sel==="gold"?1:0})">Jihozlash</button>`;
+ const kind=sel==="gold"?"m4g":"m4",canHold=sel==="std"||(has&&v.life),home=`<button class="arhome ${lHold()===kind?"on":""} ${canHold?"":"off"}" title="Lobbida qo‘lda ushlash" onclick="lHoldSet('${kind}')">${skI("home",26)}</button>`;
  const card=(k,img,sub,rc,lk)=>`<button class="ask ${sel===k?"on":""} ${lk?"lk":""}" style="--rc:${rc}" onclick="SKX.sk='${k}';lArs()"><img id="${img}" alt=""><b>${NM[k]}</b><small>${sub}</small>${(k==="std"?!eq:eq)?"<em>✔</em>":lk?`<em>${skI("lock",13)}</em>`:""}</button>`;
  const body=`<div class="ars"><div class="arl"><small class="lmute">AVTOMAT</small><div class="arc"><img id="wvl" alt=""><b>M4A7</b></div></div>
- <div class="arm"><div class="art"><div class="arst"><h3>M4A7<small>${NM[sel]}</small></h3>${ST.map(s=>`<div class="arbar">${s[0]}<b>${s[1]}</b><i><s style="width:${s[2]}%"></s></i></div>`).join("")}<div class="arbtn">${btn}</div></div>
+ <div class="arm"><div class="art"><div class="arst"><h3>M4A7<small>${NM[sel]}</small></h3>${ST.map(s=>`<div class="arbar">${s[0]}<b>${s[1]}</b><i><s style="width:${s[2]}%"></s></i></div>`).join("")}<div class="arbtn">${home}${btn}</div></div>
  <div class="arv"><canvas id="wvc"></canvas><small>Barmoq bilan buring</small></div></div>
  <div class="arsk">${card("std","wvs","Oddiy","#64748b",false)}${card("gold","wvg",has?(v.life?"Umrbod":jpLeft(v.until)):"Jekpotdan yuting","#f59e0b",!has)}</div></div></div>`;
  lOv("Arsenal","",body,"lInv('clo')");
@@ -4287,7 +4307,7 @@ function lChars(){
  const body=`<h4>Personajlar</h4><div class="lgrid">${AVL.map(a=>`<button class="lc2 big ${lAv()===a.id?"on":""}" onclick="lPickChar('${a.id}')">${lFace(a.id)}<span>${esc(a.n)}</span><em>${lAv()===a.id?"Tanlangan":"Tanlash"}</em></button>`).join("")}</div><p class="lmute" style="margin-top:12px">Yangi personajlar tez orada qo‘shiladi.</p>`;
  lOv("Personajlar","",body,"lInvClose()")}
 function lPickChar(id){if(!AVALL.includes(id))return;S.gender=id;S.eq={};S.pem="";S.bg="";save();custSave();lChars()}
-function lInvClose(){const o=$("#lobby .lov");if(o)o.remove();SKC.cv=null;SKX.cpL=0;SKX.hat=0;lobbyRefresh(true)}
+function lInvClose(){const o=$("#lobby .lov");if(o)o.remove();SKC.cv=null;SKX.cpL=0;SKX.hat=0;lobbyRefresh(true);if(SKX.holdDirty){SKX.holdDirty=0;setTimeout(()=>{try{lStage()}catch(e){}},150)}}
 function lSetBn(id){S.set=S.set||{};S.set.bn=id;save();lApp("set_save",{set:S.set}).catch(()=>{});lInv("prof")}
 
 /* --- SOZLAMALAR --- */
@@ -4407,8 +4427,8 @@ async function lProfile(uid){
  let d=own?{nick:S.name||"…",pid:gsID(),xp:LB.xp,g:lAv(),bn:lBn()}:{nick:(uFind(uid)||{}).n||"…",pid:"",xp:0,g:"boy",bn:"b1"};
  const card=()=>{const L=lLv(d.xp),pid=/^\d+$/.test(String(d.pid))?"ID "+d.pid:String(d.pid||"");return `<div class="lpcard"><div class="lbn ${d.bn} lpbn">${lFace(d.g,"lpf")}<div class="lnm"><b>${esc(d.nick)}</b><small>${esc(pid)}</small></div></div><div class="lplv"><b>LV ${L.lv}</b><div class="lxb"><u style="width:${L.pc}%"></u></div><small>${L.lv>=100?"MAX":d.xp+" / "+L.b+" XP"}</small></div></div>`};
  lyr.insertAdjacentHTML("beforeend",`<div class="lov lprof"><button class="clx lpx" onclick="lProfClose()">✕</button><canvas id="pstage"></canvas><div id="lpbox">${card()}</div></div>`);
- Promise.resolve(stageMount($("#pstage"),d.g,{},null)).catch(()=>{})
- if(!own){try{const j=await lApp("peek",{target:uid});d={...d,nick:j.nick||d.nick,pid:j.pid||"",xp:j.xp||0,g:j.g||"boy",bn:j.bn||"b1"};const b=$("#lpbox");if(b){b.innerHTML=card();if(j.g&&j.g!=="boy"){Promise.resolve(stageMount($("#pstage"),d.g,{},null)).catch(()=>{})}}}catch(e){}}}
+ Promise.resolve(stageMount($("#pstage"),d.g,{},null,own?lHold():"")).catch(()=>{})
+ if(!own){try{const j=await lApp("peek",{target:uid});d={...d,nick:j.nick||d.nick,pid:j.pid||"",xp:j.xp||0,g:j.g||"boy",bn:j.bn||"b1"};const b=$("#lpbox");if(b){b.innerHTML=card();if((j.g&&j.g!=="boy")||j.hold){Promise.resolve(stageMount($("#pstage"),d.g,{},null,j.hold||"")).catch(()=>{})}}}catch(e){}}}
 function lProfClose(silent){const o=$("#lobby .lprof");if(o)o.remove();if(!silent)setTimeout(lStageRestore,60)}
 
 /* --- KOMANDA: so'rov, taklif kartasi, rejim --- */
@@ -4420,7 +4440,7 @@ async function lPartyPoll(){
   const j=await lParty("get",{fr:FRIENDS.map(f=>f.uid)}),p=j.party;
   LP.id=p?p.id:null;LP.leader=p?p.leader:null;LP.members=p?p.members:[];LP.mode=p?p.mode:0;LP.invites=j.invites||[];LP.fp=j.fp||{};
   const me=lMeUid(),others=LP.members.filter(m=>m.uid!==me);
-  LB.crew=others.map(m=>m.g);LB.crewUids=others.map(m=>m.uid);LB.team=others.length;
+  LB.crew=others.map(m=>m.g);LB.crewUids=others.map(m=>m.uid);LB.crewHold=others.map(m=>m.hold||"");LB.team=others.length;
   lInvCard();lobbyRefresh()}catch(e){}}
 function lInvCard(){
  const box=$("#lpinv"),f=LP.invites[0];
