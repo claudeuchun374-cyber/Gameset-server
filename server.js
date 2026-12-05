@@ -523,7 +523,23 @@ const ownedOf = (rows) => { const o = new Set(); for (const r of rows) if (r.typ
 const canUse = (id, owned) => CATALOG[id] !== undefined && (CATALOG[id] === 0 || owned.has(id));
 async function nickOf(uid) { const u = (await getDoc("users", uid)) || {}, n = (await getDoc("uname", uid)) || {}; return str(u.nick || n.un || "Player", 16); }
 
-const SHOP_ITEMS = { nc: { price: 119 } }; // Name Change Card: 119 CL
+const SHOP_ITEMS = { nc: { price: 119 }, at: { price: 39 } }; // Name Change Card 119 CL, Aurora Ticket 39 CL
+/* ---- AURORA KOLLAB JEKPOTI (1-yanvargacha) ---- */
+const AUR_END = Date.parse("2027-01-01T23:59:59+05:00");
+const AUR_PRICE = { out: 500, m4: 350, em: 200 };           // Aurora token bilan sotib olish narxlari
+const AUR_DUP = { out: 250, m4: 175, em: 100 };             // takror tushsa: shuncha token qaytariladi
+const AUR_PR = [                                            // tushish foizlari (jami 99 ga normallanadi)
+  { id: "t1", w: 50, tk: 1 }, { id: "t2", w: 27, tk: 2 }, { id: "t3", w: 4.7, tk: 3 }, { id: "t5", w: 4.3, tk: 5 },
+  { id: "t10", w: 4, tk: 10 }, { id: "t12", w: 3, tk: 12 }, { id: "tl", w: 3, tk: 20 },
+  { id: "em", w: 1, k: "em" }, { id: "out", w: 0.6, k: "out" }, { id: "m4", w: 1.4, k: "m4" },
+];
+function aurNorm(d) {
+  d = d || {};
+  const o = d.own || {}, e = d.eq || {};
+  return { tk: d.tk | 0, own: { out: o.out ? 1 : 0, m4: o.m4 ? 1 : 0, em: o.em ? 1 : 0 }, eq: { out: e.out ? 1 : 0, m4: e.m4 ? 1 : 0 }, n: d.n | 0 };
+}
+async function aurGet(uid) { return aurNorm(await getDoc("aur", uid)); }
+async function aurOutOn(uid) { const a = await aurGet(uid); return a.own.out && a.eq.out ? 1 : 0; }
 async function shopApi(b) {
   const uid = String(b.uid || "");
   if (!(await checkAuth(uid, String(b.secret || "")))) return [403, { error: "akkaunt tasdiqlanmadi" }];
@@ -615,7 +631,7 @@ async function shopApi(b) {
   /* ---- DO'KON BUYUMLARI: Name Change Card (sotib olish / sovg'a qilish / ishlatish) ---- */
   if (op === "item_get") {
     const d = (await getDoc("itm", uid)) || {};
-    return [200, { items: { nc: d.nc | 0 } }];
+    return [200, { items: { nc: d.nc | 0, at: d.at | 0 } }];
   }
   if (op === "item_buy") {
     const id = String(b.id || ""), key = String(b.key || ""), it = SHOP_ITEMS[id], to = b.to ? String(b.to) : "";
@@ -637,7 +653,7 @@ async function shopApi(b) {
         if (to) await putDoc("gift", "g_" + lid, { from: uid, to, id, msg: str(b.msg, 60), fn: await nickOf(uid), t: Date.now(), seen: 0 });
       }
       const mine = (await getDoc("itm", uid)) || {};
-      return [200, { ok: true, dup: !!had, items: { nc: mine.nc | 0 } }];
+      return [200, { ok: true, dup: !!had, items: { nc: mine.nc | 0, at: mine.at | 0 } }];
     });
   }
   if (op === "gift_pull") {
@@ -652,7 +668,7 @@ async function shopApi(b) {
     if (blocked("nc|" + uid, 20)) return [429, { error: "Juda ko'p urinish, birozdan keyin urinib ko'ring" }];
     return serial(async () => {
       const lid = "nc_" + uid + "_" + key, u = (await getDoc("users", uid)) || {}, cur = (await getDoc("itm", uid)) || {};
-      if (await getDoc("ncl", lid)) return [200, { ok: true, dup: true, nick: str(u.nick, 16), items: { nc: cur.nc | 0 } }];
+      if (await getDoc("ncl", lid)) return [200, { ok: true, dup: true, nick: str(u.nick, 16), items: { nc: cur.nc | 0, at: cur.at | 0 } }];
       if ((cur.nc | 0) < 1) return [409, { error: "Name Change Card yo'q" }];
       addTry("nc|" + uid);
       cur.nc = (cur.nc | 0) - 1;
@@ -662,7 +678,65 @@ async function shopApi(b) {
       await putDoc("users", uid, { ...u, nick, nl: 1, old: old.slice(0, 8), upd: Date.now() });
       UCACHE.delete(uid);
       await putDoc("ncl", lid, { uid, nick, t: Date.now() });
-      return [200, { ok: true, nick, items: { nc: cur.nc | 0 } }];
+      return [200, { ok: true, nick, items: { nc: cur.nc | 0, at: cur.at | 0 } }];
+    });
+  }
+
+  /* ---- AURORA JEKPOT ---- */
+  if (op === "aur_get") {
+    const a = await aurGet(uid), it = (await getDoc("itm", uid)) || {};
+    return [200, { aur: a, at: it.at | 0, end: AUR_END }];
+  }
+  if (op === "aur_spin") {
+    const n = b.n === 10 ? 10 : b.n === 1 ? 1 : 0, key = String(b.key || "");
+    if (!n) return bad("miqdor noto'g'ri");
+    if (!/^[A-Za-z0-9_]{6,40}$/.test(key)) return bad("kalit noto'g'ri");
+    if (Date.now() > AUR_END) return [409, { error: "Aurora jekpoti yakunlandi" }];
+    if (blocked("as|" + uid, 60)) return [429, { error: "Juda ko'p so'rov, birozdan keyin urinib ko'ring" }];
+    return serial(async () => {
+      const lid = "as_" + uid + "_" + key, had = await getDoc("asp", lid), it = (await getDoc("itm", uid)) || {};
+      if (had) return [200, { ok: true, dup: true, res: had.res, aur: await aurGet(uid), at: it.at | 0 }];
+      const cost = n === 1 ? 39 : 299, useT = (it.at | 0) >= n;
+      if (!useT) { const rows = await ledgerOf(uid); if (calcBal(rows) < cost) return [409, { error: "CL yetarli emas" }]; }
+      addTry("as|" + uid);
+      if (useT) { it.at = (it.at | 0) - n; await putDoc("itm", uid, it); }
+      else await putDoc("ledger", lid, { uid, type: "spend", cur: "cl", amt: cost, ref: "aur:" + n, by: uid, t: Date.now() });
+      const a = await aurGet(uid), res = [], tot = AUR_PR.reduce((s, p) => s + p.w, 0);
+      for (let i = 0; i < n; i++) {
+        let r = (nodeCrypto.randomInt(0, 1000000) / 1000000) * tot, pick = AUR_PR[AUR_PR.length - 1];
+        for (const p of AUR_PR) { if (r < p.w) { pick = p; break; } r -= p.w; }
+        let tk = pick.tk | 0, dup = 0;
+        if (pick.k) { if (a.own[pick.k]) { dup = 1; tk = AUR_DUP[pick.k]; } else a.own[pick.k] = 1; }
+        a.tk += tk; res.push({ id: pick.id, tk, dup });
+      }
+      a.n += n;
+      await putDoc("aur", uid, a);
+      await putDoc("asp", lid, { uid, res, t: Date.now() });
+      return [200, { ok: true, res, aur: a, at: it.at | 0 }];
+    });
+  }
+  if (op === "aur_buy") {
+    const k = String(b.k || ""), price = AUR_PRICE[k];
+    if (!price) return bad("buyum topilmadi");
+    if (Date.now() > AUR_END) return [409, { error: "Aurora jekpoti yakunlandi" }];
+    return serial(async () => {
+      const a = await aurGet(uid);
+      if (a.own[k]) return [409, { error: "Bu buyum sizda bor" }];
+      if (a.tk < price) return [409, { error: "Aurora token yetarli emas" }];
+      a.tk -= price; a.own[k] = 1;
+      await putDoc("aur", uid, a);
+      return [200, { ok: true, aur: a }];
+    });
+  }
+  if (op === "aur_equip") {
+    const k = String(b.k || ""), on = b.on ? 1 : 0;
+    if (k !== "out" && k !== "m4") return bad("noto'g'ri");
+    return serial(async () => {
+      const a = await aurGet(uid);
+      if (!a.own[k]) return [409, { error: "Bu buyum sizda yo'q" }];
+      a.eq[k] = on;
+      await putDoc("aur", uid, a);
+      return [200, { ok: true, aur: a }];
     });
   }
 
@@ -900,7 +974,8 @@ const HUD_KEYS = ["jump", "crouch", "prone", "run", "fire", "swap"];
 const numIn = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
 const BN_IDS = ["b1"]; // yangi bannerlar chiqqanda shu yerga qo'shiladi
 async function holdFix(uid, h) { // lobbida qo'lda ushlanadigan qurol: faqat umrbod skin (Gold Snake) yoki oddiy
-  h = h === "m4g" ? "m4g" : h === "m4" ? "m4" : "";
+  h = h === "m4g" || h === "m4a" || h === "m4" ? h : "";
+  if (h === "m4a") { const a = await aurGet(uid); if (!a.own.m4) h = "m4"; }
   if (h === "m4g") { const s = await jpGet(uid); if (!s.skin.life) h = "m4"; }
   return h;
 }
@@ -908,7 +983,7 @@ function cleanSettings(x) {
   x = x && typeof x === "object" ? x : {};
   const out = {
     vol: numIn(x.vol, 0, 1, 0.7), sfx: x.sfx !== false, vib: x.vib !== false,
-    lang: ["uz", "en", "ru"].includes(x.lang) ? x.lang : "uz", bn: BN_IDS.includes(x.bn) ? x.bn : "b1", hold: x.hold === "m4g" || x.hold === "m4" ? x.hold : "",
+    lang: ["uz", "en", "ru"].includes(x.lang) ? x.lang : "uz", bn: BN_IDS.includes(x.bn) ? x.bn : "b1", hold: x.hold === "m4g" || x.hold === "m4a" || x.hold === "m4" ? x.hold : "",
     gfx: ["low", "std", "high"].includes(x.gfx) ? x.gfx : "std", fps: +x.fps === 30 ? 30 : 60, shadow: x.shadow !== false,
     camS: numIn(x.camS, 0.4, 2.5, 1), joyS: numIn(x.joyS, 0.4, 2.5, 1), hud: +x.hud === 2 ? 2 : 1, hudl: {},
   };
@@ -959,7 +1034,7 @@ async function appApi(b, ip) {
     if (!/^u[a-f0-9]{16}$/.test(t)) return bad("noto'g'ri akkaunt");
     const [pu, px] = await Promise.all([getDoc("users", t), getDoc("xp", t)]);
     if (!pu) return [404, { error: "topilmadi" }];
-    return [200, { nick: str(pu.nick || "?", 16), pid: str(pu.playerId || "", 12), xp: Math.max(0, Math.floor(+(px && px.v) || 0)), g: ["boy", "dgirl"].includes(pu.g) ? pu.g : "boy", bn: await (async () => { try { const us = await getDoc("uset", t); return us && BN_IDS.includes(us.bn) ? us.bn : "b1"; } catch (e) { return "b1"; } })(), hold: await holdFix(t, ((await getDoc("uset", t)) || {}).hold) }];
+    return [200, { nick: str(pu.nick || "?", 16), pid: str(pu.playerId || "", 12), xp: Math.max(0, Math.floor(+(px && px.v) || 0)), g: ["boy", "dgirl"].includes(pu.g) ? pu.g : "boy", bn: await (async () => { try { const us = await getDoc("uset", t); return us && BN_IDS.includes(us.bn) ? us.bn : "b1"; } catch (e) { return "b1"; } })(), hold: await holdFix(t, ((await getDoc("uset", t)) || {}).hold), ao: await aurOutOn(t) }];
   }
 
   if (op === "pw_change") {
@@ -1019,7 +1094,7 @@ async function uInfo(uid) {
   const c = UCACHE.get(uid);
   if (c && Date.now() - c.t < 60000) return c.v;
   const u = (await getDoc("users", uid)) || {};
-  const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12), hold: await holdFix(uid, ((await getDoc("uset", uid)) || {}).hold) };
+  const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12), hold: await holdFix(uid, ((await getDoc("uset", uid)) || {}).hold), ao: await aurOutOn(uid) };
   UCACHE.set(uid, { t: Date.now(), v });
   return v;
 }
