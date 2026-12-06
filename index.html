@@ -913,7 +913,7 @@ body.nohint #pkhint{display:none!important}
 .skg.bn{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .skce{position:relative;aspect-ratio:1/1.1;border-radius:10px;border:2px solid #ffffff22;background:linear-gradient(180deg,#1b1440,#0b0d2a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;font-size:11px;font-weight:800;overflow:hidden}
 .skce::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--rc,#a855f7)}
-.skce.on{border-color:#22d3ee}
+.skce.on{border-color:#22d3ee}.skce.pk{border-color:#fbbf24;box-shadow:0 0 0 2px #fbbf2455}
 .skce img{width:54px;height:54px;object-fit:contain}
 .skce.lk img,.skce.lk .skti{opacity:.45}
 .skce small{font-size:10px;color:#9fb0ff}
@@ -4411,7 +4411,11 @@ function auroraDress(g,v){const u=g.userData,B=(v>=64)?(v-64):63;if(!B)return;
   if(B&16){const m=tmat("aur_p",128,128,(x,w,h)=>{x.fillStyle="#0b0c13";x.fillRect(0,0,w,h);x.fillStyle="#38bdf8";x.shadowColor="#38bdf8";x.shadowBlur=10;x.fillRect(20,0,8,h);x.fillRect(100,0,8,h)});if(l.children[0])l.children[0].material=m}
   if(B&32){const shoe=l.children[1];if(shoe)shoe.material=PM(0xffffff);bx(l,PM(0x38bdf8),.47,.07,.64,0,-.73,.08,.03);bx(l,PM(0xffffff),.5,.14,.52,0,-.55,0,.06)}});
  if(B&1)g.children.forEach(c=>{if(c.userData&&c.userData.hair)c.material=PM(0xe3ecff)});
- if(B&2)bx(g,PM(0x0b0c12),.7,.3,.05,0,1.78,.36,.04);
+ if(B&2){const bk=PM(0x0b0c12),cy=PM(0x38bdf8);
+  bx(g,bk,.86,.4,.86,0,1.76,0,.05);
+  bx(g,bk,.86,.14,.06,0,2.02,-.4,.03);bx(g,bk,.06,.14,.86,-.4,2.02,0,.03);bx(g,bk,.06,.14,.86,.4,2.02,0,.03);
+  bx(g,cy,.88,.03,.88,0,1.965,0,.01);bx(g,cy,.88,.03,.88,0,1.56,0,.01);
+  bx(g,cy,.04,.22,.02,0,1.74,.44,.01);bx(g,cy,.04,.22,.02,-.16,1.74,.44,.01);bx(g,cy,.04,.22,.02,.16,1.74,.44,.01)}
  addFx(g,{n:8,cols:[0xbdeaff,0x7dd3fc,0xffffff],size:.045,r:.65,h:1.7,oy:.2,spd:.4})}
 function auroraCrystal(g,t,e){const u=g&&g.userData;if(!u||!u.ra)return;if(e===undefined)e=1;
  if(!u.crystal){const T=THREE,c=new T.Mesh(new T.OctahedronGeometry(.2,0),new T.MeshBasicMaterial({color:0x9be4ff}));c.scale.set(.8,1.4,.8);c.position.set(0,-1.12,.05);u.ra.add(c);u.crystal=c}
@@ -4600,7 +4604,7 @@ function lInv(tab){
  if(LI==="clo"||LI==="emo")skStage({hat:jpOn("hat")||SKX.hat,aur:aurOn("out")||SKX.aur,emo:LI==="emo"?SKX.emo:""});
  if(LI==="oth"&&!SKX.itL){SKX.itL=1;itemsLoad(()=>{if(LI==="oth"&&$("#lobby .lov"))lInv("oth")})}
  if(LI==="oth"&&!SKX.cpL){SKX.cpL=1;Promise.resolve(carpLoad()).then(()=>{if(LI==="oth"&&$("#lobby .lov"))lInv("oth")}).catch(()=>{})}}
-function skSub(k){SKX.sub[LI]=k;SKX.hat=0;SKX.aur=0;lInv(LI)}
+function skSub(k){SKX.sub[LI]=k;SKX.cur="";SKX.hat=0;SKX.aur=0;lInv(LI)}
 
 /* --- 3D personaj ko'rinishi (kiyim va emotsa uchun) --- */
 async function skStage(opt){
@@ -4634,20 +4638,22 @@ async function skStage(opt){
 
 /* --- KIYIMLAR --- */
 function skCloItems(sub){
- if(AP.split&&aurOwn("out")){const p=AP_PARTS.find(a=>a[0]===sub);if(p&&sub!=="full")return[{k:"ap",bit:p[1],n:p[2],has:1,eq:aurOn("out")&&!!(AP.bits&p[1]),life:1,img:apThumb(p[1]),src:""}]}
+ if(AP.split&&aurOwn("out")){const p=AP_PARTS.find(a=>a[0]===sub);if(p&&sub!=="full"){const r=[{k:"ap",id:"ap"+p[1],bit:p[1],n:p[2],has:1,eq:aurOn("out")&&!!(AP.bits&p[1]),life:1,img:apThumb(p[1]),src:""}];
+   if(sub==="head"){const v=(LB.jp&&LB.jp.hat)||{};r.push({k:"hat",id:"hat",n:"Black Beanie",has:jpHas("hat"),eq:jpOn("hat"),life:v.life,until:v.until,ic:1,src:"Jekpotdan yuting"})}
+   return r}}
   if(sub==="full")return[{k:"aur",n:"Aurora to‘liq kiyim",has:aurOwn("out"),eq:aurOn("out"),life:1,img:AUR_IMG.OUTFIT,src:"Aurora jekpotidan"}];
  if(sub==="head"){const v=(LB.jp&&LB.jp.hat)||{};return[{k:"hat",n:"Black Beanie",has:jpHas("hat"),eq:jpOn("hat"),life:v.life,until:v.until,ic:1,src:"Jekpotdan yuting"}]}
  return[]}
 function skAct(k,it){
- if(k==="ap"){return `<button class="btn sm" onclick="apTog(${it.bit})">${it.eq?"Yechish":"Taqish"}</button><button class="btn sm sec" onclick="apMerge()">Birlashtirish</button>`}
- if(k==="aur"){const has=aurOwn("out"),eq=aurOn("out");return has?`<button class="btn sm" onclick="SKX.aur=0;aurEquip('out',${eq?0:1})">${eq?"Yechish":"Taqish"}</button>${AP.split?`<button class="btn sm sec" onclick="apMerge()">Birlashtirish</button>`:`<button class="btn sm sec" onclick="apSplit()">Bo‘laklarga bo‘lish</button>`}`:`<button class="btn sm" onclick="lAurora()">Aurora jekpoti</button>`}
+ if(k==="ap"){return `<button class="btn sm" onclick="apTog(${it.bit})">${it.eq?"Yechish":"Taqish"}</button>`}
+ if(k==="aur"){const has=aurOwn("out"),eq=aurOn("out");return has?`<button class="btn sm" onclick="SKX.aur=0;${eq?"":"if(AP.split&&!AP.bits){AP.bits=63;apSave()};"}aurEquip('out',${eq?0:1})">${eq?"Yechish":"Taqish"}</button>${AP.split?"":`<button class="btn sm sec" onclick="apSplit()">Bo‘laklarga bo‘lish</button>`}`:`<button class="btn sm" onclick="lAurora()">Aurora jekpoti</button>`}
  const has=jpHas("hat"),eq=jpOn("hat");return has?`<button class="btn sm" onclick="SKX.hat=0;jpEquip('hat',${eq?0:1})">${eq?"Yechish":"Taqish"}</button>`:`<button class="btn sm" onclick="jpOpen()">Jekpotdan yuting</button>`}
-function skPick(k){document.querySelectorAll(".skce").forEach(b=>b.classList.add("on"));if(k==="aur"||k==="ap"){if(SKC.setAur)SKC.setAur(true)}else{SKX.hat=1;if(SKC.setHat)SKC.setHat(true)}}
+function skPick(k,id){SKX.cur=id||k;document.querySelectorAll(".skce").forEach(b=>{if(b.dataset.id===SKX.cur)b.classList.add("on");b.classList.toggle("pk",b.dataset.id===SKX.cur)});const a=document.querySelector(".ska"),it=(SKX.items||[]).find(i=>(i.id||i.k)===SKX.cur);if(a&&it)a.innerHTML=skAct(it.k,it);if(k==="aur"||k==="ap"){if(SKC.setAur)SKC.setAur(true)}else{SKX.hat=1;if(SKC.setHat)SKC.setHat(true)}}
 function skClo(){
- const sub=SKX.sub.clo,items=skCloItems(sub),nm=SK_CLO.find(a=>a[0]===sub)[1];
+ const sub=SKX.sub.clo,items=skCloItems(sub),nm=SK_CLO.find(a=>a[0]===sub)[1];SKX.items=items;const sel=items.find(i=>(i.id||i.k)===SKX.cur)||items[0];
  const cnt=k=>skCloItems(k).filter(i=>i.has).length||"";
- const cells=items.map(i=>`<button class="skce ${i.has?"":"lk"} ${(i.k==="aur"?SKX.aur:SKX.hat)?"on":""}" style="--rc:${i.life?"#f59e0b":"#a855f7"}" onclick="skPick('${i.k}')"><img ${i.ic?`data-ic="hat" src="${JP.ic.hat||JP_PX}"`:`src="${i.img}" ${i.bit?`data-apb="${i.bit}"`:""}`} alt=""><span>${i.n}</span><small>${i.has?(i.eq?"Taqilgan":i.life?"Umrbod":jpLeft(i.until)):i.src}</small>${i.eq?`<em class="st">✔</em>`:""}</button>`).join("");
- return `<div class="skl">${skSubs(SK_CLO.map(a=>[a[0],a[1],skI(a[0])]),sub,cnt,"skSub")}<div class="skm"><h4>${nm}</h4>${items.length?`<div class="skg">${cells}</div><div class="ska">${skAct(items[0].k,items[0])}</div>`:`<p class="lmute">${nm} bo‘limida hozircha buyum yo‘q. Tez orada qo‘shiladi.</p>`}</div><div class="skp"><canvas id="skc"></canvas></div></div>`}
+ const cells=items.map(i=>`<button class="skce ${i.has?"":"lk"} ${(i.k==="aur"?SKX.aur:SKX.hat)?"on":""} ${sel&&(i.id||i.k)===(sel.id||sel.k)&&items.length>1?"pk":""}" data-id="${i.id||i.k}" style="--rc:${i.life?"#f59e0b":"#a855f7"}" onclick="skPick('${i.k}','${i.id||i.k}')"><img ${i.ic?`data-ic="hat" src="${JP.ic.hat||JP_PX}"`:`src="${i.img}" ${i.bit?`data-apb="${i.bit}"`:""}`} alt=""><span>${i.n}</span><small>${i.has?(i.eq?"Taqilgan":i.life?"Umrbod":jpLeft(i.until)):i.src}</small>${i.eq?`<em class="st">✔</em>`:""}</button>`).join("");
+ return `<div class="skl">${skSubs(SK_CLO.map(a=>[a[0],a[1],skI(a[0])]),sub,cnt,"skSub")}<div class="skm"><h4>${nm}</h4>${items.length?`<div class="skg">${cells}</div><div class="ska">${skAct(sel.k,sel)}</div>`:`<p class="lmute">${nm} bo‘limida hozircha buyum yo‘q. Tez orada qo‘shiladi.</p>`}</div><div class="skp"><canvas id="skc"></canvas></div></div>`}
 
 /* --- EMOTSALAR: chapda tanlash, o'ngda personaj bajaradi --- */
 function skEmoInfo(){const e=EMI[SKX.emo];if(!e)return"";const own=owns(e.id);
