@@ -1430,9 +1430,23 @@ function mmTry(n) {
   const q = MMQ[n];
   while (q && q.length >= 2) mmMatch(q.shift(), q.shift());
 }
-function mmMatch(a, b) {
+async function cosOf(w) { // o'yinchining match'dagi kiyimi (Aurora) va qurol skini
+  const o = { ao: 0, gs: "" };
+  if (!w.uid) return o;
+  try {
+    const a = await aurGet(w.uid);
+    if (a.own.out && a.eq.out) { const ap = Number.isInteger(w.ap) ? (w.ap & 63) : 63; o.ao = ap === 63 ? 1 : (ap ? 64 + ap : 0); }
+    if (a.own.m4 && a.eq.m4) o.gs = "a";
+    else { const s = await jpGet(w.uid), sk = s.skin; if (sk && (sk.life || sk.until > Date.now()) && s.eq.skin) o.gs = "g"; }
+  } catch (e) {}
+  return o;
+}
+async function mmMatch(a, b) {
   const n = a.n, mid = "m" + nodeCrypto.randomBytes(4).toString("hex"), pl = [];
-  const add = (w, team) => pl.push({ id: w.id, team, n: String((w.p && w.p.n) || "Player").slice(0, 16), g: String((w.p && w.p.g) || "boy").slice(0, 12), bn: w.bn || "b1" });
+  const cos = new Map();
+  await Promise.all([...a.ws, ...(b ? b.ws : [])].map(async (w) => { cos.set(w.id, await cosOf(w)); }));
+  if ([a, b].some((en) => en && en.ws.some((w) => w.mm !== en))) { [a, b].forEach((en) => en && mmRemove(en, "")); return; }
+  const add = (w, team) => pl.push({ id: w.id, team, n: String((w.p && w.p.n) || "Player").slice(0, 16), g: String((w.p && w.p.g) || "boy").slice(0, 12), bn: w.bn || "b1", ao: (cos.get(w.id) || {}).ao | 0, gs: (cos.get(w.id) || {}).gs || "" });
   a.ws.forEach((w) => add(w, 0));
   if (b) b.ws.forEach((w) => add(w, 1)); else for (let i = 0; i < n; i++) pl.push({ id: "b" + i, team: 1, bot: 1 });
   const hum = [...a.ws, ...(b ? b.ws : [])];
@@ -1501,6 +1515,7 @@ wss.on("connection", (ws) => {
     } else if (m.t === "mm") {
       if (m.p) ws.p = Object.assign(ws.p || {}, clean(m.p));
       if (!ws.sh) ws.sh = 1;
+      ws.ap = Number.isInteger(m.ap) ? (m.ap & 63) : 63;
       mmStart(ws, m.bn);
     } else if (m.t === "mmc") {
       if (ws.mm) mmRemove(ws.mm, "");

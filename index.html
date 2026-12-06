@@ -919,7 +919,16 @@ body.nohint #pkhint{display:none!important}
 .skce small{font-size:10px;color:#9fb0ff}
 .skce .st{position:absolute;left:5px;top:3px;color:#fde047;font-style:normal}
 .skg.emo .skce{aspect-ratio:1/1.3}
-.skem canvas.emc{width:58px;height:72px}
+.skem canvas.emc{width:58px;height:72px}.skem img.ewi{width:62px;height:78px;object-fit:contain}
+#shemb{z-index:6;pointer-events:auto}
+.shemw{position:absolute;inset:0;z-index:60;background:rgba(5,6,25,.5);display:flex;align-items:center;justify-content:center}
+.shemw svg{height:94%;max-width:96%;aspect-ratio:1;overflow:visible}
+.shemw .wg path{fill:rgba(20,26,74,.88);stroke:#5b6cff88;stroke-width:1.2;cursor:pointer}
+.shemw .wg:active path{fill:#3b4aa8}
+.shemw .wg text{fill:#fff;font-weight:800;pointer-events:none}
+.shemw .wd{fill:#ffffff40}
+.shemw .wc circle{fill:rgba(20,26,74,.92);stroke:#5b6cff88}
+.shemw .wc text{fill:#fff;font-size:16px;font-weight:900;pointer-events:none}
 .skce .lkk{position:absolute;right:4px;top:3px;color:#cbd5ff;font-style:normal;display:flex}
 .skti{color:#fbbf24}.skti.big{margin-bottom:4px}
 .skp{width:34%;max-width:230px;min-width:150px;flex:none;position:relative;display:flex;flex-direction:column;border-radius:14px;border:1px solid #ffffff1a;background:radial-gradient(circle at 50% 75%,#6d28d955,transparent 70%),#ffffff08;overflow:hidden}
@@ -2877,7 +2886,7 @@ const MKA={
 
 /* ---- kiyim qo'yish: futbolka / shim / oyoq kiyim / soch / maska ---- */
 function dressChar(g,id,eq){
- if(!eq)return g;const u=g.userData,T=THREE;if(eq.aur)auroraDress(g);
+ if(!eq)return g;const u=g.userData,T=THREE;if(eq.aur)auroraDress(g,eq.aur);
  if(eq.sh&&SHC[eq.sh]){const k=eq.sh,c=SHC[k],front=tmat("shf_"+k,256,256,SHA[k]),side=PM(c.c),slv=PM(c.sl);
   bx(g,[side,side,side,side,front,side],.84,.88,.5,0,1.13,0,.06);
   [u.la,u.ra].forEach(a=>{if(c.long)bx(a,slv,.42,.66,.46,0,-.33,0,.06);else bx(a,slv,.42,.3,.46,0,-.14,0,.06)});
@@ -3144,7 +3153,7 @@ const ACCB={
 /* ---- EMOTELAR: haqiqiy animatsiyalar (oyoq-qo'l va tana harakati) ---- */
 const sn=Math.sin,ab=Math.abs;
 const EMO={
- em_aurora:{dur:4.2,pv:1.8,ly:1.2,d:8,f:(P,t,E,g)=>{P.ra=[-2.65+.06*sn(t*3),.32];P.la=[.14,.12];P.ry=.22*sn(t*1.1);P.y=.03*sn(t*2.5);auroraCrystal(g,t)}},
+ em_aurora:{dur:6,pv:2,fz:2.6,ly:1.2,d:8,f:(P,t,E,g)=>{const q=t<.5?t/.5:(t>5.5?Math.max(0,(6-t)/.5):1),e=q*q*(3-2*q);P.ra=[-2.65*e+.06*sn(t*3)*e,.32*e];P.la=[.14*e,.12*e];P.ry=.22*sn(t*1.1)*e;P.y=.03*sn(t*2.5)*e;auroraCrystal(g,t,e)}},
  em_wave:{dur:3.2,pv:1.4,f:(P,t)=>{P.ra=[-2.75+.4*sn(t*9),.35];P.la=[.05,.08];P.ry=.12*sn(t*2)}},
  em_laugh:{dur:3,pv:1,f:(P,t)=>{P.y=.07*ab(sn(t*14));P.rx=-.18+.07*sn(t*14);P.la=[-.85,-.4];P.ra=[-.85,-.4]}},
  em_dance:{dur:4,pv:1.5,f:(P,t)=>{const s=sn(t*8);P.ry=.55*sn(t*4);P.y=.1*ab(s);P.la=[-1.4+.9*s,.5];P.ra=[-1.4-.9*s,.5];P.ll=.5*s;P.rl=-.5*s}},
@@ -3227,6 +3236,20 @@ async function emoGen(id){const key="emo|"+id+"|"+meKey();if(TH.cache[key]!==und
   for(let f=0;f<N;f++){const t=E.pv*f/N;m.position.set(0,0,0);m.rotation.set(0,0,0);emoteStart(m,id,0);emoteTick(m,t+.001);tickFx(m,t);
    TH.cam.position.set(Math.sin(.3)*d,ly+.3,Math.cos(.3)*d);TH.cam.lookAt(0,ly,0);TH.r.render(TH.s,TH.cam);x.drawImage(TH.r.domElement,f*W,0)}
   emoteStop(m);TH.s.remove(m);TH.r.setSize(220,260,false);TH.cam.aspect=220/260;TH.cam.updateProjectionMatrix();TH.cache[key]=cv.toDataURL("image/png");emoApply()}catch(e){TH.cache[key]=undefined}}
+/* ---- emotsa oynasi uchun oppoq odam: emotsaning bir lahzada to'xtagan (qotgan) holati ---- */
+const EW={c:{},q:{}},EW_BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+function emoWhiteSrc(id){if(EW.c[id])return EW.c[id];if(!EW.q[id]){EW.q[id]=1;emoWhiteGen(id)}return EW_BLANK}
+const emoWhiteImg=(id,cls="")=>`<img class="ewi ${cls}" data-ew="${id}" src="${emoWhiteSrc(id)}" alt="">`;
+function emoWhiteApply(){document.querySelectorAll("[data-ew]").forEach(el=>{const u=EW.c[el.getAttribute("data-ew")];if(!u)return;if(el.tagName.toLowerCase()==="image")el.setAttribute("href",u);else if(el.getAttribute("src")!==u)el.src=u})}
+async function emoWhiteGen(id){try{await loadThree();ensureAssets();thEnsure();const E=EMO[id];if(!E){EW.q[id]=0;return}
+ const T=THREE,W=150,H=190,m=makeChar("boy",{},{preview:true}),wm=new T.MeshLambertMaterial({color:0xf3f6fb});
+ m.traverse(o=>{if(o.isMesh)o.material=wm});
+ TH.s.add(m);TH.r.setSize(W,H,false);TH.cam.aspect=W/H;TH.cam.updateProjectionMatrix();
+ const ly=E.ly||1.15,d=E.d||7.4,t=E.fz!=null?E.fz:(E.pv||1)*.5;
+ m.position.set(0,0,0);m.rotation.set(0,0,0);emoteStart(m,id,0);emoteTick(m,t+.001);
+ TH.cam.position.set(Math.sin(.3)*d,ly+.3,Math.cos(.3)*d);TH.cam.lookAt(0,ly,0);TH.r.render(TH.s,TH.cam);
+ EW.c[id]=TH.r.domElement.toDataURL("image/png");
+ emoteStop(m);TH.s.remove(m);TH.r.setSize(220,260,false);TH.cam.aspect=220/260;TH.cam.updateProjectionMatrix();emoWhiteApply()}catch(e){EW.q[id]=0}}
 const emoCard=e=>{const has=owns(e.id),eq=e.k==="profile"?S.pem===e.id:(S.gem||[]).includes(e.id);return `<div class="avc ${eq?"sel":""}" onclick="emoView('${e.id}')"><div class="avi">${emoCv(e.id)}</div><b>${e.n}</b>${priceHTML(e.id)}<small>${eq?(e.k==="profile"?"Jihozlangan":"Slotda"):has?"Sizniki":"Ko‘rish"}</small></div>`};
 function emoShopBody(){emoWant(EMS.map(e=>e.id));return `<h4 class="shn">Profil emotsa <small>faqat profil avatarida</small></h4><div class="avg">${EMS.filter(e=>e.k==="profile").map(emoCard).join("")}</div><h4 class="shn">O‘yin emotsa <small>faqat o‘yinlarda, 5 ta slot</small></h4><div class="avg">${EMS.filter(e=>e.k==="game").map(emoCard).join("")}</div><button class="btn sec" onclick="emoSlots()">Emote Settings (5 slot)</button>`}
 function emoView(id){const e=EMI[id],has=owns(id);let act;
@@ -3249,7 +3272,7 @@ async function stageMount(cv,gid,eq,pem,hold,ao){stageStop();if(!cv)return;STG.s
  try{await loadThree()}catch(e){return}
  if(!document.body.contains(cv))return;ensureAssets();const T=THREE,w=cv.clientWidth||240,h=cv.clientHeight||280,dpr=Math.min((devicePixelRatio||1)*(window.LB?LB.s:1),3)*({low:.7,std:1,high:1.25}[setv("gfx")]||1);cv.width=w*dpr+256;cv.height=h*dpr+256*h/w;
  const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setSize(cv.width,cv.height,false);STG.r=r;const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x8899cc,1.05));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,6,5);s.add(dl);const rim=new T.DirectionalLight(0x9db4ff,.55);rim.position.set(-4,3,-4);s.add(rim);
- const cam=new T.PerspectiveCamera(32,w/h,.1,60),m=makeChar(gid,(cv.id==="lstage"?aurOn("out"):ao)?{...(eq||{}),aur:1}:eq,{preview:true});if(cv.id==="lstage"&&jpOn("hat"))wearHat(m);{const hk=cv.id==="lstage"?lHold():(hold||"");if(hk)holdGun(m,hk)}s.add(m);STG.m=m;STG.pem=pem;try{const sc2=document.createElement("canvas");sc2.width=sc2.height=128;const sx2=sc2.getContext("2d"),gr=sx2.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");sx2.fillStyle=gr;sx2.fillRect(0,0,128,128);const sh=new T.Mesh(new T.PlaneGeometry(1.9,1.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc2),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(m.position.x,.02,0);s.add(sh);STG.sh=sh}catch(e){}STG.sx=[];STG.xs=[0];
+ const cam=new T.PerspectiveCamera(32,w/h,.1,60),m=makeChar(gid,(cv.id==="lstage"?aurOn("out"):ao)?{...(eq||{}),aur:(cv.id==="lstage"?apVal():1)}:eq,{preview:true});if(cv.id==="lstage"&&jpOn("hat"))wearHat(m);{const hk=cv.id==="lstage"?lHold():(hold||"");if(hk)holdGun(m,hk)}s.add(m);STG.m=m;STG.pem=pem;try{const sc2=document.createElement("canvas");sc2.width=sc2.height=128;const sx2=sc2.getContext("2d"),gr=sx2.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");sx2.fillStyle=gr;sx2.fillRect(0,0,128,128);const sh=new T.Mesh(new T.PlaneGeometry(1.9,1.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc2),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(m.position.x,.02,0);s.add(sh);STG.sh=sh}catch(e){}STG.sx=[];STG.xs=[0];
  let ex=[];try{const crew=(cv.id==="lstage"&&window.LB&&LB.crew)?LB.crew:[],N=crew.length+1,meI=Math.floor((N-1)/2),xs=[...Array(N)].map((_,i)=>(i-(N-1)/2)*1.6);m.position.x=xs[meI];const rest=xs.filter((_,i)=>i!==meI);ex=crew.map((g2,i)=>{const mm=makeChar(g2==="dgirl"?"dgirl":"boy",(LB.crewAo||[])[i]?{aur:1}:{},{preview:true});mm.position.x=rest[i];{const ch=(LB.crewHold||[])[i];if(ch)holdGun(mm,ch)}s.add(mm);return mm});STG.xs=[xs[meI],...rest]}catch(e){ex=[]}
  cv.onclick=()=>{if(STG.pem&&EMO[STG.pem]&&!m.userData.em){emoteStart(m,STG.pem,performance.now()/1000)}};
  const loop=t=>{if(!STG.r||STG.r!==r||!document.body.contains(cv)){try{r.dispose()}catch(e){}return}STG.raf=requestAnimationFrame(loop);if(+setv("fps")===30){if(t-(STG.lt||0)<30)return;STG.lt=t}const ts=t/1000;
@@ -4268,10 +4291,10 @@ function lSpinStep(){
 function lWheel(){
  lWheelClose();LB.wt=performance.now();
  const own=EMS.filter(e=>owns(e.id)).slice(0,8);LB.wown=own;
- const cvw=$("#lstage"),wcv=cvw?(parseFloat(cvw.style.width)||270):270,cx=(STG.sx&&STG.sx.length&&LB.crew&&LB.crew.length)?(LB.dw/2-wcv/2+STG.sx[0]*wcv):LB.dw/2,R=108,r=60,cy=150,pt=(a,k)=>[Math.cos(a)*k,Math.sin(a)*k];let seg="";
+ const cvw=$("#lstage"),wcv=cvw?(parseFloat(cvw.style.width)||270):270,cx=(STG.sx&&STG.sx.length&&LB.crew&&LB.crew.length)?(LB.dw/2-wcv/2+STG.sx[0]*wcv):LB.dw/2,R=114,r=50,cy=150,pt=(a,k)=>[Math.cos(a)*k,Math.sin(a)*k];let seg="";
  for(let i=0;i<8;i++){
   const a0=(-90+i*45+1.6)*Math.PI/180,a1=(-90+(i+1)*45-1.6)*Math.PI/180,p0=pt(a0,R),p1=pt(a1,R),p2=pt(a1,r),p3=pt(a0,r),mid=pt((a0+a1)/2,(R+r)/2),e=own[i];
-  seg+=`<g class="wg" onclick="lWheelPick(${i})"><path d="M${p0[0]},${p0[1]} A${R},${R} 0 0 1 ${p1[0]},${p1[1]} L${p2[0]},${p2[1]} A${r},${r} 0 0 0 ${p3[0]},${p3[1]}Z"/>${e?`<text x="${mid[0]}" y="${mid[1]}" text-anchor="middle" dominant-baseline="middle">${esc(e.n)}</text>`:`<circle cx="${mid[0]}" cy="${mid[1]}" r="3.5" class="wd"/>`}</g>`}
+  seg+=`<g class="wg" onclick="lWheelPick(${i})"><path d="M${p0[0]},${p0[1]} A${R},${R} 0 0 1 ${p1[0]},${p1[1]} L${p2[0]},${p2[1]} A${r},${r} 0 0 0 ${p3[0]},${p3[1]}Z"/>${e?`<image data-ew="${e.id}" href="${emoWhiteSrc(e.id)}" x="${mid[0]-19}" y="${mid[1]-27}" width="38" height="48" preserveAspectRatio="xMidYMid meet"/><text x="${mid[0]}" y="${mid[1]+30}" text-anchor="middle" style="font-size:7px">${esc(e.n)}</text>`:`<circle cx="${mid[0]}" cy="${mid[1]}" r="3.5" class="wd"/>`}</g>`}
  $("#lobby .lyr").insertAdjacentHTML("beforeend",`<div class="lwb" onclick="lWheelBd()"><svg class="lwheel" viewBox="-125 -125 250 250" style="left:${cx-125}px;top:${cy-125}px"><circle r="120" fill="none" stroke="#ffffff1f" stroke-width="2"/>${seg}</svg>${own.length?"":`<div class="lwt">Emotsalar tez orada qo‘shiladi</div>`}</div>`)}
 function lWheelClose(){const o=$("#lobby .lwb");if(o)o.remove()}
 function lWheelBd(){if(performance.now()-(LB.wt||0)>380)lWheelClose()}
@@ -4373,22 +4396,26 @@ async function aurSet(k,on){const j=await shopCall("aur_equip",{k,on});LB.aur=j.
 async function aurEquip(k,on){try{await aurSet(k,on);SKX.holdDirty=1}catch(e){appToast((e&&e.message)||"Xatolik")}if(LI==="weap")lArs();else lInv(LI)}
 function lSkinPick(x){(async()=>{try{if(aurOn("m4"))await aurSet("m4",0)}catch(e){}jpEquip("skin",x)})()}
 /* Aurora kiyimi: oq-ko'k kurtka, mo'yna yoqa, qora shim, oq botinka, kumush soch, niqob */
-function auroraDress(g){const u=g.userData;
- const front=tmat("aur_f",256,256,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#f4f9ff");gr.addColorStop(1,"#cfe6ff");x.fillStyle=gr;x.fillRect(0,0,w,h);
-  x.fillStyle="#0b0c13";x.fillRect(w*.38,0,w*.24,h);x.fillStyle="#38bdf8";x.fillRect(w*.3,0,w*.05,h);x.fillRect(w*.65,0,w*.05,h);
-  x.strokeStyle="#7dd3fc";x.lineWidth=5;x.shadowColor="#38bdf8";x.shadowBlur=12;const cx=w*.17,cy=h*.45;for(let i=0;i<3;i++){const a=i*Math.PI/3;x.beginPath();x.moveTo(cx-Math.cos(a)*20,cy-Math.sin(a)*20);x.lineTo(cx+Math.cos(a)*20,cy+Math.sin(a)*20);x.stroke()}});
+function auroraDress(g,v){const u=g.userData,B=(v>=64)?(v-64):63;if(!B)return;
+ /* bitlar: 1 bosh(soch) 2 niqob 4 tana 8 qo'lqop 16 shim 32 oyoq kiyimi; 1/true = hammasi */
  const side=PM(0xeaf3ff);
- bx(g,[side,side,side,side,front,side],.84,.88,.5,0,1.13,0,.06);
- [u.la,u.ra].forEach(a=>{if(!a)return;bx(a,side,.42,.66,.46,0,-.33,0,.06);bx(a,PM(0x38bdf8),.44,.07,.48,0,-.56,0,.03);bx(a,PM(0xffffff),.46,.12,.5,0,-.49,0,.06);bx(a,PM(0x0b0c12),.33,.3,.35,0,-.77,0,.05)});
- bx(g,PM(0xffffff),.94,.16,.58,0,1.56,0,.07);bx(g,PM(0xf6faff),.2,.62,.12,-.3,1.28,.27,.05);bx(g,PM(0xf6faff),.2,.62,.12,.3,1.28,.27,.05);
- [u.ll,u.rl].forEach(l=>{if(!l)return;const m=tmat("aur_p",128,128,(x,w,h)=>{x.fillStyle="#0b0c13";x.fillRect(0,0,w,h);x.fillStyle="#38bdf8";x.shadowColor="#38bdf8";x.shadowBlur=10;x.fillRect(20,0,8,h);x.fillRect(100,0,8,h)});
-  if(l.children[0])l.children[0].material=m;const shoe=l.children[1];if(shoe)shoe.material=PM(0xffffff);bx(l,PM(0x38bdf8),.47,.07,.64,0,-.73,.08,.03);bx(l,PM(0xffffff),.5,.14,.52,0,-.55,0,.06)});
- g.children.forEach(c=>{if(c.userData&&c.userData.hair)c.material=PM(0xe3ecff)});
- bx(g,PM(0x0b0c12),.7,.3,.05,0,1.78,.36,.04);
+ if(B&4){
+  const front=tmat("aur_f",256,256,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#f4f9ff");gr.addColorStop(1,"#cfe6ff");x.fillStyle=gr;x.fillRect(0,0,w,h);
+   x.fillStyle="#0b0c13";x.fillRect(w*.38,0,w*.24,h);x.fillStyle="#38bdf8";x.fillRect(w*.3,0,w*.05,h);x.fillRect(w*.65,0,w*.05,h);
+   x.strokeStyle="#7dd3fc";x.lineWidth=5;x.shadowColor="#38bdf8";x.shadowBlur=12;const cx=w*.17,cy=h*.45;for(let i=0;i<3;i++){const a=i*Math.PI/3;x.beginPath();x.moveTo(cx-Math.cos(a)*20,cy-Math.sin(a)*20);x.lineTo(cx+Math.cos(a)*20,cy+Math.sin(a)*20);x.stroke()}});
+  bx(g,[side,side,side,side,front,side],.84,.88,.5,0,1.13,0,.06);
+  [u.la,u.ra].forEach(a=>{if(!a)return;bx(a,side,.42,.66,.46,0,-.33,0,.06);bx(a,PM(0x38bdf8),.44,.07,.48,0,-.56,0,.03);bx(a,PM(0xffffff),.46,.12,.5,0,-.49,0,.06)});
+  bx(g,PM(0xffffff),.94,.16,.58,0,1.56,0,.07);bx(g,PM(0xf6faff),.2,.62,.12,-.3,1.28,.27,.05);bx(g,PM(0xf6faff),.2,.62,.12,.3,1.28,.27,.05)}
+ if(B&8)[u.la,u.ra].forEach(a=>{if(a)bx(a,PM(0x0b0c12),.33,.3,.35,0,-.77,0,.05)});
+ [u.ll,u.rl].forEach(l=>{if(!l)return;
+  if(B&16){const m=tmat("aur_p",128,128,(x,w,h)=>{x.fillStyle="#0b0c13";x.fillRect(0,0,w,h);x.fillStyle="#38bdf8";x.shadowColor="#38bdf8";x.shadowBlur=10;x.fillRect(20,0,8,h);x.fillRect(100,0,8,h)});if(l.children[0])l.children[0].material=m}
+  if(B&32){const shoe=l.children[1];if(shoe)shoe.material=PM(0xffffff);bx(l,PM(0x38bdf8),.47,.07,.64,0,-.73,.08,.03);bx(l,PM(0xffffff),.5,.14,.52,0,-.55,0,.06)}});
+ if(B&1)g.children.forEach(c=>{if(c.userData&&c.userData.hair)c.material=PM(0xe3ecff)});
+ if(B&2)bx(g,PM(0x0b0c12),.7,.3,.05,0,1.78,.36,.04);
  addFx(g,{n:8,cols:[0xbdeaff,0x7dd3fc,0xffffff],size:.045,r:.65,h:1.7,oy:.2,spd:.4})}
-function auroraCrystal(g,t){const u=g&&g.userData;if(!u||!u.ra)return;
+function auroraCrystal(g,t,e){const u=g&&g.userData;if(!u||!u.ra)return;if(e===undefined)e=1;
  if(!u.crystal){const T=THREE,c=new T.Mesh(new T.OctahedronGeometry(.2,0),new T.MeshBasicMaterial({color:0x9be4ff}));c.scale.set(.8,1.4,.8);c.position.set(0,-1.12,.05);u.ra.add(c);u.crystal=c}
- u.crystal.visible=true;u.crystal.rotation.y=t*3}
+ u.crystal.visible=e>.3;u.crystal.scale.set(.8*e,1.4*e,.8*e);u.crystal.rotation.y=t*3}
 
 /* --- Aurora jekpot oynasi: umumiy "Jekpot" oynasining eng birinchi bo'limi --- */
 const pfImg=(id,cls)=>`<span class="pf ${AUR_TK[id]&&id!=="tl"||id==="tl"?"tkn":""} ${cls||""}"><img src="${aurImg(id)}" alt=""></span>`;
@@ -4527,6 +4554,21 @@ async function lNickEdit(src){LN.src=src||"";await itemsLoad();
    if(LN.src==="prof"){lProfClose(true);lobbyRefresh(true);setTimeout(()=>lProfile(),150)}else if($("#lobby .lov"))lInv(LI==="weap"?"clo":LI)}catch(e){closeM();info("O‘zgartirilmadi",esc((e&&e.message)||"Xatolik"))}}}}
 /* --- INVENTAR (Free Fire "Sklad" uslubida) --- */
 let LI="clo";
+/* --- Aurora to'liq kiyimni bo'laklarga bo'lish --- */
+const AP={split:0,bits:63};
+try{const j=JSON.parse(localStorage.getItem("gs_apx")||"{}");AP.split=j.split?1:0;AP.bits=Number.isInteger(j.bits)?(j.bits&63):63}catch(e){}
+const apSave=()=>{try{localStorage.setItem("gs_apx",JSON.stringify(AP))}catch(e){}};
+const apVal=()=>AP.split?(AP.bits?64+AP.bits:0):1;
+const apSend=()=>AP.split?AP.bits:63;
+const AP_PARTS=[["head",1,"Aurora bosh kiyimi"],["mask",2,"Aurora niqobi"],["top",4,"Aurora badan kiyimi"],["glove",8,"Aurora qo‘lqopi"],["pants",16,"Aurora shimi"],["shoe",32,"Aurora botinkasi"]];
+const APT={c:{},q:{}};
+function apThumb(bit){if(APT.c[bit])return APT.c[bit];if(!APT.q[bit]){APT.q[bit]=1;apGen(bit)}return EW_BLANK}
+async function apGen(bit){try{await loadThree();ensureAssets();thEnsure();const T=THREE,m=makeChar(lAv(),{aur:64+bit},{preview:true});tickFx(m,.35);TH.s.add(m);
+ const V=TH.V[({1:"head",2:"head",4:"torso",8:"torso",16:"legs",32:"feet"})[bit]]||TH.V.full;TH.cam.position.set(Math.sin(.5)*V[1],V[0]+.25,Math.cos(.5)*V[1]);TH.cam.lookAt(0,V[0],0);TH.r.render(TH.s,TH.cam);
+ APT.c[bit]=TH.r.domElement.toDataURL("image/png");TH.s.remove(m);document.querySelectorAll('img[data-apb="'+bit+'"]').forEach(im=>im.src=APT.c[bit])}catch(e){APT.q[bit]=0}}
+function apSplit(){if(!aurOwn("out"))return;AP.split=1;AP.bits=63;apSave();(aurOn("out")?Promise.resolve():aurSet("out",1)).catch(()=>{}).then(()=>{try{appToast("Aurora bo‘laklarga bo‘lindi: hamma narsa o‘z joyiga qo‘yildi")}catch(e){}SKX.sub.clo="head";lInv("clo")})}
+function apMerge(){AP.split=0;AP.bits=63;apSave();SKX.sub.clo="full";lInv("clo")}
+function apTog(bit){AP.bits^=bit;apSave();const go=()=>lInv("clo");if(AP.bits&&!aurOn("out"))aurSet("out",1).catch(()=>{}).then(go);else go()}
 const SKX={aur:0,sub:{clo:"full",oth:"xp",prof:"bn"},emo:"",hat:0,sk:"",cp:"cp_1",cpL:0};
 const SKC={};
 const SKP={
@@ -4569,7 +4611,7 @@ async function skStage(opt){
  cv.width=w*dpr+256;cv.height=h*dpr+256*h/w;SKC.cv=cv;SKC.id=opt.emo||"";SKC.wait=0;const tok=SKC.tok=(SKC.tok||0)+1;
  const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setSize(cv.width,cv.height,false);
  const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x8899cc,1.05));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,6,5);sc.add(dl);const rim=new T.DirectionalLight(0x9db4ff,.55);rim.position.set(-4,3,-4);sc.add(rim);
- const cam=new T.PerspectiveCamera(32,w/h,.1,60),m=makeChar(lAv(),opt.aur?{aur:1}:{},{preview:true});sc.add(m);
+ const cam=new T.PerspectiveCamera(32,w/h,.1,60),m=makeChar(lAv(),opt.aur?{aur:(aurOn("out")?apVal():1)}:{},{preview:true});sc.add(m);
  let hat=null;if(opt.hat)hat=wearHat(m);
  let spin=.3,drag=null;cv.style.touchAction="none";
  cv.onpointerdown=e=>{drag=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(x){}};
@@ -4592,18 +4634,20 @@ async function skStage(opt){
 
 /* --- KIYIMLAR --- */
 function skCloItems(sub){
- if(sub==="full")return[{k:"aur",n:"Aurora to‘liq kiyim",has:aurOwn("out"),eq:aurOn("out"),life:1,img:AUR_IMG.OUTFIT,src:"Aurora jekpotidan"}];
+ if(AP.split&&aurOwn("out")){const p=AP_PARTS.find(a=>a[0]===sub);if(p&&sub!=="full")return[{k:"ap",bit:p[1],n:p[2],has:1,eq:aurOn("out")&&!!(AP.bits&p[1]),life:1,img:apThumb(p[1]),src:""}]}
+  if(sub==="full")return[{k:"aur",n:"Aurora to‘liq kiyim",has:aurOwn("out"),eq:aurOn("out"),life:1,img:AUR_IMG.OUTFIT,src:"Aurora jekpotidan"}];
  if(sub==="head"){const v=(LB.jp&&LB.jp.hat)||{};return[{k:"hat",n:"Black Beanie",has:jpHas("hat"),eq:jpOn("hat"),life:v.life,until:v.until,ic:1,src:"Jekpotdan yuting"}]}
  return[]}
-function skAct(k){
- if(k==="aur"){const has=aurOwn("out"),eq=aurOn("out");return has?`<button class="btn sm" onclick="SKX.aur=0;aurEquip('out',${eq?0:1})">${eq?"Yechish":"Taqish"}</button>`:`<button class="btn sm" onclick="lAurora()">Aurora jekpoti</button>`}
+function skAct(k,it){
+ if(k==="ap"){return `<button class="btn sm" onclick="apTog(${it.bit})">${it.eq?"Yechish":"Taqish"}</button><button class="btn sm sec" onclick="apMerge()">Birlashtirish</button>`}
+ if(k==="aur"){const has=aurOwn("out"),eq=aurOn("out");return has?`<button class="btn sm" onclick="SKX.aur=0;aurEquip('out',${eq?0:1})">${eq?"Yechish":"Taqish"}</button>${AP.split?`<button class="btn sm sec" onclick="apMerge()">Birlashtirish</button>`:`<button class="btn sm sec" onclick="apSplit()">Bo‘laklarga bo‘lish</button>`}`:`<button class="btn sm" onclick="lAurora()">Aurora jekpoti</button>`}
  const has=jpHas("hat"),eq=jpOn("hat");return has?`<button class="btn sm" onclick="SKX.hat=0;jpEquip('hat',${eq?0:1})">${eq?"Yechish":"Taqish"}</button>`:`<button class="btn sm" onclick="jpOpen()">Jekpotdan yuting</button>`}
-function skPick(k){document.querySelectorAll(".skce").forEach(b=>b.classList.add("on"));if(k==="aur"){if(SKC.setAur)SKC.setAur(true)}else{SKX.hat=1;if(SKC.setHat)SKC.setHat(true)}}
+function skPick(k){document.querySelectorAll(".skce").forEach(b=>b.classList.add("on"));if(k==="aur"||k==="ap"){if(SKC.setAur)SKC.setAur(true)}else{SKX.hat=1;if(SKC.setHat)SKC.setHat(true)}}
 function skClo(){
  const sub=SKX.sub.clo,items=skCloItems(sub),nm=SK_CLO.find(a=>a[0]===sub)[1];
  const cnt=k=>skCloItems(k).filter(i=>i.has).length||"";
- const cells=items.map(i=>`<button class="skce ${i.has?"":"lk"} ${(i.k==="aur"?SKX.aur:SKX.hat)?"on":""}" style="--rc:${i.life?"#f59e0b":"#a855f7"}" onclick="skPick('${i.k}')"><img ${i.ic?`data-ic="hat" src="${JP.ic.hat||JP_PX}"`:`src="${i.img}"`} alt=""><span>${i.n}</span><small>${i.has?(i.eq?"Taqilgan":i.life?"Umrbod":jpLeft(i.until)):i.src}</small>${i.eq?`<em class="st">✔</em>`:""}</button>`).join("");
- return `<div class="skl">${skSubs(SK_CLO.map(a=>[a[0],a[1],skI(a[0])]),sub,cnt,"skSub")}<div class="skm"><h4>${nm}</h4>${items.length?`<div class="skg">${cells}</div><div class="ska">${skAct(items[0].k)}</div>`:`<p class="lmute">${nm} bo‘limida hozircha buyum yo‘q. Tez orada qo‘shiladi.</p>`}</div><div class="skp"><canvas id="skc"></canvas></div></div>`}
+ const cells=items.map(i=>`<button class="skce ${i.has?"":"lk"} ${(i.k==="aur"?SKX.aur:SKX.hat)?"on":""}" style="--rc:${i.life?"#f59e0b":"#a855f7"}" onclick="skPick('${i.k}')"><img ${i.ic?`data-ic="hat" src="${JP.ic.hat||JP_PX}"`:`src="${i.img}" ${i.bit?`data-apb="${i.bit}"`:""}`} alt=""><span>${i.n}</span><small>${i.has?(i.eq?"Taqilgan":i.life?"Umrbod":jpLeft(i.until)):i.src}</small>${i.eq?`<em class="st">✔</em>`:""}</button>`).join("");
+ return `<div class="skl">${skSubs(SK_CLO.map(a=>[a[0],a[1],skI(a[0])]),sub,cnt,"skSub")}<div class="skm"><h4>${nm}</h4>${items.length?`<div class="skg">${cells}</div><div class="ska">${skAct(items[0].k,items[0])}</div>`:`<p class="lmute">${nm} bo‘limida hozircha buyum yo‘q. Tez orada qo‘shiladi.</p>`}</div><div class="skp"><canvas id="skc"></canvas></div></div>`}
 
 /* --- EMOTSALAR: chapda tanlash, o'ngda personaj bajaradi --- */
 function skEmoInfo(){const e=EMI[SKX.emo];if(!e)return"";const own=owns(e.id);
@@ -4615,7 +4659,7 @@ const SK_EMO_IDS=["em_aurora"]; /* yangilanish/jekpotda chiqadigan emotsa id lar
 function skEmo(){
  const list=EMS.filter(e=>SK_EMO_IDS.includes(e.id));emoWant(list.map(e=>e.id));
  if(!list.some(e=>e.id===SKX.emo))SKX.emo=list.length?list[0].id:"";
- const cell=e=>`<button class="skce em ${SKX.emo===e.id?"on":""}" data-e="${e.id}" onclick="skEmoSel('${e.id}')"><div class="skem">${emoCv(e.id)}</div><span>${e.n}</span>${owns(e.id)?"":`<em class="lkk">${skI("lock",14)}</em>`}</button>`;
+ const cell=e=>`<button class="skce em ${SKX.emo===e.id?"on":""}" data-e="${e.id}" onclick="skEmoSel('${e.id}')"><div class="skem">${emoWhiteImg(e.id)}</div><span>${e.n}</span>${owns(e.id)?"":`<em class="lkk">${skI("lock",14)}</em>`}</button>`;
  const left=list.length?`<h4>Emotsalar</h4><div class="skg emo">${list.map(cell).join("")}</div>`:`<h4>Emotsalar</h4><p class="lmute">Hozircha emotsa yo‘q. Yangilanish va jekpotlarda chiqadi.</p>`;
  return `<div class="skl half"><div class="skm">${left}</div><div class="skp"><canvas id="skc"></canvas><div class="skinfo" id="skinfo">${skEmoInfo()}</div></div></div>`}
 
@@ -6078,7 +6122,7 @@ function zoneVis(){const[zx,zz]=zoneHalf(),on=X.zOn,B=300,H=60,z=X.zv,set=(m,x0,
 function face(p){const c=CI[p.g];return c&&c.head?`<img src="${c.head}" alt="">`:`<b>${esc((p.name||"?").trim()[0]||"?")}</b>`}
 const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)};
 function mk(team,o){
- const T=THREE,g=makeChar(o.g,{});g.rotation.order="YXZ";if(o.me&&jpOn("hat"))g.add(makeBeanie());
+ const T=THREE,g=makeChar(o.g,o.ao?{aur:o.ao}:{});g.rotation.order="YXZ";if(o.me&&jpOn("hat"))g.add(makeBeanie());
  const ring=new T.Mesh(new T.RingGeometry(.62,.82,24),new T.MeshBasicMaterial({color:team===X.myT?0x22d3ee:0xf43f5e,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
  X.sc.add(g);
  const p=Object.assign({i:X.P.length,team,g3:g,ring,x:0,y:0,z:0,tx:0,ty:0,tz:0,tr:0,vx:0,vy:0,vz:0,gr:true,ry:0,hp:100,alive:true,kills:0,dmg:0,fall:0,coin:0,wp:false,gun:null,pose:0,ph:K.PH,eq:true,mv:false,air:false,spd:o.me?1:.84+Math.random()*.14,
@@ -6089,7 +6133,7 @@ function setupMatch(m){
  X.you=m.you;X.hostId=m.host;X.isHost=m.host===m.you;X.n=m.n;X.mid=m.mid;
  const mine=m.pl.find(e=>e.id===m.you);X.myT=mine?mine.team:0;
  m.pl.forEach((e,i)=>{const bot=!!e.bot,h=hash(m.mid+e.id);
-  mk(e.team,{id:e.id,bot,me:e.id===m.you,name:bot?NAMES[(h+i)%NAMES.length]:(e.n||"O‘yinchi"),g:bot?AVALL[h%AVALL.length]:(AVALL.includes(e.g)?e.g:AVALL[0]),bn:bot?"b1":(e.bn||"b1")})});
+  mk(e.team,{id:e.id,bot,me:e.id===m.you,name:bot?NAMES[(h+i)%NAMES.length]:(e.n||"O‘yinchi"),g:bot?AVALL[h%AVALL.length]:(AVALL.includes(e.g)?e.g:AVALL[0]),bn:bot?"b1":(e.bn||"b1"),ao:bot?0:(e.ao|0),gs:bot?"":(e.gs||"")})});
  placeAll()}
 function placeAll(){
  [0,1].forEach(t=>{const arr=X.P.filter(p=>p.team===t),n=arr.length;
@@ -6142,7 +6186,7 @@ function applySnap(d){
 /* ---------- qurol, otish, do'kon ---------- */
 const BOXH=2.65,r2=v=>+v.toFixed(2),r3=a=>a.map(r2);
 function wrapGun(gold){const T=THREE,w=new T.Group(),g=m4Build(gold);g.scale.setScalar(1.45);g.rotation.y=-Math.PI/2;w.add(g);w.position.set(.12,1.4,.62);return w}
-function gunSync(p){if(!p.gun){if(!p.wp)return;p.gun=wrapGun(p.me?lSkinNow():false);p.g3.add(p.gun)}p.gun.visible=!!(p.wp&&p.alive&&p.eq!==false)}
+function gunSync(p){if(!p.gun){if(!p.wp)return;p.gun=wrapGun(p.gs==="a"?"aur":p.gs==="g"?true:(p.me?lSkinNow():false));p.g3.add(p.gun)}p.gun.visible=!!(p.wp&&p.alive&&p.eq!==false)}
 function rayBox(o,d,k){let t0=0,t1=1e9;
  for(let a=0;a<3;a++){const lo=k[a*2],hi=k[a*2+1],oo=o[a],dd=d[a];
   if(Math.abs(dd)<1e-9){if(oo<lo||oo>hi)return -1}
@@ -6343,11 +6387,20 @@ function layout(){
 
 /* ---------- emotsa ---------- */
 function emoOpen(){
- const e=$("#shem");if(!e.hidden){e.hidden=true;return}
- const ids=(Array.isArray(S.gem)&&S.gem.length?S.gem:["em_wave","em_laugh","em_dance","em_clap","em_victory"]).filter(id=>typeof EMO!=="undefined"&&EMO[id]);
- e.innerHTML=ids.map(id=>`<button onclick="event.stopPropagation();shEmo('${id}')">${esc((EMI[id]&&EMI[id].n)||id)}</button>`).join("")||"<small>Emotsa yo‘q</small>";{const h=hudLay("emo");e.style.left=h.x+"%";e.style.top=h.y+"%";e.style.right="auto";e.style.bottom="auto";e.style.transform="translate(-50%,calc(-100% - 36px))"}e.hidden=false}
+ const host=$("#sh");let w=document.getElementById("shemw");
+ if(w&&!w.hidden){w.hidden=true;return}
+ if(!w){w=document.createElement("div");w.id="shemw";w.className="shemw";w.hidden=true;w.onclick=()=>{if(performance.now()-(+w.dataset.t||0)>380)w.hidden=true};host.appendChild(w)}
+ const ow=typeof owns==="function"?owns:()=>true,order=[];
+ (Array.isArray(S.gem)?S.gem:[]).forEach(id=>{if(EMI[id]&&EMI[id].k==="game"&&EMO[id]&&!order.includes(id))order.push(id)});
+ EMS.forEach(e=>{if(e.k==="game"&&EMO[e.id]&&ow(e.id)&&!order.includes(e.id))order.push(e.id)});
+ const own=order.slice(0,8),R=114,r=50,pt=(a,k)=>[Math.cos(a)*k,Math.sin(a)*k];let seg="";
+ for(let i=0;i<8;i++){
+  const a0=(-90+i*45+1.6)*Math.PI/180,a1=(-90+(i+1)*45-1.6)*Math.PI/180,p0=pt(a0,R),p1=pt(a1,R),p2=pt(a1,r),p3=pt(a0,r),mid=pt((a0+a1)/2,(R+r)/2),id=own[i];
+  seg+=`<g class="wg" onclick="event.stopPropagation();${id?`shEmo('${id}')`:""}"><path d="M${p0[0]},${p0[1]} A${R},${R} 0 0 1 ${p1[0]},${p1[1]} L${p2[0]},${p2[1]} A${r},${r} 0 0 0 ${p3[0]},${p3[1]}Z"/>${id?`<image data-ew="${id}" href="${emoWhiteSrc(id)}" x="${mid[0]-19}" y="${mid[1]-27}" width="38" height="48" preserveAspectRatio="xMidYMid meet"/><text x="${mid[0]}" y="${mid[1]+30}" text-anchor="middle" style="font-size:7px">${esc(EMI[id].n)}</text>`:`<circle cx="${mid[0]}" cy="${mid[1]}" r="3.5" class="wd"/>`}</g>`}
+ w.innerHTML=`<svg viewBox="-125 -125 250 250"><circle r="120" fill="none" stroke="#ffffff1f" stroke-width="2"/>${seg}<g class="wc" onclick="event.stopPropagation();shEmoClose()"><circle r="38"/><text text-anchor="middle" dominant-baseline="middle">✕</text></g></svg>`;
+ w.dataset.t=performance.now();w.hidden=false;emoWhiteApply()}
 function playEmo(id){
- const me=X.me;$("#shem").hidden=true;if(!me||!me.alive||!EMO[id])return;
+ const me=X.me;$("#shem").hidden=true;{const w=document.getElementById("shemw");if(w)w.hidden=true}if(!me||!me.alive||!EMO[id])return;
  const g=me.g3;if(g.userData.em)emoteStop(g);emoteStart(g,id,X.mt);me.emT=X.mt;ssend({k:"e",id})}
 
 /* ---------- HUD ---------- */
@@ -6502,7 +6555,7 @@ async function press(){
  while(!NET.ok&&Date.now()-w0<45000&&X.mm===my){await sleep(250);netEnsure()}
  if(X.mm!==my)return;
  if(!NET.ok){X.mm=null;mmUi();appToast("Serverga ulanib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring");return}
- my.t0=Date.now();my.wait=0;snd({t:"mm",bn:lBn(),p:{n:S.name,g:lAv()}})}
+ my.t0=Date.now();my.wait=0;snd({t:"mm",bn:lBn(),ap:apSend(),p:{n:S.name,g:lAv()}})}
 
 /* ---------- kirish / chiqish ---------- */
 function prog(p,t){const u=$("#shldu");if(u)u.style.width=p+"%";if(t){const e=$("#shldt");if(e)e.textContent=t}}
@@ -6524,9 +6577,9 @@ function exit(){
  if(X.t0&&!X.awarded&&X.P.length)awardXp();
  snd({t:"ml"});X.on=false;X.busy=false;X.mm=null;cancelAnimationFrame(X.raf);X.st="";X.joy.x=X.joy.y=0;X.jump=false;X.run=false;
  X.P.forEach(p=>{if(X.sc)X.sc.remove(p.g3)});X.P=[];X.me=null;
- clearTimeout(banT);const ov=$("#sh");ov.hidden=true;ov.style.cssText="";["shov","shend","shask","shban","shld","shem","shshop","shset"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true});
+ clearTimeout(banT);const ov=$("#sh");ov.hidden=true;ov.style.cssText="";["shov","shend","shask","shban","shld","shem","shemw","shshop","shset"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true});
  try{layoutApp();lobbyRefresh(true)}catch(e){}mmUi()}
-window.shStart=press;window.shShop=(on)=>{on?shopOpen():shopClose()};window.shBuy=buy;window.shSet=setPut;window.shSetOpen=setOpen;window.shSetClose=()=>{$("#shset").hidden=true;setSync()};window.shExit=exit;window.shBoard=board;window.shAsk=ask;window.shMap=mapToggle;window.shEmo=playEmo;
+window.shStart=press;window.shShop=(on)=>{on?shopOpen():shopClose()};window.shBuy=buy;window.shSet=setPut;window.shSetOpen=setOpen;window.shSetClose=()=>{$("#shset").hidden=true;setSync()};window.shExit=exit;window.shBoard=board;window.shAsk=ask;window.shMap=mapToggle;window.shEmo=playEmo;window.shEmoClose=()=>{const w=document.getElementById("shemw");if(w)w.hidden=true};
 setTimeout(netEnsure,2500);addEventListener("visibilitychange",()=>{if(!document.hidden)netEnsure()});
 setInterval(()=>{netEnsure();if(NET.ok&&++NET.pg>=5){NET.pg=0;snd({t:"png"})}},5000);
 window.GSHOOT={render,getCOL:()=>COL,K,X,NET,hit,step,ground,tick,newRound,setupMatch,init,onNet,recv,mapBuild,_test:true};
