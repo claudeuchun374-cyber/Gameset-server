@@ -540,6 +540,21 @@ function aurNorm(d) {
 }
 async function aurGet(uid) { return aurNorm(await getDoc("aur", uid)); }
 async function aurOutOn(uid) { const a = await aurGet(uid); return a.own.out && a.eq.out ? 1 : 0; }
+/* ---- AK47 YASHIK (do'kon): ichidan 1..100 AK47 token chiqadi; katta son = past ehtimol ---- */
+const CRATE_PRICE = 40;                 // 1 ta = 40 CL, 10 ta = 400 CL (istalgancha olsa bo'ladi)
+const CRATE_MAX_BUY = 500;              // bir marta sotib olish chegarasi
+const CRATE_MAX_OPEN = 100;             // bir marta ochish chegarasi
+const AKJ_END = Date.parse("2027-01-01T23:59:59+05:00"); // AK47 UPG jekpoti 1-yanvargacha (Toshkent vaqti)
+const CRATE_DROP = [                    // [token soni, vazn] (jami 100): kichik son ko'p chiqadi, 100 token juda kam
+  [1, 30], [2, 22], [5, 16], [10, 11], [20, 7.5], [30, 5], [40, 3.2], [50, 2.2], [60, 1.2], [70, 0.7], [80, 0.5], [90, 0.3], [100, 0.4],
+];
+const itemsOut = (d) => ({ nc: (d && d.nc) | 0, at: (d && d.at) | 0, cr: (d && d.cr) | 0 });
+function crateRoll() {
+  const tot = CRATE_DROP.reduce((a, x) => a + x[1], 0);
+  let r = (nodeCrypto.randomInt(0, 1000000) / 1000000) * tot;
+  for (const [tk, w] of CRATE_DROP) { if (r < w) return tk; r -= w; }
+  return CRATE_DROP[0][0];
+}
 async function shopApi(b) {
   const uid = String(b.uid || "");
   if (!(await checkAuth(uid, String(b.secret || "")))) return [403, { error: "akkaunt tasdiqlanmadi" }];
@@ -631,7 +646,7 @@ async function shopApi(b) {
   /* ---- DO'KON BUYUMLARI: Name Change Card (sotib olish / sovg'a qilish / ishlatish) ---- */
   if (op === "item_get") {
     const d = (await getDoc("itm", uid)) || {};
-    return [200, { items: { nc: d.nc | 0, at: d.at | 0 } }];
+    return [200, { items: itemsOut(d) }];
   }
   if (op === "item_buy") {
     const id = String(b.id || ""), key = String(b.key || ""), it = SHOP_ITEMS[id], to = b.to ? String(b.to) : "";
@@ -653,7 +668,48 @@ async function shopApi(b) {
         if (to) await putDoc("gift", "g_" + lid, { from: uid, to, id, msg: str(b.msg, 60), fn: await nickOf(uid), t: Date.now(), seen: 0 });
       }
       const mine = (await getDoc("itm", uid)) || {};
-      return [200, { ok: true, dup: !!had, items: { nc: mine.nc | 0, at: mine.at | 0 } }];
+      return [200, { ok: true, dup: !!had, items: itemsOut(mine) }];
+    });
+  }
+  /* ---- AK47 YASHIK: sotib olish va ochish ---- */
+  if (op === "crate_buy") {
+    const n = b.n | 0, key = String(b.key || "");
+    if (n < 1 || n > CRATE_MAX_BUY) return bad("miqdor noto'g'ri (1-" + CRATE_MAX_BUY + ")");
+    if (!/^[A-Za-z0-9_]{6,40}$/.test(key)) return bad("kalit noto'g'ri");
+    if (Date.now() > AKJ_END) return [409, { error: "AK47 UPG jekpoti yakunlandi, yashik sotilmaydi" }];
+    if (blocked("cb|" + uid, 40)) return [429, { error: "Juda ko'p so'rov, birozdan keyin urinib ko'ring" }];
+    return serial(async () => {
+      const lid = "cb_" + uid + "_" + key, had = await getDoc("ledger", lid), price = CRATE_PRICE * n;
+      if (!had) {
+        if (calcBal(await ledgerOf(uid)) < price) return [409, { error: "CL yetarli emas" }];
+        addTry("cb|" + uid);
+        await putDoc("ledger", lid, { uid, type: "spend", cur: "cl", amt: price, ref: "crate:" + n, by: uid, t: Date.now() });
+        const cur = (await getDoc("itm", uid)) || {};
+        cur.cr = (cur.cr | 0) + n;
+        await putDoc("itm", uid, cur);
+      }
+      return [200, { ok: true, dup: !!had, n, price, items: itemsOut((await getDoc("itm", uid)) || {}) }];
+    });
+  }
+  if (op === "crate_open") {
+    const n = b.n | 0, key = String(b.key || "");
+    if (n < 1 || n > CRATE_MAX_OPEN) return bad("miqdor noto'g'ri (1-" + CRATE_MAX_OPEN + ")");
+    if (!/^[A-Za-z0-9_]{6,40}$/.test(key)) return bad("kalit noto'g'ri");
+    if (blocked("co|" + uid, 60)) return [429, { error: "Juda ko'p so'rov, birozdan keyin urinib ko'ring" }];
+    return serial(async () => {
+      const lid = "co_" + uid + "_" + key, had = await getDoc("cro", lid), cur = (await getDoc("itm", uid)) || {}, s = await akjGet(uid);
+      if (had) return [200, { ok: true, dup: true, res: had.res, total: had.total, tk: s.tk, items: itemsOut(cur) }];
+      if ((cur.cr | 0) < n) return [409, { error: "Yashik yetarli emas" }];
+      addTry("co|" + uid);
+      const res = [];
+      let total = 0;
+      for (let i = 0; i < n; i++) { const t = crateRoll(); res.push(t); total += t; }
+      cur.cr = (cur.cr | 0) - n;
+      s.tk += total;
+      await putDoc("itm", uid, cur);
+      await putDoc("akj", uid, s);
+      await putDoc("cro", lid, { uid, res, total, t: Date.now() });
+      return [200, { ok: true, res, total, tk: s.tk, items: itemsOut(cur) }];
     });
   }
   if (op === "gift_pull") {
@@ -668,7 +724,7 @@ async function shopApi(b) {
     if (blocked("nc|" + uid, 20)) return [429, { error: "Juda ko'p urinish, birozdan keyin urinib ko'ring" }];
     return serial(async () => {
       const lid = "nc_" + uid + "_" + key, u = (await getDoc("users", uid)) || {}, cur = (await getDoc("itm", uid)) || {};
-      if (await getDoc("ncl", lid)) return [200, { ok: true, dup: true, nick: str(u.nick, 16), items: { nc: cur.nc | 0, at: cur.at | 0 } }];
+      if (await getDoc("ncl", lid)) return [200, { ok: true, dup: true, nick: str(u.nick, 16), items: itemsOut(cur) }];
       if ((cur.nc | 0) < 1) return [409, { error: "Name Change Card yo'q" }];
       addTry("nc|" + uid);
       cur.nc = (cur.nc | 0) - 1;
@@ -678,7 +734,7 @@ async function shopApi(b) {
       await putDoc("users", uid, { ...u, nick, nl: 1, old: old.slice(0, 8), upd: Date.now() });
       UCACHE.delete(uid);
       await putDoc("ncl", lid, { uid, nick, t: Date.now() });
-      return [200, { ok: true, nick, items: { nc: cur.nc | 0, at: cur.at | 0 } }];
+      return [200, { ok: true, nick, items: itemsOut(cur) }];
     });
   }
 
@@ -891,7 +947,7 @@ async function akjGet(uid) {
   const d = (await getDoc("akj", uid)) || {};
   return { tk: Math.max(0, d.tk | 0), lv: Math.min(7, Math.max(0, d.lv | 0)), last: d.last || null };
 }
-const akjView = (s) => ({ tk: s.tk, lv: s.lv, up: AKJ_UP, cost: AKJ_COST });
+const akjView = (s) => ({ tk: s.tk, lv: s.lv, up: AKJ_UP, cost: AKJ_COST, end: AKJ_END });
 async function akjApi(b) {
   const uid = String(b.uid || "");
   if (!(await checkAuth(uid, String(b.secret || "")))) return [403, { error: "akkaunt tasdiqlanmadi" }];
@@ -903,6 +959,7 @@ async function akjApi(b) {
   if (op === "spin") {
     const n = b.n === 10 ? 10 : b.n === 1 ? 1 : 0;
     if (!n) return bad("n noto'g'ri");
+    if (Date.now() > AKJ_END) return [409, { error: "AK47 UPG jekpoti yakunlandi" }];
     const key = String(b.key || "");
     if (!/^[A-Za-z0-9_]{6,60}$/.test(key)) return bad("kalit noto'g'ri");
     return serial(async () => {
