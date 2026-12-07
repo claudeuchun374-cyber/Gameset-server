@@ -882,6 +882,67 @@ async function payApi(b) {
 }
 
 
+// ---------- AK47 UPG JEKPOTI (Aurora): token yig'ish + 7 daraja (hamma narsa SERVERDA) ----------
+const AKJ_COST = { 1: 40, 10: 360 };                       // CL narxi
+const AKJ_UP = [0, 0, 150, 350, 500, 700, 850, 1000];      // AKJ_UP[d] = d-darajaga o'tish narxi (token)
+const AKJ_DROP = [[1, 5500], [2, 2500], [3, 1000], [5, 500], [7, 400], [10, 80], ["skin", 20]]; // 10000 dan (55%, 25%, 10%, 5%, 4%, 0.8%, 0.2%)
+const AKJ_DUP = 100;                                        // skin takror tushsa: shuncha token qaytadi
+async function akjGet(uid) {
+  const d = (await getDoc("akj", uid)) || {};
+  return { tk: Math.max(0, d.tk | 0), lv: Math.min(7, Math.max(0, d.lv | 0)), last: d.last || null };
+}
+const akjView = (s) => ({ tk: s.tk, lv: s.lv, up: AKJ_UP, cost: AKJ_COST });
+async function akjApi(b) {
+  const uid = String(b.uid || "");
+  if (!(await checkAuth(uid, String(b.secret || "")))) return [403, { error: "akkaunt tasdiqlanmadi" }];
+  if (!(await getDoc("uname", uid))) return [403, { error: "Avval akkaunt yarating" }];
+  const op = String(b.op || "");
+  if (op === "get") return [200, { view: akjView(await akjGet(uid)) }];
+  if (blocked("akj|" + uid, 80)) return [429, { error: "Juda ko'p so'rov, birozdan keyin urinib ko'ring" }];
+  addTry("akj|" + uid);
+  if (op === "spin") {
+    const n = b.n === 10 ? 10 : b.n === 1 ? 1 : 0;
+    if (!n) return bad("n noto'g'ri");
+    const key = String(b.key || "");
+    if (!/^[A-Za-z0-9_]{6,60}$/.test(key)) return bad("kalit noto'g'ri");
+    return serial(async () => {
+      const s = await akjGet(uid), now = Date.now();
+      if (s.last && s.last.key === key) return [200, { ok: true, dup: true, res: s.last.res, price: s.last.price, lid: s.last.lid, view: akjView(s) }];
+      const price = AKJ_COST[n];
+      if (calcBal(await ledgerOf(uid)) < price) return [409, { error: "CL yetarli emas" }];
+      const lid = "akj_" + uid + "_" + key;
+      await putDoc("ledger", lid, { uid, type: "spend", cur: "cl", amt: price, ref: "akj:" + n, by: uid, t: now });
+      const res = [];
+      for (let i = 0; i < n; i++) {
+        let r = nodeCrypto.randomInt(10000), pick = AKJ_DROP[0];
+        for (const d of AKJ_DROP) { if (r < d[1]) { pick = d; break; } r -= d[1]; }
+        if (pick[0] === "skin") {
+          if (s.lv < 1) { s.lv = 1; res.push({ t: "skin" }); }
+          else { s.tk += AKJ_DUP; res.push({ t: "skin", dup: 1, tk: AKJ_DUP }); }
+        } else { s.tk += pick[0]; res.push({ t: pick[0] }); }
+      }
+      s.last = { key, res, price, lid };
+      await putDoc("akj", uid, s);
+      return [200, { ok: true, res, price, lid, view: akjView(s) }];
+    });
+  }
+  if (op === "upg") {
+    const to = b.to | 0;
+    return serial(async () => {
+      const s = await akjGet(uid);
+      if (s.lv < 1) return [409, { error: "Avval AK47 UPG skinini yuting" }];
+      if (s.lv >= 7) return [409, { error: "Maksimal daraja" }];
+      if (to !== s.lv + 1) return [409, { error: "Darajalar ketma-ket olinadi" }];
+      const cost = AKJ_UP[to];
+      if (s.tk < cost) return [409, { error: "AK47 token yetarli emas" }];
+      s.tk -= cost; s.lv = to;
+      await putDoc("akj", uid, s);
+      return [200, { ok: true, view: akjView(s) }];
+    });
+  }
+  return bad("op");
+}
+
 // ---------- JEKPOT: 10 katakli taxta, har ochish qimmatroq, sovg'alar takrorlanmaydi (hamma narsa SERVERDA) ----------
 const JP_COST = [9, 29, 49, 69, 119, 159, 229, 499, 549, 699];
 const JP_CELLS = [ // k: skin (Gold Snake) | hat (Black Beanie) | xp (2x XP); life = umrbod, h = soat; w = tushish vazni (10000 dan)
@@ -1257,6 +1318,7 @@ async function api(name, body, ip) {
   if (name === "pay") return payApi(body);
   if (name === "party") return partyApi(body);
   if (name === "jp") return jpApi(body);
+  if (name === "akj") return akjApi(body);
   if (name === "publish") return publishGame(body);
   if (name === "games_list") return gamesList();
   if (name === "game") return gameGet(body);
