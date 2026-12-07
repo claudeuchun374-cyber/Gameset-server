@@ -1101,7 +1101,19 @@ body.nohint #pkhint{display:none!important}
 .akjb{position:absolute;left:4px;top:4px;z-index:3;font:900 10px system-ui;font-style:normal;letter-spacing:1px;color:#fff;background:linear-gradient(180deg,#38bdf8,#1d4ed8);border:1px solid #bfefff;border-radius:4px;padding:1px 6px;box-shadow:0 0 8px #38bdf8}
 .akjb.big{font-size:13px;padding:2px 10px;left:8px;top:8px}
 .arc{position:relative}
-.akjr{left:0!important;pointer-events:none}
+.akjr{left:582px!important;right:0;z-index:3;pointer-events:auto}
+.akjs{pointer-events:none}.akjs>*{pointer-events:auto}
+.akv3{position:absolute;inset:44px 6px 6px 6px;border:2px solid #7dd3fc66;border-radius:12px;background:radial-gradient(circle at 50% 55%,#12439a99,#050d24 80%);overflow:hidden}
+.akv3 canvas{width:100%;height:100%;display:block;touch-action:none}
+.akvl{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:5px}
+.akvl button{width:30px;height:28px;border-radius:6px;background:#0a1d4a;border:1px solid #7dd3fc66;color:#cfe8ff;font:900 13px system-ui;padding:0}
+.akvl button.on{background:linear-gradient(180deg,#7dd3fc,#2563eb);color:#021233;box-shadow:0 0 10px #38bdf8}
+.akv3 small{position:absolute;left:0;right:0;bottom:7px;text-align:center;font:700 10px system-ui;color:#8fd6ff}
+.akv3b{position:absolute;right:6px;top:6px}
+.arg.sm{width:min(82%,430px);gap:4px}.arg.sm.one{width:96px}
+.arg.sm .arc2{padding:3px 1px}.arg.sm .akcw img{width:30px;height:30px}.arg.sm .akcw.leg img{width:50px;height:28px}.arg.sm .arc2 b{font-size:10px}.arg.sm .arc2 small{display:none}
+.akwb{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+.akwb .jpok{margin:0}.akag{width:auto!important;padding:0 14px!important;background:linear-gradient(180deg,#e0f7ff,#38bdf8)!important;color:#021233!important}
 .akhero{position:absolute;right:0;top:44px;bottom:50px;width:42%;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .akhero img{width:100%;border-radius:10px;opacity:.95;filter:drop-shadow(0 0 14px #38bdf8)}
 .akri{position:absolute;right:6px;bottom:6px;left:auto;width:min(40%,300px);pointer-events:auto;background:#030b20cc;border:1px solid #7dd3fc55;border-radius:8px;padding:6px 8px}
@@ -4511,7 +4523,7 @@ const AKJ_IMG={L1:"data:image/webp;base64,UklGRqQdAABXRUJQVlA4IJgdAAAwowCdASoIAm
 const AKJ_TK='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx="40%" cy="35%"><stop offset="0" stop-color="#e6f9ff"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#1e3a8a"/></radialGradient></defs><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="url(#g)" stroke="#e0f7ff" stroke-width="4"/><polygon points="50,16 79,33 79,67 50,84 21,67 21,33" fill="none" stroke="#bfeaff" stroke-width="2" opacity=".8"/><text x="50" y="59" font-family="Arial Black,system-ui" font-weight="900" font-size="28" fill="#fff" text-anchor="middle" stroke="#0b2a6b" stroke-width="1.2">AK</text></svg>');
 const AKJ_UP=[0,0,150,350,500,700,850,1000],AKJ_DM=[1,1,1.05,1.10,1.15,1.20,1.25,1.30],AKJ_RM=[1,1,1.04,1.08,1.12,1.16,1.20,1.25];
 const AKJ_PR=[[1,55],[2,25],[3,10],[5,5],[7,4],[10,.8],["skin",.2]];
-const AKJ={busy:0,sel:1,chg:0};
+const AKJ={busy:0,sel:1,chg:0,pv:1,n:1};
 const akjLv=()=>(typeof LB!=="undefined"&&LB&&LB.akj&&LB.akj.lv)|0,akjTk=()=>(typeof LB!=="undefined"&&LB&&LB.akj&&LB.akj.tk)|0;
 const akjM=()=>{const l=akjLv();return {d:AKJ_DM[l]||1,r:AKJ_RM[l]||1}};
 const akjDmgTxt=()=>String(Math.round(26*akjM().d*10)/10),akjRateTxt=()=>(1/.13*akjM().r).toFixed(1)+" / s";
@@ -4532,21 +4544,48 @@ function akjDraw(){
   <div class="jpnote">Tokenlar bilan AK47 UPG skinini 7 darajagacha kuchaytiring.<br>Skin takror tushsa 100 token qaytadi.</div></div></div></div>
  <div class="jpr akjr" id="jpr"></div>`;
  akjRight()}
+function akjPv(v){AKJ.pv=v;akjRight()}
 function akjRight(){
  const e=document.getElementById("jpr");if(!e)return;const lv=akjLv();
- const rows=AKJ_PR.map(p=>`<div><span>${p[0]==="skin"?"AK47 UPG skin":"Token ×"+p[0]}</span><b>${p[1]}%</b></div>`).join("");
- e.innerHTML=`<div class="akhero"><img src="${AKJ_IMG["L"+(lv>1?lv:6)]}" alt=""></div>
- <div class="akri"><div class="jprt" style="display:flex;align-items:center;gap:6px"><img src="${AKJ_TK}" alt="" style="width:26px"><b style="font:900 14px system-ui;color:#7dd3fc">AK47 UPG${lv?" · "+lv+"-daraja":""}</b></div>
- <div class="jprd"><p style="margin:3px 0;font:700 10.5px system-ui;color:#e0f2ff">${lv?"Sizda AK47 UPG skini bor. Tokenlar bilan 7-darajagacha kuchaytiring.":"Token yig‘ing, AK47 UPG skinini yuting va 7 darajagacha kuchaytiring."}</p><div class="akpr">${rows}</div>${lv?`<button class="btn sm akjup" onclick="akjUpgOpen()">KUCHAYTIRISH</button>`:""}</div></div>`}
+ e.innerHTML=`<div class="akv3"><canvas id="akv"></canvas><i class="akjb big">UPG</i>${lv?`<button class="btn sm akjup akv3b" onclick="akjUpgOpen()">KUCHAYTIRISH</button>`:""}<div class="akvl">${[1,2,3,4,5,6].map(v=>`<button class="${AKJ.pv===v?"on":""}" onclick="akjPv(${v})">${v}</button>`).join("")}</div><small>${AKJ.pv}-daraja${AKJ.pv===1?" (oddiy)":AKJ.pv===6?" (maksimal effekt)":""} · barmoq bilan buring</small></div>`;
+ akjPrev()}
+async function akjPrev(){
+ const my=++JP.pv,cv=document.getElementById("akv");if(!cv)return;
+ try{await loadThree()}catch(e){return}
+ if(my!==JP.pv||!document.body.contains(cv))return;try{ensureAssets()}catch(e){}
+ const T=THREE,w=cv.clientWidth||220,hh=cv.clientHeight||200,pr=Math.min(devicePixelRatio||1,2)*(LB.s||1),lv=AKJ.pv;
+ let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return}
+ r.setPixelRatio(1);r.setSize(Math.round(w*pr),Math.round(hh*pr),false);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,w/hh,.01,30);
+ sc.add(new T.HemisphereLight(0xcfe9ff,0x223355,1.3));const d=new T.DirectionalLight(0xffffff,1.3);d.position.set(1.5,2,2);sc.add(d);
+ const d2=new T.DirectionalLight(0x38bdf8,lv>1?1.2:.2);d2.position.set(-2,.5,-1.5);sc.add(d2);
+ const pl=new T.PointLight(0x38bdf8,lv>1?lv*.35:0,3);pl.position.set(0,.2,.5);sc.add(pl);
+ const pv=new T.Group(),g=akjWrap(akBuild(),lv);g.position.x=-.04;pv.add(g);pv.rotation.y=-.5;pv.rotation.x=.12;sc.add(pv);
+ cam.position.set(0,.04,Math.max(1.3,1.3/(2*Math.tan(Math.PI/12)*(w/hh))));cam.lookAt(0,-.08,0);
+ let snow=null;const NS=lv>=3?lv*22:0;
+ if(NS){const pos=new Float32Array(NS*3);for(let i=0;i<NS;i++){pos[i*3]=(Math.random()-.5)*1.3;pos[i*3+1]=(Math.random()-.5)*.8;pos[i*3+2]=(Math.random()-.5)*.6}
+  const gm=new T.BufferGeometry();gm.setAttribute("position",new T.BufferAttribute(pos,3));snow=new T.Points(gm,new T.PointsMaterial({color:0xffffff,size:.018,transparent:true,opacity:.9,depthWrite:false}));sc.add(snow)}
+ let drag=null,idle=0;cv.style.touchAction="none";
+ cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+ cv.onpointermove=e=>{if(!drag)return;pv.rotation.y+=(e.clientX-drag.x)*.012;pv.rotation.x=Math.max(-1.3,Math.min(1.3,pv.rotation.x+(e.clientY-drag.y)*.01));drag={x:e.clientX,y:e.clientY}};
+ cv.onpointerup=cv.onpointercancel=()=>{drag=null;idle=0};
+ (function loop(t){if(my!==JP.pv||!document.body.contains(cv)){r.dispose();try{r.forceContextLoss()}catch(e){}return}
+  requestAnimationFrame(loop);if(!drag&&++idle>60)pv.rotation.y+=.012;
+  if(snow){const a=snow.geometry.attributes.position;for(let i=0;i<NS;i++){let y=a.array[i*3+1]-.0035-(i%5)*.0005;if(y<-.45)y=.45;a.array[i*3+1]=y;a.array[i*3]+=Math.sin(t/700+i)*.0006}a.needsUpdate=true}
+  if(lv>1)pl.intensity=lv*.35*(.8+.2*Math.sin(t/300));
+  r.render(sc,cam)})(0)}
 function akjInfo(){cs(`<h3>AK47 UPG tushish foizlari</h3><div class="aif">${AKJ_PR.map(p=>`<div><span>${p[0]==="skin"?"AK47 UPG skin":"AK47 token ×"+p[0]}</span><b>${p[1]}%</b></div>`).join("")}</div><p class="lmute" style="font-size:11px">Daraja narxlari (token): 2-daraja 150, 3-daraja 350, 4-daraja 500, 5-daraja 700, 6-daraja 850, 7-daraja 1000. 7-darajada emotsa ochiladi.</p><button class="btn" onclick="closeM()">Yopish</button>`)}
-function akjSpin(n){
+function akjHud(){try{jpBal()}catch(e){}const e=document.getElementById("akjtk");if(e)e.textContent=akjTk()}
+function akjSpin(n,skip){
  if(AKJ.busy)return;const cost=n===1?40:360;
  if(S.gems<cost){appToast("CL yetarli emas");try{gemShop()}catch(e){}return}
- cs(`<h3>${n} ta ochish</h3><p>${cost} CL sarflanadi.</p><div class="cmpb"><button class="btn sec" onclick="closeM()">Bekor qilish</button><button class="btn" id="akok">Tasdiqlash</button></div>`);
- $("#akok").onclick=async()=>{$("#akok").disabled=true;AKJ.busy=1;
-  try{const j=await akjCall("spin",{n,key:akjKey()});closeM();LB.akj=j.view;try{await svLoadLedger()}catch(e){}
+ const run=async()=>{const b=$("#akok");if(b)b.disabled=true;AKJ.busy=1;
+  try{const j=await akjCall("spin",{n,key:akjKey()});closeM();LB.akj=j.view;try{await svLoadLedger()}catch(e){}akjHud();
    await akjReel(j.res[j.res.length-1]);AKJ.busy=0;akjWin(j.res,n)}
-  catch(e){AKJ.busy=0;closeM();info("Ochilmadi",esc((e&&e.message)||"Xatolik"))}}}
+  catch(e){AKJ.busy=0;closeM();info("Ochilmadi",esc((e&&e.message)||"Xatolik"))}};
+ if(skip)return run();
+ cs(`<h3>${n} ta ochish</h3><p>${cost} CL sarflanadi.</p><div class="cmpb"><button class="btn sec" onclick="closeM()">Bekor qilish</button><button class="btn" id="akok">Tasdiqlash</button></div>`);
+ $("#akok").onclick=run}
 function akjReel(win){return new Promise(res=>{
  const tr=document.getElementById("aktr"),vp=tr&&tr.parentElement;if(!tr)return res();
  const types=[1,2,3,5,7,10,"skin"],N=48,idx=40,arr=[];
@@ -4557,13 +4596,14 @@ function akjReel(win){return new Promise(res=>{
  let last=-1;const iv=setInterval(()=>{try{const m=new DOMMatrix(getComputedStyle(tr).transform),c=Math.floor((vw/2-m.m41)/100);if(c!==last){last=c;sfx("tick")}}catch(e){}},30);
  setTimeout(()=>{clearInterval(iv);const el=tr.children[idx];if(el)el.classList.add("win");try{sfx("cp")}catch(e){}setTimeout(res,700)},dur+80)})}
 function akjWin(res,n){
- const o=document.getElementById("jp");if(!o){return}
- const newSkin=res.some(r=>r.t==="skin"&&!r.dup);
+ const o=document.getElementById("jp");if(!o)return;AKJ.n=n;akjHud();
+ const hasSkin=res.some(r=>r.t==="skin"),newSkin=res.some(r=>r.t==="skin"&&!r.dup);
  const card=r=>`<div class="arc2 akcw ${r.t==="skin"?"leg":""}">${r.t==="skin"?`<img src="${AKJ_IMG.SK}" alt="">`:`<img src="${AKJ_TK}" alt="">`}<b>${r.t==="skin"?"AK47 UPG":"×"+r.t}</b><small>${r.t==="skin"?(r.dup?"Takror: +"+r.tk+" token":"Yangi skin!"):"AK47 token"}</small></div>`;
- const rows=res.length>5?`<div class="arg">${res.slice(0,5).map(card).join("")}</div><div class="arg">${res.slice(5).map(card).join("")}</div>`:`<div class="arg ${res.length===1?"one":""}">${res.map(card).join("")}</div>`;
- o.insertAdjacentHTML("beforeend",`<div class="jpwin" id="akjwin"><h1>Tabriklaymiz</h1>${newSkin?`<b>AK47 UPG skinini yutdingiz!</b><img src="${AKJ_IMG.L6}" alt="" style="height:90px;border-radius:8px">`:""}${rows}<button class="jpok" onclick="akjWinClose()">OK</button></div>`);
- try{sfx(newSkin?"legend":"win")}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
+ const rows=res.length>5?`<div class="arg sm">${res.slice(0,5).map(card).join("")}</div><div class="arg sm">${res.slice(5).map(card).join("")}</div>`:`<div class="arg sm ${res.length===1?"one":""}">${res.map(card).join("")}</div>`;
+ o.insertAdjacentHTML("beforeend",`<div class="jpwin" id="akjwin">${hasSkin?"<h1>Tabriklaymiz</h1>":""}${newSkin?`<b>AK47 UPG skinini yutdingiz!</b><img src="${AKJ_IMG.L6}" alt="" style="height:90px;border-radius:8px">`:""}${rows}<div class="akwb"><button class="jpok" onclick="akjWinClose()">OK</button><button class="jpok akag" onclick="akjAgain()">${n} ta ochish · ${n===1?40:360} CL</button></div></div>`);
+ try{sfx(newSkin?"legend":hasSkin?"win":"cp")}catch(e){}try{navigator.vibrate&&navigator.vibrate(newSkin?[60,40,120]:30)}catch(e){}}
 function akjWinClose(){const w=document.getElementById("akjwin");if(w)w.remove();if(JP.tab==="akj")akjDraw()}
+function akjAgain(){const n=AKJ.n||1,w=document.getElementById("akjwin");if(w)w.remove();akjSpin(n,true)}
 /* --- kuchaytirish oynasi (arujalar bo'limidan yoki jekpotdan) --- */
 function akjUpgOpen(){
  const ly=document.querySelector("#lobby .lyr");if(!ly||document.getElementById("akju"))return;
@@ -4597,15 +4637,17 @@ async function akjUpg(){
  catch(e){info("Kuchaytirilmadi",esc((e&&e.message)||"Xatolik"))}
  AKJ.busy=0}
 /* AK47 modeli: daraja oshgan sari muz rangi, yaltirash va kristallar */
-function akjWrap(g){const lv=akjLv();if(lv<1||typeof THREE==="undefined")return g;const T=THREE;
- const ice=[0,0x6aa6d8,0x58b4ee,0x48c0f6,0x3cc8ff,0x5ad2ff,0x8fe6ff,0x9ff0ff][lv];
- g.traverse(m=>{if(!m.isMesh||!m.material||!m.material.clone)return;const n=m.material.clone();
-  n.color=new T.Color(ice).lerp(new T.Color(0x0b1c3d),m.position.y<0?.45:.15);
-  if(n.emissive){n.emissive=new T.Color(0x1d6fff);n.emissiveIntensity=.1+lv*.08}
-  if(n.specular)n.specular=new T.Color(0xbfe9ff);n.shininess=90;m.material=n});
- const cm=new T.MeshBasicMaterial({color:0xcff3ff,transparent:true,opacity:.85}),k=Math.max(0,lv-1)*2;
- for(let i=0;i<k;i++){const c=new T.Mesh(new T.OctahedronGeometry(.018+Math.random()*.014,0),cm);c.scale.y=2.2;c.position.set(-.38+i*(.9/Math.max(1,k)),.1+Math.random()*.05,(Math.random()-.5)*.05);c.rotation.z=Math.random()-.5;g.add(c)}
- return g}
+function akjWrap(g,lv){if(lv===undefined)lv=akjLv();if(lv<2||typeof THREE==="undefined")return g;
+ const T=THREE,f=Math.min(1,(lv-1)/5),ice=new T.Color(0x7fd8ff),dk=new T.Color(0x0b1c3d);
+ g.traverse(m=>{if(!m.isMesh||!m.material||!m.material.clone)return;const n=m.material.clone(),mag=m.position.y<-.02;
+  n.color.lerp(mag?ice:ice.clone().lerp(dk,.25),Math.min(1,f*(mag?1.7:1.15)));
+  if(n.emissive){n.emissive=new T.Color(0x1d6fff);n.emissiveIntensity=f*.7+(mag?.2:0)}
+  if(n.specular)n.specular=new T.Color(0xbfe9ff);n.shininess=40+f*80;m.material=n});
+ if(lv>=3){const cm=new T.MeshBasicMaterial({color:0xcff3ff,transparent:true,opacity:.9}),k=(lv-2)*4;
+  for(let i=0;i<k;i++){const c=new T.Mesh(new T.OctahedronGeometry(.018+.006*lv+Math.random()*.012,0),cm);c.scale.y=2.4;c.position.set(-.4+i*(.92/k),.09+Math.random()*.06,(Math.random()-.5)*.06);c.rotation.z=(Math.random()-.5)*1.2;g.add(c)}}
+ if(lv>=5){const am=new T.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:lv>=6?.2:.13,blending:T.AdditiveBlending,depthWrite:false}),a=new T.Mesh(new T.BoxGeometry(1,.17,.08),am);a.position.set(.03,.03,0);g.add(a);
+  if(lv>=6){const b=new T.Mesh(new T.BoxGeometry(1.1,.3,.14),am);b.position.set(.03,.03,0);g.add(b)}}
+ g.userData.akj=lv;return g}
 /* 7-daraja emotsasi: qo'l muzlaydi, yoriladi, qo'ldan AK47 yasab chiqadi (oq rangda) */
 function akjFrost(g,t,e){const u=g&&g.userData;if(!u||!u.ra)return;const T=THREE;
  if(!u.akf){const G=new T.Group(),wm=new T.MeshBasicMaterial({color:0xeef8ff,transparent:true,opacity:.85}),shell=new T.Group();
@@ -6415,7 +6457,7 @@ function setupMatch(m){
  X.you=m.you;X.hostId=m.host;X.isHost=m.host===m.you;X.n=m.n;X.mid=m.mid;
  const mine=m.pl.find(e=>e.id===m.you);X.myT=mine?mine.team:0;
  m.pl.forEach((e,i)=>{const bot=!!e.bot,h=hash(m.mid+e.id);
-  mk(e.team,{id:e.id,bot,me:e.id===m.you,name:bot?NAMES[(h+i)%NAMES.length]:(e.n||"O‘yinchi"),g:bot?AVALL[h%AVALL.length]:(AVALL.includes(e.g)?e.g:AVALL[0]),bn:bot?"b1":(e.bn||"b1"),ao:bot?0:(e.ao|0),gs:bot?"":(e.gs||"")})});
+  mk(e.team,{id:e.id,bot,me:e.id===m.you,name:bot?NAMES[(h+i)%NAMES.length]:(e.n||"O‘yinchi"),g:bot?AVALL[h%AVALL.length]:(AVALL.includes(e.g)?e.g:AVALL[0]),bn:bot?"b1":(e.bn||"b1"),ao:bot?0:(e.ao|0),gs:bot?"":(e.gs||""),ak:bot?0:(e.ak|0)})});
  placeAll();{const kf=document.getElementById("shkf");if(kf)kf.innerHTML=""}setTimeout(()=>{try{m4Thumb(76,30,false)}catch(e){}},900)}
 function placeAll(){
  [0,1].forEach(t=>{const arr=X.P.filter(p=>p.team===t),n=arr.length;
@@ -6468,8 +6510,8 @@ function applySnap(d){
 
 /* ---------- qurol, otish, do'kon ---------- */
 const BOXH=2.65,r2=v=>+v.toFixed(2),r3=a=>a.map(r2);
-function wrapGun(gold,ak){const T=THREE,w=new T.Group(),g=ak?akBuild():m4Build(gold);g.scale.setScalar(1.45);g.rotation.y=-Math.PI/2;w.add(g);w.position.set(.12,1.4,.62);return w}
-function gunSync(p){if(p.gun&&p.gunT!==(p.wt||"m4")){p.g3.remove(p.gun);p.gun=null}if(!p.gun){if(!p.wp)return;p.gunT=p.wt||"m4";p.gun=wrapGun(p.gs==="a"?"aur":p.gs==="g"?true:(p.me?lSkinNow():false),p.gunT==="ak");p.g3.add(p.gun)}p.gun.visible=!!(p.wp&&p.alive&&p.eq!==false)}
+function wrapGun(gold,ak,lv){const T=THREE,w=new T.Group(),g=ak?akjWrap(akBuild(),lv):m4Build(gold);g.scale.setScalar(1.45);g.rotation.y=-Math.PI/2;w.add(g);w.position.set(.12,1.4,.62);return w}
+function gunSync(p){if(p.gun&&p.gunT!==(p.wt||"m4")){p.g3.remove(p.gun);p.gun=null}if(!p.gun){if(!p.wp)return;p.gunT=p.wt||"m4";p.gun=wrapGun(p.gs==="a"?"aur":p.gs==="g"?true:(p.me?lSkinNow():false),p.gunT==="ak",p.me?akjLv():(p.ak|0));p.g3.add(p.gun)}p.gun.visible=!!(p.wp&&p.alive&&p.eq!==false)}
 function rayBox(o,d,k){let t0=0,t1=1e9;
  for(let a=0;a<3;a++){const lo=k[a*2],hi=k[a*2+1],oo=o[a],dd=d[a];
   if(Math.abs(dd)<1e-9){if(oo<lo||oo>hi)return -1}
