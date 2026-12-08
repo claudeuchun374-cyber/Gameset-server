@@ -366,6 +366,8 @@ async function profiles(uids) {
   for (const r of ns) out[r.id].un = str(r.data && r.data.un, 16);
   for (const r of us) { out[r.id].nick = str(r.data && r.data.nick, 16); out[r.id].g = str(r.data && r.data.g, 8) || "boy"; }
   for (const id of uids) if (!out[id].nick) out[id].nick = out[id].un || "Player";
+  const tiers = await passTiers(uids);
+  for (const id of uids) out[id].pp = tiers[id] > 0 ? 1 : 0;
   return out;
 }
 
@@ -1083,6 +1085,234 @@ async function jpApi(b) {
   return bad("op");
 }
 
+// ---------- UZBEK PASS · SCHOOL PARTY (hamma qoida SERVERDA: narx, XP, mukofot, missiya) ----------
+const PASS_END = Date.parse("2027-01-01T23:59:59+05:00"); // pass keyingi oyning 1-yanvarida tugaydi (Toshkent vaqti)
+const PASS_PRICE = { 1: 349, 2: 869 };                    // oddiy pass 349 CL, PREMIUM PASS 869 CL
+const PASS_XPL = 100, PASS_MAX = 100, PASS_PREM_LV = 50;  // 1 daraja = 100 pass XP; PREMIUM olgan 50-darajadan boshlaydi
+// mukofot turlari: cl | chest (1-100 CL) | tk (Aurora token) | at (Aurora Ticket) | akt (AK47 token) | xp2 (2x XP, h soat) | nc (Name Change Card)
+//   part (o: "b" bolaga bo'lak, bit; h = vaqtinchalik soat, h=0 umrbod) | outfit (o: g|b to'liq kiyim) | cap | hood | emo | skin (d kun, 0 = umrbod)
+const PS_FREE = {};
+const PS_PREM = {};
+(function () {
+  const F = {
+    2: { k: "xp2", h: 2 }, 3: { k: "part", o: "b", bit: 2, h: 24 }, 5: { k: "part", o: "b", bit: 8, h: 24 }, 6: { k: "xp2", h: 3 },
+    8: { k: "part", o: "b", bit: 32, h: 24 }, 10: { k: "tk", n: 5 }, 12: { k: "cl", n: 5 }, 14: { k: "part", o: "b", bit: 16, h: 24 },
+    16: { k: "xp2", h: 4 }, 18: { k: "part", o: "b", bit: 1, h: 24 }, 20: { k: "skin", d: 14 }, 25: { k: "tk", n: 5 }, 28: { k: "xp2", h: 6 },
+    30: { k: "cl", n: 5 }, 40: { k: "part", o: "b", bit: 4, h: 0 }, 45: { k: "cl", n: 5 }, 50: { k: "tk", n: 10 }, 55: { k: "xp2", h: 12 },
+    70: { k: "cl", n: 5 }, 80: { k: "xp2", h: 24 }, 90: { k: "cl", n: 5 }, 100: { k: "xp2", h: 48 },
+  };
+  const M = {
+    1: { k: "outfit", o: "g" }, 10: { k: "skin", d: 7 }, 20: { k: "chest" }, 30: { k: "cap" }, 40: { k: "emo" }, 50: { k: "hood" },
+    60: { k: "skin", d: 0 }, 70: { k: "tk", n: 50 }, 80: { k: "nc" }, 90: { k: "cl", n: 60 }, 100: { k: "outfit", o: "b" },
+  };
+  Object.assign(PS_FREE, F);
+  for (let l = 1; l <= PASS_MAX; l++) {
+    if (M[l]) PS_PREM[l] = M[l];
+    else if (l % 5 === 0) PS_PREM[l] = { k: "xp2", h: l < 50 ? 6 : 12 };
+    else if (l % 3 === 0) PS_PREM[l] = { k: "tk", n: 2 + (l % 4) };
+    else if (l % 7 === 0) PS_PREM[l] = { k: "akt", n: 10 };
+    else if (l % 4 === 0) PS_PREM[l] = { k: "at", n: 1 };
+  }
+})();
+const PS_MIS = [ // per: d = har kuni yangilanadi, o = pass davomida bir marta; f = hisoblagich
+  { id: "d_kill10", per: "d", f: "kill", goal: 10, xp: 100 },
+  { id: "d_party5", per: "d", f: "party", goal: 5, xp: 150 },
+  { id: "d_dmg1000", per: "d", f: "dmg", goal: 1000, xp: 100 },
+  { id: "d_match3", per: "d", f: "match", goal: 3, xp: 80 },
+  { id: "d_kill25", per: "d", f: "kill", goal: 25, xp: 200 },
+  { id: "o_kill100", per: "o", f: "kill", goal: 100, xp: 400 },
+  { id: "o_match25", per: "o", f: "match", goal: 25, xp: 400 },
+  { id: "o_dmg10000", per: "o", f: "dmg", goal: 10000, xp: 500 },
+  { id: "o_party25", per: "o", f: "party", goal: 25, xp: 600 },
+];
+const PMATCH = new Map(); // uid -> { mid, party, t }: match boshlanganda server yozadi (do'st bilan o'ynash serverda tekshiriladi)
+const PASSC = new Map();
+const psDay = () => new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
+const tierOf = (d) => (d && d.tier === 2 ? 2 : d && d.tier === 1 ? 1 : 0);
+async function passTier(uid) {
+  const c = PASSC.get(uid);
+  if (c && Date.now() - c.t < 60000) return c.v;
+  let v = 0;
+  try { v = tierOf(await getDoc("pass", uid)); } catch (e) { /* 0 */ }
+  PASSC.set(uid, { t: Date.now(), v });
+  return v;
+}
+async function passTiers(uids) {
+  const out = {}, need = [];
+  for (const u of uids) { const c = PASSC.get(u); if (c && Date.now() - c.t < 60000) out[u] = c.v; else need.push(u); }
+  if (need.length) {
+    try {
+      const rows = await sb("docs?collection=eq.pass&id=in.(" + need.join(",") + ")&select=id,data"), m = {};
+      rows.forEach((r) => { m[r.id] = tierOf(r.data); });
+      for (const u of need) { out[u] = m[u] | 0; PASSC.set(u, { t: Date.now(), v: out[u] }); }
+    } catch (e) { for (const u of need) out[u] = 0; }
+  }
+  return out;
+}
+const ni = (v) => v | 0;
+async function psGet(uid) {
+  const d = (await getDoc("pass", uid)) || {}, day = psDay(), m = d.ms || {}, same = m.day === day;
+  const cnt = (x) => ({ kill: Math.max(0, ni(x && x.kill)), dmg: Math.max(0, ni(x && x.dmg)), match: Math.max(0, ni(x && x.match)), party: Math.max(0, ni(x && x.party)) });
+  const arr = (x) => (Array.isArray(x) ? x.filter((v) => Number.isInteger(v) && v >= 1 && v <= PASS_MAX) : []);
+  const sarr = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === "string").slice(0, 40) : []);
+  const o = d.own || {}, e = d.eq || {}, tmp = {};
+  if (d.tmp && typeof d.tmp === "object") for (const k of ["1", "2", "4", "8", "16", "32"]) { const u = +d.tmp[k]; if (u > 0) tmp[k] = u; }
+  return {
+    tier: tierOf(d), xp: Math.min(PASS_XPL * PASS_MAX, Math.max(0, ni(d.xp))), cf: arr(d.cf), cp: arr(d.cp),
+    own: { g: o.g ? 1 : 0, b: o.b ? 1 : 0, cap: o.cap ? 1 : 0, hood: o.hood ? 1 : 0, emo: o.emo ? 1 : 0 },
+    pb: ni(d.pb) & 63, tmp, skin: { life: d.skin && d.skin.life ? 1 : 0, until: Math.max(0, +(d.skin && d.skin.until) || 0) },
+    eq: { g: ni(e.g) & 63, b: ni(e.b) & 63, x: ni(e.x) & 63, skin: e.skin === 0 ? 0 : 1 },
+    day, md: same ? cnt(m.d) : cnt(null), mt: cnt(m.t), mcd: same ? sarr(m.cd) : [], mco: sarr(m.co),
+  };
+}
+const psPut = (uid, s) => putDoc("pass", uid, {
+  tier: s.tier, xp: s.xp, cf: s.cf, cp: s.cp, own: s.own, pb: s.pb, tmp: s.tmp, skin: s.skin, eq: s.eq,
+  ms: { day: s.day, d: s.md, t: s.mt, cd: s.mcd, co: s.mco },
+});
+const psLv = (s) => Math.min(PASS_MAX, Math.floor(s.xp / PASS_XPL) + 1);
+function psBits(s, now) { // hozir qaysi bo'laklar sizniki: g = qiz kiyimi, b = bola kiyimi, x = kepka (1) va xoodie (4)
+  let tb = 0;
+  for (const k of Object.keys(s.tmp)) if (s.tmp[k] > now) tb |= +k;
+  return { g: s.own.g ? 63 : 0, b: s.own.b ? 63 : (s.pb | tb) & 63, x: (s.own.cap ? 1 : 0) | (s.own.hood ? 4 : 0) };
+}
+function psEq(s, now) { // kiyilgan bo'laklar: egalik tekshiriladi, bitta joyga faqat bitta narsa
+  const o = psBits(s, now || Date.now()), r = { g: 0, b: 0, x: 0 };
+  let used = 0;
+  for (const k of ["g", "b", "x"]) { const m = s.eq[k] & o[k] & ~used; r[k] = m; used |= m; }
+  return r;
+}
+const psCode = (e) => e.g | (e.b << 6) | (e.x << 12);
+const psSkinOn = (s, now) => !!(s.skin.life || s.skin.until > (now || Date.now()));
+async function psLook(uid) {
+  try { const s = await psGet(uid); return { pp: s.tier > 0 ? 1 : 0, so: psCode(psEq(s)) }; } catch (e) { return { pp: 0, so: 0 }; }
+}
+function psView(s) {
+  const now = Date.now(), tmp = {};
+  for (const k of Object.keys(s.tmp)) if (s.tmp[k] > now) tmp[k] = s.tmp[k];
+  const prog = (M) => (M.per === "d" ? s.md[M.f] : s.mt[M.f]);
+  return {
+    tier: s.tier, xp: s.xp, lv: psLv(s), cf: s.cf, cp: s.cp, own: s.own, pb: s.pb, tmp, eq: s.eq, now, end: PASS_END, ended: now > PASS_END,
+    skin: { has: psSkinOn(s, now), life: !!s.skin.life, until: s.skin.until }, price: PASS_PRICE, prem: PASS_PREM_LV, xpl: PASS_XPL,
+    rw: { f: PS_FREE, p: PS_PREM },
+    mis: PS_MIS.map((M) => ({ id: M.id, per: M.per, f: M.f, goal: M.goal, xp: M.xp, prog: Math.min(M.goal, prog(M)),
+      claimed: (M.per === "d" ? s.mcd : s.mco).includes(M.id) })),
+  };
+}
+async function psApply(uid, rw, s, lid, now) { // bitta mukofotni beradi; qaytaradi: haqiqiy miqdor (chest uchun)
+  const k = rw.k;
+  if (k === "cl" || k === "chest") {
+    const n = k === "chest" ? 1 + nodeCrypto.randomInt(100) : rw.n;
+    if (!(await getDoc("ledger", lid))) await putDoc("ledger", lid, { uid, type: "grant", cur: "cl", amt: n, by: "sys", sys: 1, ref: "pass", t: now });
+    return n;
+  }
+  if (k === "tk") { const a = await aurGet(uid); a.tk += rw.n; await putDoc("aur", uid, a); return rw.n; }
+  if (k === "akt") { const a = await akjGet(uid); a.tk += rw.n; await putDoc("akj", uid, a); return rw.n; }
+  if (k === "at" || k === "nc") { const it = (await getDoc("itm", uid)) || {}, f = k === "at" ? "at" : "nc", n = k === "at" ? rw.n : 1; it[f] = (it[f] | 0) + n; await putDoc("itm", uid, it); return n; }
+  if (k === "xp2") { const j = await jpGet(uid); j.boost.until = Math.max(now, j.boost.until) + rw.h * HOUR; await putDoc("jp", uid, j); return rw.h; }
+  if (k === "outfit") { s.own[rw.o] = 1; return 1; }
+  if (k === "cap") { s.own.cap = 1; return 1; }
+  if (k === "hood") { s.own.hood = 1; return 1; }
+  if (k === "emo") { s.own.emo = 1; return 1; }
+  if (k === "part") {
+    if (rw.h) { const key = String(rw.bit); s.tmp[key] = Math.max(now, s.tmp[key] || 0) + rw.h * HOUR; }
+    else s.pb |= rw.bit;
+    return 1;
+  }
+  if (k === "skin") {
+    if (!rw.d) s.skin.life = 1; else s.skin.until = Math.max(now, s.skin.until) + rw.d * DAY;
+    return 1;
+  }
+  return 0;
+}
+async function passApi(b) {
+  const uid = String(b.uid || "");
+  if (!(await checkAuth(uid, String(b.secret || "")))) return [403, { error: "akkaunt tasdiqlanmadi" }];
+  if (!(await getDoc("uname", uid))) return [403, { error: "Avval akkaunt yarating" }];
+  const op = String(b.op || ""), now = Date.now(), ended = now > PASS_END;
+  if (op === "get") return [200, { view: psView(await psGet(uid)) }];
+  if (blocked("ps|" + uid, 120)) return [429, { error: "Juda ko'p so'rov, birozdan keyin urinib ko'ring" }];
+  addTry("ps|" + uid);
+
+  if (op === "equip") { // g / b / x bo'laklari va M4A7 pass skini
+    return serial(async () => {
+      const s = await psGet(uid);
+      s.eq = { g: ni(b.g) & 63, b: ni(b.b) & 63, x: ni(b.x) & 63, skin: b.skin ? 1 : 0 };
+      const e = psEq(s, now); s.eq.g = e.g; s.eq.b = e.b; s.eq.x = e.x;
+      await psPut(uid, s);
+      return [200, { ok: true, view: psView(s) }];
+    });
+  }
+  if (ended) return [409, { error: "School Party passi yakunlandi" }];
+
+  if (op === "buy") {
+    const tier = b.tier === 2 ? 2 : 1, key = String(b.key || "");
+    if (!/^[A-Za-z0-9_]{6,40}$/.test(key)) return bad("kalit noto'g'ri");
+    return serial(async () => {
+      const lid = "pb_" + uid + "_" + key, s = await psGet(uid);
+      if (await getDoc("ledger", lid)) return [200, { ok: true, dup: true, view: psView(s) }];
+      if (s.tier >= tier) return [409, { error: s.tier === 2 ? "Sizda PREMIUM PASS bor" : "Sizda pass bor" }];
+      const price = tier === 2 && s.tier === 1 ? PASS_PRICE[2] - PASS_PRICE[1] : PASS_PRICE[tier];
+      if (calcBal(await ledgerOf(uid)) < price) return [409, { error: "CL yetarli emas" }];
+      await putDoc("ledger", lid, { uid, type: "spend", cur: "cl", amt: price, ref: "pass:" + tier, by: uid, t: now });
+      s.tier = tier;
+      if (tier === 2) s.xp = Math.max(s.xp, (PASS_PREM_LV - 1) * PASS_XPL); // PREMIUM: 50-darajadan boshlanadi
+      await psPut(uid, s); PASSC.delete(uid);
+      return [200, { ok: true, price, lid, view: psView(s) }];
+    });
+  }
+
+  if (op === "claim") { // track: f | p; lv = daraja; lv = 0 -> hammasini olish
+    const track = b.track === "p" ? "p" : b.track === "f" ? "f" : "all", lv = ni(b.lv);
+    return serial(async () => {
+      const s = await psGet(uid), cur = psLv(s), got = [];
+      const want = [];
+      for (let l = 1; l <= cur; l++) {
+        if ((track !== "p") && PS_FREE[l] && !s.cf.includes(l) && (lv === 0 || lv === l)) want.push(["f", l]);
+        if ((track !== "f") && s.tier >= 1 && PS_PREM[l] && !s.cp.includes(l) && (lv === 0 || lv === l)) want.push(["p", l]);
+      }
+      if (!want.length) return [409, { error: "Olinadigan mukofot yo'q" }];
+      for (const [t, l] of want) {
+        const rw = t === "f" ? PS_FREE[l] : PS_PREM[l], n = await psApply(uid, rw, s, "ps_" + uid + "_" + t + l, now);
+        (t === "f" ? s.cf : s.cp).push(l);
+        got.push({ t, lv: l, rw, n });
+      }
+      await psPut(uid, s);
+      return [200, { ok: true, got, view: psView(s) }];
+    });
+  }
+
+  if (op === "report") { // o'yin tugaganda: kill va uron (match raqami serverda tekshiriladi)
+    const mid = str(b.mid, 16), kills = Math.max(0, Math.min(60, ni(b.kills))), dmg = Math.max(0, Math.min(30000, Math.round(+b.dmg || 0)));
+    const pm = PMATCH.get(uid);
+    if (!mid || !pm || pm.mid !== mid || now - pm.t > 2 * HOUR) return [200, { ok: false }];
+    return serial(async () => {
+      const kid = "pk_" + uid + "_" + mid;
+      if (await getDoc("pmk", kid)) return [200, { ok: true, dup: true }];
+      await putDoc("pmk", kid, { t: now });
+      const s = await psGet(uid);
+      for (const o of [s.md, s.mt]) { o.kill += kills; o.dmg += dmg; o.match += 1; if (pm.party) o.party += 1; }
+      await psPut(uid, s);
+      return [200, { ok: true, view: psView(s) }];
+    });
+  }
+
+  if (op === "mclaim") { // missiya XP sini olish
+    const M = PS_MIS.find((x) => x.id === String(b.id || ""));
+    if (!M) return bad("missiya topilmadi");
+    return serial(async () => {
+      const s = await psGet(uid), prog = M.per === "d" ? s.md[M.f] : s.mt[M.f], list = M.per === "d" ? s.mcd : s.mco;
+      if (prog < M.goal) return [409, { error: "Missiya hali bajarilmagan" }];
+      if (list.includes(M.id)) return [409, { error: "Allaqachon olingan" }];
+      list.push(M.id);
+      const was = psLv(s);
+      s.xp = Math.min(PASS_XPL * PASS_MAX, s.xp + M.xp);
+      await psPut(uid, s);
+      return [200, { ok: true, add: M.xp, up: psLv(s) - was, view: psView(s) }];
+    });
+  }
+  return bad("op");
+}
+
 // ---------- ilova: sozlamalar, parol, ban, statistika ----------
 const BANS = new Set();
 async function loadBans() {
@@ -1092,7 +1322,8 @@ const HUD_KEYS = ["jump", "crouch", "prone", "run", "fire", "swap"];
 const numIn = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
 const BN_IDS = ["b1"]; // yangi bannerlar chiqqanda shu yerga qo'shiladi
 async function holdFix(uid, h) { // lobbida qo'lda ushlanadigan qurol: faqat umrbod skin (Gold Snake) yoki oddiy
-  h = h === "m4g" || h === "m4a" || h === "m4" ? h : "";
+  h = h === "m4g" || h === "m4a" || h === "m4p" || h === "m4" ? h : "";
+  if (h === "m4p") { try { if (!psSkinOn(await psGet(uid))) h = "m4"; } catch (e) { h = "m4"; } }
   if (h === "m4a") { const a = await aurGet(uid); if (!a.own.m4) h = "m4"; }
   if (h === "m4g") { const s = await jpGet(uid); if (!s.skin.life) h = "m4"; }
   return h;
@@ -1101,7 +1332,7 @@ function cleanSettings(x) {
   x = x && typeof x === "object" ? x : {};
   const out = {
     vol: numIn(x.vol, 0, 1, 0.7), sfx: x.sfx !== false, vib: x.vib !== false,
-    lang: ["uz", "en", "ru"].includes(x.lang) ? x.lang : "uz", bn: BN_IDS.includes(x.bn) ? x.bn : "b1", hold: x.hold === "m4g" || x.hold === "m4a" || x.hold === "m4" ? x.hold : "",
+    lang: ["uz", "en", "ru"].includes(x.lang) ? x.lang : "uz", bn: BN_IDS.includes(x.bn) ? x.bn : "b1", hold: x.hold === "m4g" || x.hold === "m4a" || x.hold === "m4p" || x.hold === "m4" ? x.hold : "",
     gfx: ["low", "std", "high"].includes(x.gfx) ? x.gfx : "std", fps: +x.fps === 30 ? 30 : 60, shadow: x.shadow !== false,
     camS: numIn(x.camS, 0.4, 2.5, 1), joyS: numIn(x.joyS, 0.4, 2.5, 1), hud: +x.hud === 2 ? 2 : 1, hudl: {},
   };
@@ -1152,7 +1383,7 @@ async function appApi(b, ip) {
     if (!/^u[a-f0-9]{16}$/.test(t)) return bad("noto'g'ri akkaunt");
     const [pu, px] = await Promise.all([getDoc("users", t), getDoc("xp", t)]);
     if (!pu) return [404, { error: "topilmadi" }];
-    return [200, { nick: str(pu.nick || "?", 16), pid: str(pu.playerId || "", 12), xp: Math.max(0, Math.floor(+(px && px.v) || 0)), g: ["boy", "dgirl"].includes(pu.g) ? pu.g : "boy", bn: await (async () => { try { const us = await getDoc("uset", t); return us && BN_IDS.includes(us.bn) ? us.bn : "b1"; } catch (e) { return "b1"; } })(), hold: await holdFix(t, ((await getDoc("uset", t)) || {}).hold), ao: await aurOutOn(t) }];
+    return [200, { nick: str(pu.nick || "?", 16), pid: str(pu.playerId || "", 12), xp: Math.max(0, Math.floor(+(px && px.v) || 0)), g: ["boy", "dgirl"].includes(pu.g) ? pu.g : "boy", bn: await (async () => { try { const us = await getDoc("uset", t); return us && BN_IDS.includes(us.bn) ? us.bn : "b1"; } catch (e) { return "b1"; } })(), hold: await holdFix(t, ((await getDoc("uset", t)) || {}).hold), ao: await aurOutOn(t), ...(await psLook(t)) }];
   }
 
   if (op === "pw_change") {
@@ -1212,7 +1443,7 @@ async function uInfo(uid) {
   const c = UCACHE.get(uid);
   if (c && Date.now() - c.t < 60000) return c.v;
   const u = (await getDoc("users", uid)) || {};
-  const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12), hold: await holdFix(uid, ((await getDoc("uset", uid)) || {}).hold), ao: await aurOutOn(uid) };
+  const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12), hold: await holdFix(uid, ((await getDoc("uset", uid)) || {}).hold), ao: await aurOutOn(uid), ...(await psLook(uid)) };
   UCACHE.set(uid, { t: Date.now(), v });
   return v;
 }
@@ -1376,6 +1607,7 @@ async function api(name, body, ip) {
   if (name === "party") return partyApi(body);
   if (name === "jp") return jpApi(body);
   if (name === "akj") return akjApi(body);
+  if (name === "pass") return passApi(body);
   if (name === "publish") return publishGame(body);
   if (name === "games_list") return gamesList();
   if (name === "game") return gameGet(body);
@@ -1550,13 +1782,16 @@ function mmTry(n) {
   while (q && q.length >= 2) mmMatch(q.shift(), q.shift());
 }
 async function cosOf(w) { // o'yinchining match'dagi kiyimi (Aurora) va qurol skini
-  const o = { ao: 0, gs: "", ak: 0 };
+  const o = { ao: 0, gs: "", ak: 0, so: 0, pp: 0 };
   if (!w.uid) return o;
+  let ps = null;
+  try { ps = await psGet(w.uid); o.pp = ps.tier > 0 ? 1 : 0; o.so = psCode(psEq(ps)); } catch (e0) { ps = null; }
   try {
     const a = await aurGet(w.uid);
     if (a.own.out && a.eq.out) { const ap = Number.isInteger(w.ap) ? (w.ap & 63) : 63; o.ao = ap === 63 ? 1 : (ap ? 64 + ap : 0); }
     try { o.ak = (await akjGet(w.uid)).lv | 0; } catch (e2) {}
     if (a.own.m4 && a.eq.m4) o.gs = "a";
+    else if (ps && psSkinOn(ps) && ps.eq.skin) o.gs = "p";
     else { const s = await jpGet(w.uid), sk = s.skin; if (sk && (sk.life || sk.until > Date.now()) && s.eq.skin) o.gs = "g"; }
   } catch (e) {}
   return o;
@@ -1566,13 +1801,13 @@ async function mmMatch(a, b) {
   const cos = new Map();
   await Promise.all([...a.ws, ...(b ? b.ws : [])].map(async (w) => { cos.set(w.id, await cosOf(w)); }));
   if ([a, b].some((en) => en && en.ws.some((w) => w.mm !== en))) { [a, b].forEach((en) => en && mmRemove(en, "")); return; }
-  const add = (w, team) => pl.push({ id: w.id, team, n: String((w.p && w.p.n) || "Player").slice(0, 16), g: String((w.p && w.p.g) || "boy").slice(0, 12), bn: w.bn || "b1", ao: (cos.get(w.id) || {}).ao | 0, gs: (cos.get(w.id) || {}).gs || "", ak: (cos.get(w.id) || {}).ak | 0 });
+  const add = (w, team) => pl.push({ id: w.id, team, n: String((w.p && w.p.n) || "Player").slice(0, 16), g: String((w.p && w.p.g) || "boy").slice(0, 12), bn: w.bn || "b1", ao: (cos.get(w.id) || {}).ao | 0, gs: (cos.get(w.id) || {}).gs || "", ak: (cos.get(w.id) || {}).ak | 0, so: (cos.get(w.id) || {}).so | 0, pp: (cos.get(w.id) || {}).pp | 0 });
   a.ws.forEach((w) => add(w, 0));
   if (b) b.ws.forEach((w) => add(w, 1)); else for (let i = 0; i < n; i++) pl.push({ id: "b" + i, team: 1, bot: 1 });
   const hum = [...a.ws, ...(b ? b.ws : [])];
   const M = { mid, ws: new Set(hum), host: hum[0].id };
   MATCHES.set(mid, M);
-  for (const en of [a, b]) if (en) for (const w of en.ws) { w.mm = null; w.match = M; }
+  for (const en of [a, b]) if (en) for (const w of en.ws) { w.mm = null; w.match = M; if (w.uid) PMATCH.set(w.uid, { mid, party: en.ws.length > 1, t: Date.now() }); }
   for (const w of hum) send(w, { t: "mf", mid, you: w.id, host: M.host, n, pl });
 }
 function matchLeave(ws) {
@@ -1607,7 +1842,7 @@ wss.on("connection", (ws) => {
       if (r.size >= MAX_PER_ROOM) return send(ws, { t: "full" });
       ws.p = clean(m.p);
       ws.uid = "";
-      if (m.uid && m.secret && /^u[a-f0-9]{16}$/.test(String(m.uid))) checkAuth(String(m.uid), String(m.secret)).then((ok) => { if (ok) { ws.uid = String(m.uid); ws.p.u = ws.uid; } }).catch(() => {});
+      if (m.uid && m.secret && /^u[a-f0-9]{16}$/.test(String(m.uid))) checkAuth(String(m.uid), String(m.secret)).then((ok) => { if (ok) { ws.uid = String(m.uid); ws.p.u = ws.uid; passTier(ws.uid).then((v) => { ws.pp = v > 0 ? 1 : 0; }).catch(() => {}); } }).catch(() => {});
       ws.room = code;
       rooms.set(code, r);
       send(ws, { t: "joined", id: ws.id, peers: [...r].map((c) => ({ id: c.id, p: c.p })) });
@@ -1626,12 +1861,12 @@ wss.on("connection", (ws) => {
       if (!text || now - ws.ch.last < 900 || ws.ch.hist.length >= 12 || (text === ws.ch.txt && now - ws.ch.tt < 8000)) return;
       ws.ch.last = now; ws.ch.hist.push(now); ws.ch.txt = text; ws.ch.tt = now;
       const r = rooms.get(ws.room);
-      if (r) for (const c of r) send(c, { t: "chat", id: ws.id, u: ws.uid, n: ws.p.n, g: ws.p.g, text, ts: now });
+      if (r) for (const c of r) send(c, { t: "chat", id: ws.id, u: ws.uid, n: ws.p.n, g: ws.p.g, pp: ws.pp ? 1 : 0, text, ts: now });
     } else if (m.t === "hello") {
       ws.sh = 1;
       ws.p = Object.assign(ws.p || {}, clean(m.p));
       ws.uid = "";
-      if (m.uid && m.secret && /^u[a-f0-9]{16}$/.test(String(m.uid))) checkAuth(String(m.uid), String(m.secret)).then((ok) => { if (ok) ws.uid = String(m.uid); }).catch(() => {});
+      if (m.uid && m.secret && /^u[a-f0-9]{16}$/.test(String(m.uid))) checkAuth(String(m.uid), String(m.secret)).then((ok) => { if (ok) { ws.uid = String(m.uid); passTier(ws.uid).then((v) => { ws.pp = v > 0 ? 1 : 0; }).catch(() => {}); } }).catch(() => {});
     } else if (m.t === "mm") {
       if (m.p) ws.p = Object.assign(ws.p || {}, clean(m.p));
       if (!ws.sh) ws.sh = 1;
