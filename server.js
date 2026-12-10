@@ -97,12 +97,17 @@ function blocked(key, max) {
   return a.length >= max;
 }
 const addTry = (key) => tries.set(key, [...(tries.get(key) || []), Date.now()]);
-const putDoc = (collection, id, data, prefer) =>
-  sb("docs?on_conflict=collection,id", {
+const UCACHE_COLS = new Set(["users", "uset", "aur", "pass", "jp"]); // uInfo() keshiga kiradigan hujjatlar (id = uid)
+const putDoc = (collection, id, data, prefer) => {
+  const p = sb("docs?on_conflict=collection,id", {
     method: "POST",
     headers: { Prefer: prefer || "resolution=merge-duplicates" },
     body: JSON.stringify({ collection, id, data, updated_at: new Date().toISOString() }),
   });
+  if (!UCACHE_COLS.has(collection)) return p; // boshqa kolleksiyalar: avvalgidek
+  // muvaffaqiyat, xato va noaniq natijada (yozuv bo'ldi, javob yo'qoldi) ham kesh tozalanadi; xato chaqiruvchiga o'zgarishsiz uzatiladi
+  return p.finally(() => ucacheDrop(id));
+};
 const getDoc = async (collection, id) => {
   const r = await sb("docs?collection=eq." + collection + "&id=eq." + enc(id) + "&select=data");
   return r[0] ? r[0].data : null;
@@ -538,10 +543,10 @@ const AUR_PR = [                                            // tushish foizlari 
 function aurNorm(d) {
   d = d || {};
   const o = d.own || {}, e = d.eq || {};
-  return { tk: d.tk | 0, own: { out: o.out ? 1 : 0, m4: o.m4 ? 1 : 0, em: o.em ? 1 : 0 }, eq: { out: e.out ? 1 : 0, m4: e.m4 ? 1 : 0 }, n: d.n | 0 };
+  return { tk: d.tk | 0, own: { out: o.out ? 1 : 0, m4: o.m4 ? 1 : 0, em: o.em ? 1 : 0 }, eq: { out: e.out ? 1 : 0, m4: e.m4 ? 1 : 0 }, ap: Number.isInteger(d.ap) ? d.ap & 63 : 63, n: d.n | 0 }; // ap: kiyilgan Aurora kiyim bo'laklari (bitlar), 63 = hammasi
 }
 async function aurGet(uid) { return aurNorm(await getDoc("aur", uid)); }
-async function aurOutOn(uid) { const a = await aurGet(uid); return a.own.out && a.eq.out ? 1 : 0; }
+async function aurOutOn(uid) { const a = await aurGet(uid); return a.own.out && a.eq.out && a.ap ? (a.ap === 63 ? 1 : 64 + a.ap) : 0; } // 0 = kiymagan, 1 = to'liq, 64+bitlar = qisman
 /* ---- AK47 YASHIK (do'kon): ichidan 1..100 AK47 token chiqadi; katta son = past ehtimol ---- */
 const CRATE_PRICE = 40;                 // 1 ta = 40 CL, 10 ta = 400 CL (istalgancha olsa bo'ladi)
 const CRATE_MAX_BUY = 500;              // bir marta sotib olish chegarasi
@@ -793,6 +798,7 @@ async function shopApi(b) {
       const a = await aurGet(uid);
       if (!a.own[k]) return [409, { error: "Bu buyum sizda yo'q" }];
       a.eq[k] = on;
+      if (k === "out" && Number.isInteger(b.ap)) a.ap = b.ap & 63; // klient kiygan bo'laklarni yuboradi (jamoa/profil ham xuddi shuni ko'rsin)
       await putDoc("aur", uid, a);
       return [200, { ok: true, aur: a }];
     });
@@ -1321,8 +1327,9 @@ async function loadBans() {
 const HUD_KEYS = ["jump", "crouch", "prone", "run", "fire", "swap"];
 const numIn = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
 const BN_IDS = ["b1"]; // yangi bannerlar chiqqanda shu yerga qo'shiladi
+const HOLD_KINDS = ["m4g", "m4a", "m4p", "m4", "ak"]; // lobbida qo'lda ushlanadigan qurollar (klientdagi lHold() bilan bir xil ro'yxat)
 async function holdFix(uid, h) { // lobbida qo'lda ushlanadigan qurol: faqat umrbod skin (Gold Snake) yoki oddiy
-  h = h === "m4g" || h === "m4a" || h === "m4p" || h === "m4" ? h : "";
+  h = HOLD_KINDS.includes(h) ? h : "";
   if (h === "m4p") { try { if (!psSkinOn(await psGet(uid))) h = "m4"; } catch (e) { h = "m4"; } }
   if (h === "m4a") { const a = await aurGet(uid); if (!a.own.m4) h = "m4"; }
   if (h === "m4g") { const s = await jpGet(uid); if (!s.skin.life) h = "m4"; }
@@ -1332,7 +1339,7 @@ function cleanSettings(x) {
   x = x && typeof x === "object" ? x : {};
   const out = {
     vol: numIn(x.vol, 0, 1, 0.7), sfx: x.sfx !== false, vib: x.vib !== false,
-    lang: ["uz", "en", "ru"].includes(x.lang) ? x.lang : "uz", bn: BN_IDS.includes(x.bn) ? x.bn : "b1", hold: x.hold === "m4g" || x.hold === "m4a" || x.hold === "m4p" || x.hold === "m4" ? x.hold : "",
+    lang: ["uz", "en", "ru"].includes(x.lang) ? x.lang : "uz", bn: BN_IDS.includes(x.bn) ? x.bn : "b1", hold: HOLD_KINDS.includes(x.hold) ? x.hold : "",
     gfx: ["low", "std", "high"].includes(x.gfx) ? x.gfx : "std", fps: +x.fps === 30 ? 30 : 60, shadow: x.shadow !== false,
     camS: numIn(x.camS, 0.4, 2.5, 1), joyS: numIn(x.joyS, 0.4, 2.5, 1), hud: +x.hud === 2 ? 2 : 1, hudl: {},
   };
@@ -1436,15 +1443,19 @@ async function appApi(b, ip) {
 }
 
 // ---------- komanda (squad): xotirada saqlanadi, server qayta ishga tushsa tozalanadi ----------
-const PARTIES = new Map(), PARTY_OF = new Map(), PINV = new Map(), UCACHE = new Map(), FCACHE = new Map();
+const PARTIES = new Map(), PARTY_OF = new Map(), PINV = new Map(), UCACHE = new Map(), FCACHE = new Map(), UVER = new Map();
+function ucacheDrop(uid) { // uInfo keshini tozalaydi va versiyani oshiradi (poyga: yozuv paytida hisoblanayotgan eski natija keshga tushmasin)
+  try { UVER.set(uid, (UVER.get(uid) | 0) + 1); UCACHE.delete(uid); } catch (e) { /* kesh hali yaratilmagan (yuklanish vaqti) */ }
+}
 const PARTY_MAX = 5, INV_TTL = 60000, OFF_MS = 90000;
 const gOk = (g) => (g === "dgirl" ? "dgirl" : "boy");
 async function uInfo(uid) {
   const c = UCACHE.get(uid);
   if (c && Date.now() - c.t < 60000) return c.v;
+  const ver = UVER.get(uid) | 0;
   const u = (await getDoc("users", uid)) || {};
   const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12), hold: await holdFix(uid, ((await getDoc("uset", uid)) || {}).hold), ao: await aurOutOn(uid), ...(await psLook(uid)) };
-  UCACHE.set(uid, { t: Date.now(), v });
+  if ((UVER.get(uid) | 0) === ver) UCACHE.set(uid, { t: Date.now(), v }); // hisoblash paytida yozuv bo'lgan bo'lsa keshlamaymiz
   return v;
 }
 async function friendSet(uid) {

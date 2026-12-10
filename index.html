@@ -3485,14 +3485,14 @@ function emoPut(i,id){if(!owns(id))return;const j=S.gem.indexOf(id),old=S.gem[i]
 /* ---- 3D avatar sahnasi (profil): bosilganda profil emotsasi ---- */
 const STG={};
 function stageStop(){if(STG.raf)cancelAnimationFrame(STG.raf);STG.raf=0;if(STG.r){try{STG.r.dispose()}catch(e){}}STG.r=null}
-async function stageMount(cv,gid,eq,pem,hold,ao){stageStop();if(!cv)return;STG.spin=0;STG.cvId=cv.id;gid=(gid==="dgirl")?"dgirl":"boy";eq={};pem=null;
+async function stageMount(cv,gid,eq,pem,hold,ao,so){stageStop();if(!cv)return;STG.spin=0;STG.cvId=cv.id;gid=(gid==="dgirl")?"dgirl":"boy";eq={};pem=null;
  try{await loadThree()}catch(e){return}
  if(!document.body.contains(cv))return;ensureAssets();const T=THREE,w=cv.clientWidth||240,h=cv.clientHeight||280,dpr=Math.min((devicePixelRatio||1)*(window.LB?LB.s:1),3)*({low:.7,std:1,high:1.25}[setv("gfx")]||1);cv.width=w*dpr+256;cv.height=h*dpr+256*h/w;
  const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setSize(cv.width,cv.height,false);STG.r=r;const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x8899cc,1.05));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,6,5);s.add(dl);const rim=new T.DirectionalLight(0x9db4ff,.55);rim.position.set(-4,3,-4);s.add(rim);
- const cam=new T.PerspectiveCamera(32,w/h,.6,60),m=makeChar(gid,spEqX((cv.id==="lstage"?aurOn("out"):ao)?{...(eq||{}),aur:(cv.id==="lstage"?apVal():1)}:eq,cv.id==="lstage"?spCode():0),{preview:true});if(cv.id==="lstage"&&jpOn("hat"))wearHat(m);{const hk=cv.id==="lstage"?lHold():(hold||"");if(hk)holdGun(m,hk)}s.add(m);STG.m=m;STG.pem=pem;try{const sc2=document.createElement("canvas");sc2.width=sc2.height=128;const sx2=sc2.getContext("2d"),gr=sx2.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");sx2.fillStyle=gr;sx2.fillRect(0,0,128,128);const sh=new T.Mesh(new T.PlaneGeometry(1.9,1.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc2),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(m.position.x,.02,0);s.add(sh);STG.sh=sh}catch(e){}STG.sx=[];STG.xs=[0];
- let ex=[];try{const crew=(cv.id==="lstage"&&window.LB&&LB.crew)?LB.crew:[],N=crew.length+1,meI=Math.floor((N-1)/2),xs=[...Array(N)].map((_,i)=>(i-(N-1)/2)*1.6);m.position.x=xs[meI];const rest=xs.filter((_,i)=>i!==meI);ex=crew.map((g2,i)=>{const mm=makeChar(g2==="dgirl"?"dgirl":"boy",spEqX((LB.crewAo||[])[i]?{aur:1}:{},(LB.crewSo||[])[i]),{preview:true});mm.position.x=rest[i];{const ch=(LB.crewHold||[])[i];if(ch)holdGun(mm,ch)}s.add(mm);return mm});STG.xs=[xs[meI],...rest]}catch(e){ex=[]}
+ const cam=new T.PerspectiveCamera(32,w/h,.6,60),m=makeChar(gid,spEqY((cv.id==="lstage"?aurOn("out"):ao)?{...(eq||{}),aur:(cv.id==="lstage"?apVal():(+ao>1?+ao:1))}:eq,cv.id==="lstage"?spCode():(so|0)),{preview:true});if(cv.id==="lstage"&&jpOn("hat"))wearHat(m);{const hk=cv.id==="lstage"?lHold():(hold||"");if(hk)holdGun(m,hk)}s.add(m);STG.m=m;STG.pem=pem;try{const sc2=document.createElement("canvas");sc2.width=sc2.height=128;const sx2=sc2.getContext("2d"),gr=sx2.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");sx2.fillStyle=gr;sx2.fillRect(0,0,128,128);const sh=new T.Mesh(new T.PlaneGeometry(1.9,1.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc2),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(m.position.x,.02,0);s.add(sh);STG.sh=sh}catch(e){}STG.sx=[];STG.xs=[0];
+ let ex=[];try{const crew=(cv.id==="lstage"&&window.LB&&LB.crew)?LB.crew:[],N=crew.length+1,meI=Math.floor((N-1)/2),xs=[...Array(N)].map((_,i)=>(i-(N-1)/2)*1.6);m.position.x=xs[meI];const rest=xs.filter((_,i)=>i!==meI);ex=crew.map((g2,i)=>{const mm=makeChar(g2==="dgirl"?"dgirl":"boy",spEqY((LB.crewAo||[])[i]?{aur:(LB.crewAo||[])[i]}:{},(LB.crewSo||[])[i]),{preview:true});mm.position.x=rest[i];{const ch=(LB.crewHold||[])[i];if(ch)holdGun(mm,ch)}s.add(mm);return mm});STG.xs=[xs[meI],...rest]}catch(e){ex=[]}
  cv.onclick=()=>{if(STG.pem&&EMO[STG.pem]&&!m.userData.em){emoteStart(m,STG.pem,performance.now()/1000)}};
- const loop=t=>{if(!STG.r||STG.r!==r||!document.body.contains(cv)){try{r.dispose()}catch(e){}return}STG.raf=requestAnimationFrame(loop);if(+setv("fps")===30){if(t-(STG.lt||0)<30)return;STG.lt=t}const ts=t/1000;
+ const loop=t=>{if(!STG.r||STG.r!==r||!document.body.contains(cv)){try{r.dispose();if(!document.body.contains(cv))r.forceContextLoss()}catch(e){}return}STG.raf=requestAnimationFrame(loop);if(+setv("fps")===30){if(t-(STG.lt||0)<30)return;STG.lt=t}const ts=t/1000;
   if(!m.userData.em){m.position.y=.015*Math.sin(ts*1.8);animChar(m,ts,false,false);m.rotation.y=.3+.12*Math.sin(ts*.6)+(cv.id==="lstage"?(STG.spin||0):0);if(cv.id==="lstage"&&window.lSpinStep)lSpinStep()}else animChar(m,ts,false,false);
   holdTick(m);if(STG.sh)STG.sh.position.x=m.position.x;const em=m.userData.em,E=em&&EMO[em.id],ly=(E&&E.ly)||1.15,d=(E&&E.d)||7.6;cam.position.set(Math.sin(.2)*d,ly+.35,Math.cos(.2)*d);cam.lookAt(0,ly,0);try{if(ex.length){ex.forEach((mm,i)=>{mm.position.y=.015*Math.sin(ts*1.8+i+1);animChar(mm,ts,false,false);holdTick(mm);mm.rotation.y=.3+.12*Math.sin(ts*.6+i+1)});cam.updateMatrixWorld();const v=new T.Vector3();STG.sx=(STG.xs||[]).map(x=>{v.set(x,1,0).project(cam);return(v.x+1)/2})}}catch(e){}r.render(s,cam)};
  STG.raf=requestAnimationFrame(loop)}
@@ -4612,8 +4612,8 @@ function aurOn(k){return !!(aurOwn(k)&&LB.aur.eq&&LB.aur.eq[k])}
 function lSkinNow(){return aurOn("m4")?"aur":(spSkinEq()?"sp":(jpOn("skin")?true:false))}
 function aurLeft(){const d=AUR_END-Date.now();if(d<=0)return"";const k=Math.floor(d/864e5),h=Math.floor(d%864e5/36e5);return k>0?k+" kun "+h+" soat":h+" soat "+Math.floor(d%36e5/6e4)+" daq"}
 async function aurLoad(cb){try{const j=await shopCall("aur_get",{});LB.aur=j.aur;S.items=S.items||{};if(j.at!==undefined)S.items.at=j.at}catch(e){}if(cb)cb()}
-async function aurSet(k,on){const j=await shopCall("aur_equip",{k,on});LB.aur=j.aur}
-async function aurEquip(k,on){try{await aurSet(k,on);SKX.holdDirty=1}catch(e){appToast((e&&e.message)||"Xatolik")}if(LI==="weap")lArs();else lInv(LI)}
+async function aurSet(k,on){const j=await shopCall("aur_equip",k==="out"?{k,on,ap:AP.bits}:{k,on});LB.aur=j.aur}
+async function aurEquip(k,on){try{await aurSet(k,on);if(k==="out"&&on)await spDropBits(AP.bits||63);SKX.holdDirty=1}catch(e){appToast((e&&e.message)||"Xatolik")}if(LI==="weap")lArs();else lInv(LI)}
 function lSkinPick(x){(async()=>{try{if(aurOn("m4"))await aurSet("m4",0)}catch(e){}try{if(spSkinEq())await spSkinSet(0)}catch(e){}jpEquip("skin",x)})()}
 /* Aurora kiyimi: oq-ko'k kurtka, mo'yna yoqa, qora shim, oq botinka, kumush soch, niqob */
 function auroraDress(g,v){const u=g.userData,B=(v>=64)?(v-64):63;if(!B)return;
@@ -4969,7 +4969,7 @@ async function apTog(bit){
  if(!aurOwn("out")){lAurora();return}
  const was=aurOn("out"),worn=was?AP.bits:0,nb=(worn&bit)?(worn&~bit):(worn|bit);
  AP.bits=nb;apSave();SKX.apb=0;
- try{if(nb&&!was)await aurSet("out",1);else if(!nb&&was)await aurSet("out",0);SKX.holdDirty=1}catch(e){try{appToast((e&&e.message)||"Xatolik")}catch(_){}}
+ try{if(nb)await aurSet("out",1);else if(was)await aurSet("out",0);if(nb&&(nb&bit))await spDropBits(bit);SKX.holdDirty=1}catch(e){try{appToast((e&&e.message)||"Xatolik")}catch(_){}}
  lInv("clo")}
 const SKX={aur:0,apb:0,pk:"",sub:{clo:"head",oth:"xp",prof:"bn"},emo:"",hat:0,sk:"",cp:"cp_1",cpL:0};
 const SKC={};
@@ -5024,7 +5024,7 @@ async function skStage(opt){
  SKC.setHat=on=>{if(on&&!hat){hat=wearHat(m)}else if(!on&&hat){unwearHat(m);hat=null}};
  if(SKC.id)SKC.play(SKC.id);
  const loop=t=>{
-  if(SKC.cv!==cv||SKC.tok!==tok||!document.body.contains(cv)){try{r.dispose()}catch(e){}return}
+  if(SKC.cv!==cv||SKC.tok!==tok||!document.body.contains(cv)){try{r.dispose();if(!document.body.contains(cv))r.forceContextLoss()}catch(e){}return}
   requestAnimationFrame(loop);const ts=t/1000;
   if(!m.userData.em){
    m.position.y=.015*Math.sin(ts*1.8);animChar(m,ts,false,false);m.rotation.y=spin;
@@ -5275,8 +5275,8 @@ async function lProfile(uid){
  let d=own?{nick:S.name||"…",pid:gsID(),xp:LB.xp,g:lAv(),bn:lBn()}:{nick:(uFind(uid)||{}).n||"…",pid:"",xp:0,g:"boy",bn:"b1"};
  const card=()=>{const L=lLv(d.xp),pid=/^\d+$/.test(String(d.pid))?"ID "+d.pid:String(d.pid||"");return `<div class="lpcard"><div class="lbn ${d.bn} lpbn">${lFace(d.g,"lpf")}<div class="lnm"><b>${esc(d.nick)}${own?`<button class="lpen" onclick="event.stopPropagation();lNickEdit('prof')">${skI("pencil",16)}</button>`:""}</b><small>${esc(pid)}</small></div></div><div class="lplv"><b>LV ${L.lv}</b><div class="lxb"><u style="width:${L.pc}%"></u></div><small>${L.lv>=100?"MAX":d.xp+" / "+L.b+" XP"}</small></div></div>`};
  lyr.insertAdjacentHTML("beforeend",`<div class="lov lprof"><button class="clx lpx" onclick="lProfClose()">✕</button><canvas id="pstage"></canvas><div id="lpbox">${card()}</div></div>`);
- Promise.resolve(stageMount($("#pstage"),d.g,{},null,own?lHold():"",own?aurOn("out"):0)).catch(()=>{})
- if(!own){try{const j=await lApp("peek",{target:uid});d={...d,nick:j.nick||d.nick,pid:j.pid||"",xp:j.xp||0,g:j.g||"boy",bn:j.bn||"b1"};const b=$("#lpbox");if(b){b.innerHTML=card();if((j.g&&j.g!=="boy")||j.hold||j.ao){Promise.resolve(stageMount($("#pstage"),d.g,{},null,j.hold||"",j.ao?1:0)).catch(()=>{})}}}catch(e){}}}
+ Promise.resolve(stageMount($("#pstage"),d.g,{},null,own?lHold():"",own?(aurOn("out")?apVal():0):0,own?spCode():0)).catch(()=>{})
+ if(!own){try{const j=await lApp("peek",{target:uid});d={...d,nick:j.nick||d.nick,pid:j.pid||"",xp:j.xp||0,g:j.g||"boy",bn:j.bn||"b1"};const b=$("#lpbox");if(b){b.innerHTML=card();if((j.g&&j.g!=="boy")||j.hold||j.ao||j.so){Promise.resolve(stageMount($("#pstage"),d.g,{},null,j.hold||"",j.ao|0,j.so|0)).catch(()=>{})}}}catch(e){}}}
 function lProfClose(silent){const o=$("#lobby .lprof");if(o)o.remove();if(!silent)setTimeout(lStageRestore,60)}
 
 /* --- KOMANDA: so'rov, taklif kartasi, rejim --- */
@@ -5289,7 +5289,7 @@ async function lPartyPoll(){
   const j=await lParty("get",{fr:FRIENDS.map(f=>f.uid)}),p=j.party;
   LP.id=p?p.id:null;LP.leader=p?p.leader:null;LP.members=p?p.members:[];LP.mode=p?p.mode:0;LP.invites=j.invites||[];LP.fp=j.fp||{};
   const me=lMeUid(),others=LP.members.filter(m=>m.uid!==me);
-  LB.crew=others.map(m=>m.g);LB.crewUids=others.map(m=>m.uid);LB.crewHold=others.map(m=>m.hold||"");LB.crewAo=others.map(m=>m.ao?1:0);LB.crewSo=others.map(m=>m.so|0);LB.team=others.length;
+  LB.crew=others.map(m=>m.g);LB.crewUids=others.map(m=>m.uid);LB.crewHold=others.map(m=>m.hold||"");LB.crewAo=others.map(m=>m.ao|0);LB.crewSo=others.map(m=>m.so|0);LB.team=others.length;
   lInvCard();lobbyRefresh()}catch(e){}}
 function lInvCard(){
  const box=$("#lpinv"),f=LP.invites[0];
@@ -6742,7 +6742,7 @@ function zoneVis(){const[zx,zz]=zoneHalf(),on=X.zOn,B=300,H=60,z=X.zv,set=(m,x0,
 function face(p){const c=CI[p.g];return c&&c.head?`<img src="${c.head}" alt="">`:`<b>${esc((p.name||"?").trim()[0]||"?")}</b>`}
 const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)};
 function mk(team,o){
- const T=THREE,g=makeChar(o.g,spEqX(o.ao?{aur:o.ao}:{},o.so));g.rotation.order="YXZ";if(o.me&&jpOn("hat"))wearHat(g);
+ const T=THREE,g=makeChar(o.g,spEqY(o.ao?{aur:o.ao}:{},o.so));g.rotation.order="YXZ";if(o.me&&jpOn("hat"))wearHat(g);
  const ring=new T.Mesh(new T.RingGeometry(.62,.82,24),new T.MeshBasicMaterial({color:team===X.myT?0x22d3ee:0xf43f5e,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
  X.sc.add(g);
  const p=Object.assign({i:X.P.length,team,g3:g,ring,x:0,y:0,z:0,tx:0,ty:0,tz:0,tr:0,vx:0,vy:0,vz:0,gr:true,ry:0,hp:K.HP,alive:true,kills:0,dmg:0,fall:0,coin:0,wp:false,wt:"m4",lh:0,gun:null,pose:0,ph:K.PH,eq:true,mv:false,air:false,spd:o.me?1:.84+Math.random()*.14,
@@ -7166,19 +7166,6 @@ function lensDraw(){
  const ac=X.r.autoClear;X.r.autoClear=false;
  try{X.r.clearDepth();X.r.render(X.lsc,o)}catch(e){}
  X.r.autoClear=ac}
-/* Oq ekran qo'riqchisi: asosiy tasvir to'liq oqarib qolsa (GPU/drayver nosozligi) grafikani avtomatik tiklaydi */
-function gpuReset(){
- X.wlast=performance.now();X.wcnt=0;X.scope=false;X.lens=null;X.lrt=null;X.lsc=null;X.lsz=0;try{btnState()}catch(e){}
- const gl=X.r&&X.r.getContext(),ext=gl&&gl.getExtension("WEBGL_lose_context");
- if(ext){try{ext.loseContext()}catch(e){}setTimeout(()=>{try{ext.restoreContext()}catch(e){}},150)}
- try{ban("<small>Grafika tiklandi</small>",1200)}catch(e){}}
-function gpuGuard(){
- if(X.st!=="play"&&X.st!=="warm")return;if((X.wgc=(X.wgc||0)+1)%20)return;
- const gl=X.r.getContext();if(!gl||gl.isContextLost())return;
- const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,b=new Uint8Array(4);let w=0;
- for(const q of [[.1,.2],[.1,.6],[.9,.7],[.22,.9],[.8,.12]]){try{gl.readPixels(Math.floor(W*q[0]),Math.floor(H*q[1]),1,1,gl.RGBA,gl.UNSIGNED_BYTE,b)}catch(e){return}if(b[0]>=248&&b[1]>=248&&b[2]>=248)w++}
- X.wcnt=w>=4?(X.wcnt||0)+1:0;
- if(X.wcnt>=3&&performance.now()-(X.wlast||0)>8000)gpuReset()}
 function render(){
  for(const p of X.P){const g=p.g3;g.position.set(p.x,p.y,p.z);g.rotation.y=p.ry;
   if(p.alive){g.rotation.x=0;try{animChar(g,X.mt,p.mv,p.air)}catch(e){}
@@ -7200,7 +7187,7 @@ function render(){
  {if(Math.abs(X.cam.fov-60)>.1){X.cam.fov=60;X.cam.updateProjectionMatrix()}
   const so=document.getElementById("shscope"),on=!!(X.scope&&f&&f.alive&&f===X.me);if(so)so.hidden=!on;if(on)lensRender(f);else X.lens=null}
  if(X.trc)for(const e of X.trc){if(e.t>0){e.t-=1/60;if(e.t<=0)e.l.visible=false}}
- zoneVis();X.r.render(X.sc,X.cam);if(X.lens)lensDraw();gpuGuard();
+ zoneVis();X.r.render(X.sc,X.cam);if(X.lens)lensDraw();
  if(X.P.length&&performance.now()-(X.mmT||0)>110){X.mmT=performance.now();mapDraw($("#shmm"),false);if($("#shmapbig").classList.contains("open"))mapDraw($("#shmapc"),true)}}
 function frame(ts){
  if(!X.on)return;X.raf=requestAnimationFrame(frame);
@@ -7271,6 +7258,11 @@ const spSkinOn=()=>{const s=LB.sp&&LB.sp.skin;return !!(s&&(s.life||s.until>Date
 const spSkinEq=()=>spSkinOn()&&LB.sp.eq.skin!==0;
 const spSig=()=>spCode()+"/"+spTier()+"/"+(spSkinEq()?1:0);
 const spEqX=(e,c)=>c?Object.assign({},e||{},{sp:c}):e;
+/* Aurora va Uzbek Pass kiyimi bir joyda ustma-ust chizilmasin: Aurora kiygan bo'lak Pass bo'lagini almashtiradi */
+const apBitsOf=v=>v===1?63:(v>=64?(v-64)&63:0);
+const spMask=(c,ab)=>ab?((c&63&~ab)|(((c>>6)&63&~ab)<<6)|(((c>>12)&63&~ab)<<12)):c;
+const spEqY=(e,c)=>spEqX(e,(e&&e.aur)?spMask(c|0,apBitsOf(e.aur)):c);
+async function spDropBits(bit){const v=LB.sp;if(!v)return;const e=spEqOf(v),n={g:e.g&~bit,b:e.b&~bit,x:e.x&~bit};if(n.g===e.g&&n.b===e.b&&n.x===e.x)return;await spEquipSend(n,spSkinEq())}
 const spShow=()=>SPX.spp||spCode();
 const nmG=(n,pp)=>pp?`<span class="pgold">${esc(n)}</span>`:esc(n);
 function spCodeWith(vr,bit){const e=spEqOf(LB.sp),n={g:e.g,b:e.b,x:e.x};for(const k of["g","b","x"])n[k]&=~bit;n[vr]|=bit;return n.g|(n.b<<6)|(n.x<<12)}
@@ -7381,7 +7373,7 @@ async function spStage(){const cv=document.getElementById("spc");if(!cv)return;t
  const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x6677cc,1.1));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,6,5);sc.add(dl);const d2=new T.DirectionalLight(0x60a5fa,.8);d2.position.set(-4,3,-3);sc.add(d2);
  const cam=new T.PerspectiveCamera(30,w/h,.6,60),a=makeChar("dgirl",{sp:63},{preview:true}),b=makeChar("boy",{sp:63<<6},{preview:true});
  a.position.x=-1.2;b.position.x=1.2;a.rotation.y=.32;b.rotation.y=-.32;sc.add(a);sc.add(b);cam.position.set(0,1.45,8.2);cam.lookAt(0,1.2,0);
- const t0=performance.now();(function loop(){if(SPX.tok!==tok||!document.body.contains(c2)){try{r.dispose()}catch(e){}return}requestAnimationFrame(loop);const t=(performance.now()-t0)/1000;animChar(a,t,false,false);animChar(b,t+.7,false,false);r.render(sc,cam)})()}
+ const t0=performance.now();(function loop(){if(SPX.tok!==tok||!document.body.contains(c2)){try{r.dispose();if(!document.body.contains(c2))r.forceContextLoss()}catch(e){}return}requestAnimationFrame(loop);const t=(performance.now()-t0)/1000;animChar(a,t,false,false);animChar(b,t+.7,false,false);r.render(sc,cam)})()}
 /* --- M4A7 · School Party skini (yuqori sifatli 1024 tekstura) --- */
 let SP_TX=null,SP_GT="";
 function spGunTex(){if(SP_TX)return SP_TX;const T=THREE;let s=77001;const R=()=>(s=(s*16807)%2147483647)/2147483647;
