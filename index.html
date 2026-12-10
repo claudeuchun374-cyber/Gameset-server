@@ -3488,7 +3488,7 @@ function stageStop(){if(STG.raf)cancelAnimationFrame(STG.raf);STG.raf=0;if(STG.r
 async function stageMount(cv,gid,eq,pem,hold,ao,so){stageStop();if(!cv)return;STG.spin=0;STG.cvId=cv.id;gid=(gid==="dgirl")?"dgirl":"boy";eq={};pem=null;
  try{await loadThree()}catch(e){return}
  if(!document.body.contains(cv))return;ensureAssets();const T=THREE,w=cv.clientWidth||240,h=cv.clientHeight||280,dpr=Math.min((devicePixelRatio||1)*(window.LB?LB.s:1),3)*({low:.7,std:1,high:1.25}[setv("gfx")]||1);cv.width=w*dpr+256;cv.height=h*dpr+256*h/w;
- const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setSize(cv.width,cv.height,false);STG.r=r;const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x8899cc,1.05));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,6,5);s.add(dl);const rim=new T.DirectionalLight(0x9db4ff,.55);rim.position.set(-4,3,-4);s.add(rim);
+ const r=new T.WebGLRenderer({canvas:cv,antialias:setv("gfx")!=="low",alpha:true});r.setSize(cv.width,cv.height,false);STG.r=r;const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x8899cc,1.05));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,6,5);s.add(dl);const rim=new T.DirectionalLight(0x9db4ff,.55);rim.position.set(-4,3,-4);s.add(rim);
  const cam=new T.PerspectiveCamera(32,w/h,.6,60),m=makeChar(gid,spEqY((cv.id==="lstage"?aurOn("out"):ao)?{...(eq||{}),aur:(cv.id==="lstage"?apVal():(+ao>1?+ao:1))}:eq,cv.id==="lstage"?spCode():(so|0)),{preview:true});if(cv.id==="lstage"&&jpOn("hat"))wearHat(m);{const hk=cv.id==="lstage"?lHold():(hold||"");if(hk)holdGun(m,hk)}s.add(m);STG.m=m;STG.pem=pem;try{const sc2=document.createElement("canvas");sc2.width=sc2.height=128;const sx2=sc2.getContext("2d"),gr=sx2.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");sx2.fillStyle=gr;sx2.fillRect(0,0,128,128);const sh=new T.Mesh(new T.PlaneGeometry(1.9,1.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc2),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(m.position.x,.02,0);s.add(sh);STG.sh=sh}catch(e){}STG.sx=[];STG.xs=[0];
  let ex=[];try{const crew=(cv.id==="lstage"&&window.LB&&LB.crew)?LB.crew:[],N=crew.length+1,meI=Math.floor((N-1)/2),xs=[...Array(N)].map((_,i)=>(i-(N-1)/2)*1.6);m.position.x=xs[meI];const rest=xs.filter((_,i)=>i!==meI);ex=crew.map((g2,i)=>{const mm=makeChar(g2==="dgirl"?"dgirl":"boy",spEqY((LB.crewAo||[])[i]?{aur:(LB.crewAo||[])[i]}:{},(LB.crewSo||[])[i]),{preview:true});mm.position.x=rest[i];{const ch=(LB.crewHold||[])[i];if(ch)holdGun(mm,ch)}s.add(mm);return mm});STG.xs=[xs[meI],...rest]}catch(e){ex=[]}
  cv.onclick=()=>{if(STG.pem&&EMO[STG.pem]&&!m.userData.em){emoteStart(m,STG.pem,performance.now()/1000)}};
@@ -3570,7 +3570,11 @@ const ICO={"emote": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGYAAAB4CAYAA
 /* ===== SOZLAMALAR: til, ovoz, vibratsiya, grafika, kamera, maslahatlar ===== */
 const DEFSET={lang:"uz",sfx:true,vol:.7,vib:true,gfx:"std",camS:1,hints:true};
 const setv=k=>(S.set&&S.set[k]!==undefined)?S.set[k]:DEFSET[k];
-const gfxPR=()=>({low:.85,std:Math.min(devicePixelRatio||1,1.5),high:Math.min(devicePixelRatio||1,2)})[setv("gfx")]||1;
+const gfxPR=()=>({low:.65,std:Math.min(devicePixelRatio||1,1.5),high:Math.min(devicePixelRatio||1,2)})[setv("gfx")]||1;
+/* GRAFIKA DARAJALARI: low = Oddiy (soyasiz, xira/kichik teksturalar), std = Normal (avvalgidek), high = Juda yaxshi (soyalar bilan) */
+const GFXT=[];
+function gfxTexApply(){const low=setv("gfx")==="low";for(const o of GFXT){const t=o.t;let img=o.c;if(low){if(!o.s){const c=document.createElement("canvas");c.width=c.height=64;c.getContext("2d").drawImage(o.c,0,0,64,64);o.s=c}img=o.s}
+ if(t.image!==img){t.image=img;t.minFilter=low?THREE.LinearFilter:THREE.LinearMipmapLinearFilter;t.generateMipmaps=!low;t.anisotropy=low?1:4;t.dispose();t.needsUpdate=true}}}
 const camK=()=>+setv("camS")||1;
 const _vib=navigator.vibrate?navigator.vibrate.bind(navigator):null;
 try{navigator.vibrate=p=>setv("vib")===false?false:(_vib?_vib(p):false)}catch(e){}
@@ -3616,7 +3620,7 @@ function settingsSheet(){const sw=(k,l)=>`<div class="sw">${l}<button class="tg 
  <h4 class="shn">Til</h4>${opt("lang",[["uz","O‘zbekcha"],["en","English"],["ru","Русский"]])}
  <h4 class="shn">Ovoz</h4>${sw("sfx","Tovush effektlari")}<div class="sw">Tovush balandligi<input type="range" min="0" max="100" value="${Math.round(setv("vol")*100)}" oninput="S.set=S.set||{};S.set.vol=this.value/100;save()" onchange="sfx('buy')" style="width:55%"></div><button class="btn sec" onclick="sfx('win')">Tovushni sinash</button>
  ${sw("vib","Vibratsiya")}
- <h4 class="shn">Grafika sifati</h4>${opt("gfx",[["low","Yengil"],["std","Standart"],["high","Yuqori"]])}
+ <h4 class="shn">Grafika sifati</h4>${opt("gfx",[["low","Oddiy"],["std","Normal"],["high","Juda yaxshi"]])}
  <h4 class="shn">Kamera sezgirligi</h4><div class="sw"><span>${setv("camS").toFixed?setv("camS").toFixed(1):setv("camS")}x</span><input type="range" min="50" max="200" value="${Math.round(camK()*100)}" oninput="S.set=S.set||{};S.set.camS=this.value/100;this.previousElementSibling.textContent=(this.value/100).toFixed(1)+'x';save()" style="width:70%"></div>
  ${sw("hints","Maslahatlar")}<button class="btn sec" onclick="closeM()">Yopish</button>`);i18nNode($("#modal"),setv("lang"))}
 
@@ -5182,7 +5186,8 @@ function lsBody(){
   <div class="lrow"><span>HUD tanlash<small>Ikkita tayyor joylashuv</small></span>${lOptB("hud",[[1,"HUD 1"],[2,"HUD 2"]],d.hud)}</div>
   <div class="lrow"><span>Tugmalarni o‘zgartirish<small>Surish, kattaligi va shaffofligi</small></span><button class="btn sec sm" onclick="lHud()">Tahrirlash</button></div>${sv}`;
  else if(LS.tab==="gfx")h=`<h4>Grafika</h4>
-  <div class="lrow"><span>Sifat</span>${lOptB("gfx",[["low","Past"],["std","O‘rta"],["high","Yuqori"]],d.gfx)}</div>
+  <div class="lrow"><span>Sifat</span>${lOptB("gfx",[["low","Oddiy"],["std","Normal"],["high","Juda yaxshi"]],d.gfx)}</div>
+  <div class="lrow"><small style="opacity:.75">Oddiy — soyasiz, xira va sodda teksturalar, eng tez · Normal — hozirgi grafika · Juda yaxshi — soyalar bilan eng sifatli</small></div>
   <div class="lrow"><span>Kadr tezligi (FPS)</span>${lOptB("fps",[[30,"30"],[60,"60"]],d.fps)}</div>
   <div class="lrow"><span>Soyalar</span>${lTg("shadow",d.shadow)}</div>${sv}`;
  else if(LS.tab==="sens")h=`<h4>Sezgirlik</h4>
@@ -5386,7 +5391,7 @@ function lBoot(){
 ["Ilova tili","App language","Язык приложения"],["Ovoz balandligi","Volume","Громкость"],["Tebranish","Vibration","Вибрация"],
 ["Tugmalar (HUD)","Buttons (HUD)","Кнопки (HUD)"],["HUD tanlash","Choose HUD","Выбор HUD"],["Ikkita tayyor joylashuv","Two ready layouts","Две готовые раскладки"],
 ["Tugmalarni o‘zgartirish","Edit buttons","Изменить кнопки"],["Surish, kattaligi va shaffofligi","Move, size and opacity","Перемещение, размер и прозрачность"],["Tahrirlash","Edit","Изменить"],
-["Sifat","Quality","Качество"],["Past","Low","Низкое"],["O‘rta","Medium","Среднее"],["Kadr tezligi (FPS)","Frame rate (FPS)","Частота кадров (FPS)"],["Soyalar","Shadows","Тени"],
+["Sifat","Quality","Качество"],["Past","Low","Низкое"],["Oddiy","Simple","Простая"],["Normal","Normal","Нормальная"],["Juda yaxshi","Very high","Максимальная"],["O‘rta","Medium","Среднее"],["Kadr tezligi (FPS)","Frame rate (FPS)","Частота кадров (FPS)"],["Soyalar","Shadows","Тени"],
 ["Joystik sezgirligi","Joystick sensitivity","Чувствительность джойстика"],
 ["O‘zgarishlar \"Saqlash\" tugmasini bosganda akkauntingizga saqlanadi.","Changes are saved to your account when you press Save.","Изменения сохраняются в аккаунте после нажатия «Сохранить»."],
 ["Akkaunt","Account","Аккаунт"],["Nik","Nickname","Ник"],["Akkauntga kirilgan qurilmalar","Devices signed in","Устройства в аккаунте"],
@@ -6578,7 +6583,7 @@ const col=[],M={},TG={};let TAG=0;
 const TX={};
 const SAND=0xd8b878,WALL=0xcfa971,DARK=0x8d6b3f,ROOF=0x9a7650,WOOD=0x6b4a2b;
 const CONC=0x9d9c97,WP=0xd8c6a0,CEM=0xb9b5ab,BR=0xa8523a,PL=0x9b7040,BAR=0x7a4a2a,BAR2=0x2f5f8a;
-function cv(f){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');f(g);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+function cv(f){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');f(g);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;GFXT.push({t,c});return t}
 function nse(g,n,a){for(let i=0;i<n;i++){g.fillStyle=(Math.random()<.5?'rgba(0,0,0,':'rgba(255,255,255,')+Math.random()*a+')';g.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1+Math.random()*2)}}
 const rg=(b,k)=>'rgb('+b.map(v=>Math.max(0,Math.min(255,v+k))|0).join(',')+')';
 function wood(b){return cv(g=>{for(let i=0;i<6;i++){const y=i*42.67;g.fillStyle=rg(b,(Math.random()-.5)*30);g.fillRect(0,y,256,43);for(let j=0;j<12;j++){g.strokeStyle='rgba(40,20,5,'+Math.random()*.22+')';const yy=y+Math.random()*42;g.beginPath();g.moveTo(0,yy);g.bezierCurveTo(80,yy+(Math.random()-.5)*5,170,yy+(Math.random()-.5)*5,256,yy);g.stroke()}g.fillStyle='rgba(25,12,0,.75)';g.fillRect(0,y,256,2);g.fillRect(Math.random()*256,y,2,43)}nse(g,300,.12)})}
@@ -6686,7 +6691,7 @@ if(t==0||t==4)crateStack(x,z);else if(t==1)bags(x,z);else if(t==2)pallet(x,z);el
 
 [[-26,-20],[26,-20],[-26,20],[26,20],[-69,-24],[69,-24],[-69,24],[69,24],[0,-44],[0,44]].forEach(([x,z])=>{cyl(.15,5,x,0,z,0x3a3a3a);const m=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),LM);m.position.set(x,5.3,z);sc.add(m)});
 
-for(const k in MG){const g=MG[k],bg=new THREE.BufferGeometry();bg.setAttribute("position",new THREE.Float32BufferAttribute(g.p,3));bg.setAttribute("normal",new THREE.Float32BufferAttribute(g.n,3));if(g.u.length)bg.setAttribute("uv",new THREE.Float32BufferAttribute(g.u,2));bg.setIndex(g.i);sc.add(new THREE.Mesh(bg,mat(g.c)))}
+for(const k in MG){const g=MG[k],bg=new THREE.BufferGeometry();bg.setAttribute("position",new THREE.Float32BufferAttribute(g.p,3));bg.setAttribute("normal",new THREE.Float32BufferAttribute(g.n,3));if(g.u.length)bg.setAttribute("uv",new THREE.Float32BufferAttribute(g.u,2));bg.setIndex(g.i);{const mm=new THREE.Mesh(bg,mat(g.c));mm.castShadow=mm.receiveShadow=true;sc.add(mm)}}
 return{col,GW,GD}}
 
 /* ---------- fizika ---------- */
@@ -6723,6 +6728,12 @@ function cageMake(cx){const T=THREE,w=K.CAGE,d=17,h=6,x0=cx-w/2,x1=cx+w/2,z0=-d/
  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));
  const grp=new T.Group();grp.add(new T.LineSegments(g,new T.LineBasicMaterial({color:0xff2a2a})));
  const f=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.07,depthWrite:false,side:T.DoubleSide}));f.position.set(cx,h/2,0);grp.add(f);return grp}
+function gfxApplyMatch(){if(!X.r||!X.dl)return;
+ const sv=setv("shadow"),hi=setv("gfx")==="high"&&sv!==false&&+sv!==0;
+ if(X.r.shadowMap.enabled!==hi){X.r.shadowMap.enabled=hi;X.r.shadowMap.type=THREE.PCFSoftShadowMap;X.r.shadowMap.autoUpdate=false;X.sc.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.needsUpdate=true})})}
+ X.dl.castShadow=hi;
+ if(hi){const sh=X.dl.shadow;if(sh.mapSize.x!==2048){sh.mapSize.set(2048,2048);const c=sh.camera;c.left=-46;c.right=46;c.top=46;c.bottom=-46;c.near=20;c.far=320;c.updateProjectionMatrix();sh.bias=-.0005;sh.normalBias=.05;if(sh.map){sh.map.dispose();sh.map=null}}}
+ gfxTexApply();try{layout()}catch(e){}}
 function init(){
  const T=THREE,host=$("#shc");
  X.sc=new T.Scene();X.sc.background=new T.Color(0xe8c99a);X.sc.fog=new T.Fog(0xe8c99a,90,250);
@@ -6730,7 +6741,7 @@ function init(){
  X.r.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();X.scope=false;X.lens=null},false);
  X.r.domElement.addEventListener("webglcontextrestored",()=>{X.lrt=null;X.lsc=null;X.lsz=0},false);
  X.cam=new T.PerspectiveCamera(60,1,.3,500);
- X.sc.add(new T.HemisphereLight(0xfff1d6,0xb08a55,.95));const dl=new T.DirectionalLight(0xfff0d0,.6);dl.position.set(60,90,40);X.sc.add(dl);
+ X.sc.add(new T.HemisphereLight(0xfff1d6,0xb08a55,.95));const dl=new T.DirectionalLight(0xfff0d0,.6);dl.position.set(60,90,40);X.sc.add(dl);X.sc.add(dl.target);X.dl=dl;
  MP=mapBuild(X.sc);COL=MP.col;
  X.cages=[cageMake(-70.5),cageMake(70.5)];X.cages.forEach(c=>X.sc.add(c));
  X.zv=[0,1,2,3].map(()=>{const m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.26,depthWrite:false}));m.visible=false;X.sc.add(m);return m});
@@ -6742,7 +6753,7 @@ function zoneVis(){const[zx,zz]=zoneHalf(),on=X.zOn,B=300,H=60,z=X.zv,set=(m,x0,
 function face(p){const c=CI[p.g];return c&&c.head?`<img src="${c.head}" alt="">`:`<b>${esc((p.name||"?").trim()[0]||"?")}</b>`}
 const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)};
 function mk(team,o){
- const T=THREE,g=makeChar(o.g,spEqY(o.ao?{aur:o.ao}:{},o.so));g.rotation.order="YXZ";if(o.me&&jpOn("hat"))wearHat(g);
+ const T=THREE,g=makeChar(o.g,spEqY(o.ao?{aur:o.ao}:{},o.so));g.rotation.order="YXZ";if(o.me&&jpOn("hat"))wearHat(g);g.traverse(c=>{if(c.isMesh)c.castShadow=true});
  const ring=new T.Mesh(new T.RingGeometry(.62,.82,24),new T.MeshBasicMaterial({color:team===X.myT?0x22d3ee:0xf43f5e,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
  X.sc.add(g);
  const p=Object.assign({i:X.P.length,team,g3:g,ring,x:0,y:0,z:0,tx:0,ty:0,tz:0,tr:0,vx:0,vy:0,vz:0,gr:true,ry:0,hp:K.HP,alive:true,kills:0,dmg:0,fall:0,coin:0,wp:false,wt:"m4",lh:0,gun:null,pose:0,ph:K.PH,eq:true,mv:false,air:false,spd:o.me?1:.84+Math.random()*.14,
@@ -6921,7 +6932,7 @@ function setPut(k,v){
  if(k==="mm")S.set.mm=S.set.mm===false;
  else if(k==="gfx")S.set.gfx=v;
  else{S.set[k]=+v;if(k==="hud")S.set.hudl={}}
- save();applyHud();if(k==="gfx"&&X.r)layout();
+ save();applyHud();if(k==="gfx"&&X.r){layout();try{gfxApplyMatch()}catch(e){}}
  if(k==="mm"||k==="gfx"||k==="fps"||k==="hud")setOpen()}
 function setOpen(){
  const row=(l,k,mn,mx)=>`<label class="shsr"><span>${l} <b>${(+setv(k)).toFixed(1)}</b></span><input type="range" min="${mn}" max="${mx}" step="0.1" value="${setv(k)}" oninput="shSet('${k}',this.value);this.previousElementSibling.lastElementChild.textContent=(+this.value).toFixed(1)"></label>`;
@@ -6929,7 +6940,7 @@ function setOpen(){
  $("#shset").innerHTML=`<div class="shsp shsetp" onclick="event.stopPropagation()"><div class="shsph"><b>SOZLAMALAR</b><button onclick="shSetClose()">✕</button></div>
  <h5>Sezgirlik</h5>${row("Kamera sezgirligi","camS",.4,2.5)}${row("Joystik sezgirligi","joyS",.4,2.5)}
  <h5>HUD</h5>${seg("hud",[[1,"HUD 1"],[2,"HUD 2"]])}<p class="shnote">Tugmalarni surish: lobbi → Sozlamalar → Asosiy → Tahrirlash. U yerda saqlangan joylashuv o‘yinda ham shunday bo‘ladi.</p><div class="shsr"><span>Minikarta</span><button class="shtg ${S.set&&S.set.mm===false?"":"on"}" onclick="shSet('mm')">${S.set&&S.set.mm===false?"O‘chiq":"Yoqilgan"}</button></div>
- <h5>Grafika</h5>${seg("gfx",[["low","Past"],["std","O‘rta"],["high","Yuqori"]])}${seg("fps",[[30,"30 FPS"],[60,"60 FPS"]])}
+ <h5>Grafika</h5>${seg("gfx",[["low","Oddiy"],["std","Normal"],["high","Juda yaxshi"]])}<small style="display:block;opacity:.75;margin:2px 0 6px">Oddiy — soyasiz, xira va sodda teksturalar, eng tez · Normal — hozirgi grafika · Juda yaxshi — soyalar bilan eng sifatli</small>${seg("fps",[[30,"30 FPS"],[60,"60 FPS"]])}
  <button class="btn shexit" onclick="shAsk()">Chiqish</button></div>`;$("#shset").hidden=false}
 
 /* ---------- raund ---------- */
@@ -7167,6 +7178,7 @@ function lensDraw(){
  try{X.r.clearDepth();X.r.render(X.lsc,o)}catch(e){}
  X.r.autoClear=ac}
 function render(){
+ if(X.dl&&X.dl.castShadow){const f=X.me||X.P[0];if(f){const sx=Math.round(f.x*2)/2,sz=Math.round(f.z*2)/2;X.dl.position.set(sx+60,90,sz+40);X.dl.target.position.set(sx,0,sz);X.dl.target.updateMatrixWorld()}X.r.shadowMap.needsUpdate=true}
  for(const p of X.P){const g=p.g3;g.position.set(p.x,p.y,p.z);g.rotation.y=p.ry;
   if(p.alive){g.rotation.x=0;try{animChar(g,X.mt,p.mv,p.air)}catch(e){}
    gunSync(p);if(p.wp&&p.eq!==false){const u=g.userData;if(!u.em&&u.ra&&u.la){u.ra.rotation.set(-1.45,0,-.5);u.la.rotation.set(-1.35,0,.55)}}
@@ -7220,7 +7232,7 @@ async function start(m){
  try{await loadThree();const cv=document.createElement("canvas");if(!(cv.getContext("webgl")||cv.getContext("experimental-webgl")))throw 0}
  catch(e){$("#shldt").textContent="3D yuklanmadi. Internet yoki WebGL tekshiring.";$("#shlde").hidden=false;X.busy=false;return}
  prog(30);await sleep(60);
- try{if(typeof netInit==="function")netInit().catch(()=>{});if(!X.built){init();X.built=true}prog(60);await sleep(60);setupMatch(m);hudBuild();hudTick(true)}
+ try{if(typeof netInit==="function")netInit().catch(()=>{});if(!X.built){init();X.built=true}try{gfxApplyMatch()}catch(e){}prog(60);await sleep(60);setupMatch(m);hudBuild();hudTick(true)}
  catch(e){console.error(e);$("#shldt").textContent="Xaritani qurishda xatolik.";$("#shlde").hidden=false;X.busy=false;return}
  prog(85);try{if(!document.fullscreenElement&&typeof lLock==="function")lLock()}catch(e){}
  X.st="load";X.t0=performance.now();X.awarded=false;X.scope=false;layout();X.on=true;X.run=false;X.fire=false;X.last=performance.now();X.acc=0;X.lc=-1;cancelAnimationFrame(X.raf);X.raf=requestAnimationFrame(frame);
