@@ -1093,6 +1093,7 @@ async function jpApi(b) {
 
 // ---------- UZBEK PASS · SCHOOL PARTY (hamma qoida SERVERDA: narx, XP, mukofot, missiya) ----------
 const PASS_END = Date.parse("2027-01-01T23:59:59+05:00"); // pass keyingi oyning 1-yanvarida tugaydi (Toshkent vaqti)
+const UZ_GOAL = 20; // Aksiya: O'zbekiston futbolkasi uchun kerakli kill soni
 const PASS_PRICE = { 1: 349, 2: 869 };                    // oddiy pass 349 CL, PREMIUM PASS 869 CL
 const PASS_XPL = 100, PASS_MAX = 100, PASS_PREM_LV = 50;  // 1 daraja = 100 pass XP; PREMIUM olgan 50-darajadan boshlaydi
 // mukofot turlari: cl | chest (1-100 CL) | tk (Aurora token) | at (Aurora Ticket) | akt (AK47 token) | xp2 (2x XP, h soat) | nc (Name Change Card)
@@ -1165,39 +1166,46 @@ async function psGet(uid) {
   if (d.tmp && typeof d.tmp === "object") for (const k of ["1", "2", "4", "8", "16", "32"]) { const u = +d.tmp[k]; if (u > 0) tmp[k] = u; }
   return {
     tier: tierOf(d), xp: Math.min(PASS_XPL * PASS_MAX, Math.max(0, ni(d.xp))), cf: arr(d.cf), cp: arr(d.cp),
-    own: { g: o.g ? 1 : 0, b: o.b ? 1 : 0, cap: o.cap ? 1 : 0, hood: o.hood ? 1 : 0, emo: o.emo ? 1 : 0 },
+    own: { g: o.g ? 1 : 0, b: o.b ? 1 : 0, cap: o.cap ? 1 : 0, hood: o.hood ? 1 : 0, emo: o.emo ? 1 : 0, uzs: o.uzs ? 1 : 0 },
+    uz: { k: Math.max(0, Math.min(1e6, ni(d.uz && d.uz.k))) },
     pb: ni(d.pb) & 63, tmp, skin: { life: d.skin && d.skin.life ? 1 : 0, until: Math.max(0, +(d.skin && d.skin.until) || 0) },
     eq: { g: ni(e.g) & 63, b: ni(e.b) & 63, x: ni(e.x) & 63, skin: e.skin === 0 ? 0 : 1 },
     day, md: same ? cnt(m.d) : cnt(null), mt: cnt(m.t), mcd: same ? sarr(m.cd) : [], mco: sarr(m.co),
   };
 }
 const psPut = (uid, s) => putDoc("pass", uid, {
-  tier: s.tier, xp: s.xp, cf: s.cf, cp: s.cp, own: s.own, pb: s.pb, tmp: s.tmp, skin: s.skin, eq: s.eq,
+  tier: s.tier, xp: s.xp, cf: s.cf, cp: s.cp, own: s.own, pb: s.pb, tmp: s.tmp, skin: s.skin, eq: s.eq, uz: s.uz,
   ms: { day: s.day, d: s.md, t: s.mt, cd: s.mcd, co: s.mco },
 });
 const psLv = (s) => Math.min(PASS_MAX, Math.floor(s.xp / PASS_XPL) + 1);
 function psBits(s, now) { // hozir qaysi bo'laklar sizniki: g = qiz kiyimi, b = bola kiyimi, x = kepka (1) va xoodie (4)
   let tb = 0;
   for (const k of Object.keys(s.tmp)) if (s.tmp[k] > now) tb |= +k;
-  return { g: s.own.g ? 63 : 0, b: s.own.b ? 63 : (s.pb | tb) & 63, x: (s.own.cap ? 1 : 0) | (s.own.hood ? 4 : 0) };
+  return { g: s.own.g ? 63 : 0, b: s.own.b ? 63 : (s.pb | tb) & 63, x: (s.own.cap ? 1 : 0) | (s.own.hood ? 4 : 0) | (s.own.uzs ? 2 : 0) };
 }
 function psEq(s, now) { // kiyilgan bo'laklar: egalik tekshiriladi, bitta joyga faqat bitta narsa
   const o = psBits(s, now || Date.now()), r = { g: 0, b: 0, x: 0 };
   let used = 0;
-  for (const k of ["g", "b", "x"]) { const m = s.eq[k] & o[k] & ~used; r[k] = m; used |= m; }
+  for (const k of ["g", "b"]) { const m = s.eq[k] & o[k] & ~used; r[k] = m; used |= m; }
+  // x: 1 = kepka, 4 = xoodie, 2 = O'zbekiston futbolkasi (tana kiyimi; niqob bilan to'qnashmaydi, lekin kurtka/xoodie bilan almashadi)
+  r.x = s.eq.x & o.x & ~(used & ~2);
+  if ((r.x & 2) && ((r.g | r.b | r.x) & 4)) r.x &= ~2;
   return r;
 }
+// Qiz kiyimi (g) faqat qiz personajda, bola kiyimi (b) faqat o'g'il bolada
+const psGen = (e, g) => (g === "dgirl" ? { g: e.g, b: 0, x: e.x } : { g: 0, b: e.b, x: e.x });
+async function psGenOf(uid) { try { const u = (await getDoc("users", uid)) || {}; return u.g === "dgirl" ? "dgirl" : "boy"; } catch (e) { return "boy"; } }
 const psCode = (e) => e.g | (e.b << 6) | (e.x << 12);
 const psSkinOn = (s, now) => !!(s.skin.life || s.skin.until > (now || Date.now()));
-async function psLook(uid) {
-  try { const s = await psGet(uid); return { pp: s.tier > 0 ? 1 : 0, so: psCode(psEq(s)) }; } catch (e) { return { pp: 0, so: 0 }; }
+async function psLook(uid, g) {
+  try { const s = await psGet(uid); return { pp: s.tier > 0 ? 1 : 0, so: psCode(psGen(psEq(s), g || (await psGenOf(uid)))) }; } catch (e) { return { pp: 0, so: 0 }; }
 }
 function psView(s) {
   const now = Date.now(), tmp = {};
   for (const k of Object.keys(s.tmp)) if (s.tmp[k] > now) tmp[k] = s.tmp[k];
   const prog = (M) => (M.per === "d" ? s.md[M.f] : s.mt[M.f]);
   return {
-    tier: s.tier, xp: s.xp, lv: psLv(s), cf: s.cf, cp: s.cp, own: s.own, pb: s.pb, tmp, eq: s.eq, now, end: PASS_END, ended: now > PASS_END,
+    tier: s.tier, xp: s.xp, lv: psLv(s), cf: s.cf, cp: s.cp, own: s.own, pb: s.pb, tmp, eq: s.eq, uz: { k: Math.min(UZ_GOAL, s.uz.k), goal: UZ_GOAL }, now, end: PASS_END, ended: now > PASS_END,
     skin: { has: psSkinOn(s, now), life: !!s.skin.life, until: s.skin.until }, price: PASS_PRICE, prem: PASS_PREM_LV, xpl: PASS_XPL,
     rw: { f: PS_FREE, p: PS_PREM },
     mis: PS_MIS.map((M) => ({ id: M.id, per: M.per, f: M.f, goal: M.goal, xp: M.xp, prog: Math.min(M.goal, prog(M)),
@@ -1243,7 +1251,17 @@ async function passApi(b) {
     return serial(async () => {
       const s = await psGet(uid);
       s.eq = { g: ni(b.g) & 63, b: ni(b.b) & 63, x: ni(b.x) & 63, skin: b.skin ? 1 : 0 };
-      const e = psEq(s, now); s.eq.g = e.g; s.eq.b = e.b; s.eq.x = e.x;
+      const e = psGen(psEq(s, now), await psGenOf(uid)); s.eq.g = e.g; s.eq.b = e.b; s.eq.x = e.x;
+      await psPut(uid, s);
+      return [200, { ok: true, view: psView(s) }];
+    });
+  }
+  if (op === "uzclaim") { // Aksiya: 20 ta kill bajarilgach O'zbekiston futbolkasini olish
+    return serial(async () => {
+      const s = await psGet(uid);
+      if (s.own.uzs) return [200, { ok: true, dup: true, view: psView(s) }];
+      if (s.uz.k < UZ_GOAL) return [409, { error: UZ_GOAL + " ta kill hali bajarilmagan" }];
+      s.own.uzs = 1;
       await psPut(uid, s);
       return [200, { ok: true, view: psView(s) }];
     });
@@ -1297,6 +1315,7 @@ async function passApi(b) {
       await putDoc("pmk", kid, { t: now });
       const s = await psGet(uid);
       for (const o of [s.md, s.mt]) { o.kill += kills; o.dmg += dmg; o.match += 1; if (pm.party) o.party += 1; }
+      s.uz.k = Math.min(1e6, s.uz.k + kills);
       await psPut(uid, s);
       return [200, { ok: true, view: psView(s) }];
     });
@@ -1454,7 +1473,7 @@ async function uInfo(uid) {
   if (c && Date.now() - c.t < 60000) return c.v;
   const ver = UVER.get(uid) | 0;
   const u = (await getDoc("users", uid)) || {};
-  const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12), hold: await holdFix(uid, ((await getDoc("uset", uid)) || {}).hold), ao: await aurOutOn(uid), ...(await psLook(uid)) };
+  const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12), hold: await holdFix(uid, ((await getDoc("uset", uid)) || {}).hold), ao: await aurOutOn(uid), ...(await psLook(uid, gOk(u.g))) };
   if ((UVER.get(uid) | 0) === ver) UCACHE.set(uid, { t: Date.now(), v }); // hisoblash paytida yozuv bo'lgan bo'lsa keshlamaymiz
   return v;
 }
@@ -1796,7 +1815,7 @@ async function cosOf(w) { // o'yinchining match'dagi kiyimi (Aurora) va qurol sk
   const o = { ao: 0, gs: "", ak: 0, so: 0, pp: 0 };
   if (!w.uid) return o;
   let ps = null;
-  try { ps = await psGet(w.uid); o.pp = ps.tier > 0 ? 1 : 0; o.so = psCode(psEq(ps)); } catch (e0) { ps = null; }
+  try { ps = await psGet(w.uid); o.pp = ps.tier > 0 ? 1 : 0; o.so = psCode(psGen(psEq(ps), await psGenOf(w.uid))); } catch (e0) { ps = null; }
   try {
     const a = await aurGet(w.uid);
     if (a.own.out && a.eq.out) { const ap = Number.isInteger(w.ap) ? (w.ap & 63) : 63; o.ao = ap === 63 ? 1 : (ap ? 64 + ap : 0); }
