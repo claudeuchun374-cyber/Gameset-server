@@ -1096,6 +1096,7 @@ const PASS_END = Date.parse("2027-01-01T23:59:59+05:00"); // pass keyingi oyning
 const UZ_GOAL = 20; // Aksiya: O'zbekiston futbolkasi uchun kerakli kill soni
 const PASS_PRICE = { 1: 349, 2: 869 };                    // oddiy pass 349 CL, PREMIUM PASS 869 CL
 const PASS_XPL = 100, PASS_MAX = 100, PASS_PREM_LV = 50;  // 1 daraja = 100 pass XP; PREMIUM olgan 50-darajadan boshlaydi
+const PASS_LVPRICE = 10; // 1 pass darajasi = 10 CL; 100-darajagacha ixtiyoriy sondagi daraja sotib olish mumkin
 // mukofot turlari: cl | chest (1-100 CL) | tk (Aurora token) | at (Aurora Ticket) | akt (AK47 token) | xp2 (2x XP, h soat) | nc (Name Change Card)
 //   part (o: "b" bolaga bo'lak, bit; h = vaqtinchalik soat, h=0 umrbod) | outfit (o: g|b to'liq kiyim) | cap | hood | emo | skin (d kun, 0 = umrbod)
 const PS_FREE = {};
@@ -1206,7 +1207,7 @@ function psView(s) {
   const prog = (M) => (M.per === "d" ? s.md[M.f] : s.mt[M.f]);
   return {
     tier: s.tier, xp: s.xp, lv: psLv(s), cf: s.cf, cp: s.cp, own: s.own, pb: s.pb, tmp, eq: s.eq, uz: { k: Math.min(UZ_GOAL, s.uz.k), goal: UZ_GOAL }, now, end: PASS_END, ended: now > PASS_END,
-    skin: { has: psSkinOn(s, now), life: !!s.skin.life, until: s.skin.until }, price: PASS_PRICE, prem: PASS_PREM_LV, xpl: PASS_XPL,
+    skin: { has: psSkinOn(s, now), life: !!s.skin.life, until: s.skin.until }, price: PASS_PRICE, prem: PASS_PREM_LV, xpl: PASS_XPL, lvp: PASS_LVPRICE,
     rw: { f: PS_FREE, p: PS_PREM },
     mis: PS_MIS.map((M) => ({ id: M.id, per: M.per, f: M.f, goal: M.goal, xp: M.xp, prog: Math.min(M.goal, prog(M)),
       claimed: (M.per === "d" ? s.mcd : s.mco).includes(M.id) })),
@@ -1282,6 +1283,26 @@ async function passApi(b) {
       if (tier === 2) s.xp = Math.max(s.xp, (PASS_PREM_LV - 1) * PASS_XPL); // PREMIUM: 50-darajadan boshlanadi
       await psPut(uid, s); PASSC.delete(uid);
       return [200, { ok: true, price, lid, view: psView(s) }];
+    });
+  }
+
+  if (op === "lvbuy") { // pass darajalarini CL ga sotib olish: 1 daraja = PASS_LVPRICE CL, eng ko'pi 100-darajagacha
+    const n = ni(b.n), key = String(b.key || "");
+    if (ended) return [409, { error: "Pass yakunlangan" }];
+    if (!/^[A-Za-z0-9_]{6,40}$/.test(key)) return bad("kalit noto'g'ri");
+    if (!(n >= 1 && n <= PASS_MAX)) return bad("daraja soni noto'g'ri");
+    return serial(async () => {
+      const lid = "pl_" + uid + "_" + key, s = await psGet(uid);
+      if (await getDoc("ledger", lid)) return [200, { ok: true, dup: true, view: psView(s) }];
+      const room = PASS_MAX - psLv(s);
+      if (room <= 0) return [409, { error: "Siz allaqachon eng yuqori darajadasiz" }];
+      if (n > room) return [409, { error: "Eng ko'pi bilan " + room + " daraja sotib olish mumkin" }];
+      const price = n * PASS_LVPRICE;
+      if (calcBal(await ledgerOf(uid)) < price) return [409, { error: "CL yetarli emas" }];
+      await putDoc("ledger", lid, { uid, type: "spend", cur: "cl", amt: price, ref: "passlv:" + n, by: uid, t: now });
+      s.xp = Math.min(PASS_XPL * PASS_MAX, s.xp + n * PASS_XPL);
+      await psPut(uid, s); PASSC.delete(uid);
+      return [200, { ok: true, price, n, lid, view: psView(s) }];
     });
   }
 

@@ -1337,6 +1337,10 @@ body.nohint #pkhint{display:none!important}
 .spbk.pmx{border-color:#fde047;background:linear-gradient(180deg,#7c1d6f,#1e1b4b)}
 .spbk .btn{width:100%;min-width:0;padding:0 6px;box-sizing:border-box}.spbk b{font:900 14px system-ui}.spbk small{font:700 10px system-ui;color:#bae6fd;line-height:1.35}
 .spbk .sppx{font:900 18px system-ui;color:#fde047;display:flex;align-items:center;gap:4px}
+.splvb{height:30px;padding:0 10px;border-radius:7px;border:2px solid #14532d;background:linear-gradient(#bbf7d0,#22c55e);color:#052e16;font:900 11px system-ui;letter-spacing:.3px;box-shadow:0 0 10px #22c55e66;white-space:nowrap;line-height:1.05}
+.splvb small{display:block;font:800 9px system-ui;opacity:.8}.splvb:disabled{opacity:.5;filter:grayscale(.6);box-shadow:none}
+.splstep{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}.splstep button{width:38px;height:38px;border-radius:9px;border:2px solid #7dd3fc;background:#0b1c6a;color:#fff;font:900 20px system-ui;padding:0}.splstep b{min-width:64px;text-align:center;font:900 24px system-ui;color:#fde047}
+.splq{display:flex;gap:6px;justify-content:center;margin:8px 0}.splq button{padding:6px 12px;border-radius:7px;border:1px solid #7dd3fc;background:#0b1c6a;color:#fff;font:900 12px system-ui}
 .sprg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 10px}
 .sprg div{width:78px;text-align:center;font:800 10px system-ui}
 .sprg img{width:54px;height:54px;object-fit:contain}
@@ -7414,7 +7418,7 @@ function spDraw(){const w=document.getElementById("spw");if(!w)return;const v=LB
  const big=v.rw.p[100],can=spCanN(v),mn=spMisN(v);
  w.innerHTML=`<div class="spbg"></div><canvas id="spc" class="spart"></canvas>
  <div class="sptop"><div class="spttl"><small>UZBEK PASS</small><b>SCHOOL PARTY</b></div><div class="sptm"><span>⏱ ${v.ended?"Yakunlandi":spLeftTxt(v.end)}</span><em>CHEKLANGAN SERIYA</em></div><span class="jpbal">${ic("crystal",16)}<b>${S.gems|0}</b></span><button class="jpx" onclick="spClose()">✕</button></div>
- <div class="splvl"><b class="splvn">Lv.${v.lv}</b><div class="spxp"><small>PASS XP</small><i><u style="width:${maxed?100:inl}%"></u></i><b>${maxed?"MAX":inl+" / "+v.xpl}</b><button onclick="spMis()">⬆</button></div></div>
+ <div class="splvl"><b class="splvn">Lv.${v.lv}</b><div class="spxp"><small>PASS XP</small><i><u style="width:${maxed?100:inl}%"></u></i><b>${maxed?"MAX":inl+" / "+v.xpl}</b><button onclick="spMis()">⬆</button></div><button class="splvb" ${(maxed||v.ended)?"disabled":""} onclick="spLvOpen()">+ DARAJA<small>${v.lvp||10} CL / daraja</small></button></div>
  <div class="spgw"><div class="splab"><div class="spl f">FREE</div><div class="spl p">${skI("lock",14)}<span>PREMIUM</span></div></div><div class="spcols" id="spg">${cols}</div>
   <div class="spfeat"><div class="splv">Lv.100</div><button class="spfc" onclick="spTap('p',100)"><img data-spk="ob" src="${spThumb("ob")}" alt=""><small>ASOSIY MUKOFOT<br>Bola · to‘liq kiyim</small></button></div></div>
  <div class="spbt"><button class="spib" onclick="spMis()">${SPM_I.m}<span>MISSIYA</span>${mn?"<i></i>":""}</button><button class="spib" onclick="spMis()"><b>EXP</b><span>PASS XP</span></button>
@@ -7445,6 +7449,19 @@ function spBuyOpen(){const v=LB.sp;if(!v||v.ended)return;const up=v.tier===1;
  ${up?"":`<div class="spbk"><b>ODDIY PASS</b><small>Premium qatordagi barcha mukofotlar + oltin ism</small><div class="sppx">${ic("crystal",18)}${v.price[1]}</div><button class="btn" onclick="spBuy(1)">Sotib olish</button></div>`}
  <div class="spbk pmx"><b>PREMIUM PASS</b><small>Hammasi + <b style="color:#fde047">${v.prem}-darajadan boshlaydi</b></small><div class="sppx">${ic("crystal",18)}${up?v.price[2]-v.price[1]:v.price[2]}</div><button class="btn" onclick="spBuy(2)">Sotib olish</button></div></div>`)}
 async function spBuy(tier){if(SPX.busy)return;SPX.busy=1;try{const key=("k"+Date.now()+Math.random().toString(36).slice(2,8));const j=await spCall("buy",{tier,key});LB.sp=j.view;try{await svLoadLedger()}catch(e){}spPopClose();appToast(tier===2?"PREMIUM PASS ochildi!":"Pass ochildi!");try{lobbyRefresh(true)}catch(e){}}catch(e){const m=(e&&e.message)||"Xatolik";appToast(m);if(/CL yetarli/.test(m)){spPopClose();try{gemShop()}catch(x){}}}SPX.busy=0;spDraw()}
+/* --- pass darajasini CL ga sotib olish (1 daraja = 10 CL, 100-darajagacha) --- */
+const SPLV={n:1};
+function spLvMax(){const v=LB.sp;return v?Math.max(0,100-v.lv):0}
+function spLvOpen(){const v=LB.sp;if(!v||v.ended||v.lv>=100)return;SPLV.n=1;
+ spPop(`<h3>DARAJA SOTIB OLISH</h3><div style="text-align:center;font:800 11px system-ui;color:#bae6fd;margin-bottom:6px">Balans: ${ic("crystal",14)} <span>${S.gems|0}</span> CL · Hozir: Lv.${v.lv}</div><div class="splstep"><button onclick="spLvAdd(-1)">−</button><b id="splvn">1</b><button onclick="spLvAdd(1)">+</button></div><div class="splq"><button onclick="spLvAdd(5)">+5</button><button onclick="spLvAdd(10)">+10</button><button onclick="spLvSet(9999)">MAX</button></div><div style="text-align:center;font:800 12px system-ui;color:#e0f2fe" id="splvinfo"></div><div style="margin-top:10px;text-align:center"><button class="btn" id="splvok" onclick="spLvBuy()">Sotib olish</button></div>`);spLvUpd()}
+function spLvSet(n){const mx=spLvMax();SPLV.n=Math.max(1,Math.min(mx,n|0));spLvUpd()}
+function spLvAdd(d){spLvSet((SPLV.n|0)+d)}
+function spLvUpd(){const v=LB.sp,el=document.getElementById("splvn");if(!v||!el)return;const n=SPLV.n,p=n*(v.lvp||10),lack=p>(S.gems|0);el.textContent=n;
+ document.getElementById("splvinfo").innerHTML=`Lv.${v.lv} → <b>Lv.${v.lv+n}</b> · Narxi: <b style="color:#fde047">${p} CL</b>${lack?' <span style="color:#fca5a5">(CL yetarli emas)</span>':""}`;
+ document.getElementById("splvok").textContent=lack?"CL qo‘shish":"Sotib olish ("+p+" CL)"}
+async function spLvBuy(){const v=LB.sp;if(!v||SPX.busy)return;const n=SPLV.n|0,p=n*(v.lvp||10);if(n<1)return;
+ if(p>(S.gems|0)){spPopClose();try{gemShop()}catch(e){}return}
+ SPX.busy=1;try{const key="k"+Date.now()+Math.random().toString(36).slice(2,8);const j=await spCall("lvbuy",{n,key});LB.sp=j.view;try{await svLoadLedger()}catch(e){}spPopClose();appToast("Lv."+j.view.lv+" ga chiqdingiz!")}catch(e){const m=(e&&e.message)||"Xatolik";appToast(m);if(/CL yetarli/.test(m)){spPopClose();try{gemShop()}catch(x){}}}SPX.busy=0;spDraw()}
 /* --- katta 3D rasm: ikki personaj --- */
 async function spStage(){const cv=document.getElementById("spc");if(!cv)return;try{await loadThree()}catch(e){return}
  const c2=document.getElementById("spc");if(!c2)return;ensureAssets();const T=THREE,w=c2.clientWidth||300,h=c2.clientHeight||236,dpr=Math.min((devicePixelRatio||1)*((LB&&LB.s)||1),2.5),tok=SPX.tok=(SPX.tok||0)+1;
