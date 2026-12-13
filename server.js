@@ -947,6 +947,156 @@ async function payApi(b) {
 
 
 // ---------- AK47 UPG JEKPOTI (Aurora): token yig'ish + 7 daraja (hamma narsa SERVERDA) ----------
+/* ===== SHADOW SAMURAI KOLLAB: 3 ta jekpot (kiyim / emotsa / AWM UPG), Toshkent vaqti ===== */
+const SHD_WIN = {
+  out: [Date.parse("2026-12-17T00:00:00+05:00"), Date.parse("2027-01-10T23:59:59+05:00")],
+  emo: [Date.parse("2026-12-20T00:00:00+05:00"), Date.parse("2027-01-07T23:59:59+05:00")],
+  awm: [Date.parse("2026-12-22T00:00:00+05:00"), Date.parse("2027-01-05T23:59:59+05:00")],
+};
+const shdOn = (k) => { const n = Date.now(), w = SHD_WIN[k]; return !!w && n >= w[0] && n <= w[1]; };
+const SHD_COST = { out: { 1: 50, 10: 470 }, emo: { 1: 25, 10: 225 }, awm: { 1: 40, 10: 360 } };
+const SHD_DROP = {                                    // [nima, foiz] (har biri jami 100)
+  out: [["boy", 0.6], ["girl", 1.4], [1, 70], [2, 10], [5, 8], [7, 5], [12, 2], [10, 3]],
+  emo: [["emo", 1], [1, 38], [2, 22], [3, 13], [4, 8], [5, 6], [6, 4.5], [7, 3.5], [8, 2.5], [9, 1], [10, 0.5]],
+  awm: [["skin", 0.5], [1, 30.5], [2, 20], [3, 12], [5, 10], [7, 7], [10, 6], [15, 4], [20, 3], [30, 2.5], [50, 2], [75, 1.5], [100, 1]],
+};
+const SHD_PRICE = { boy: 700, girl: 500 };            // Shadow token bilan sotib olish
+const SHD_UP = [0, 0, 150, 350, 500, 700, 850, 1000]; // AWM UPG: d-darajaga o'tish narxi (AWM token)
+const SHD_DUP = { boy: 350, girl: 250, emo: 60, skin: 100 }; // takror tushsa qaytariladigan token
+const SHD_WCRATE = 40;                                // AWM yashik (do'kon): 1 ta = 40 CL
+function shdNorm(d) {
+  d = d || {}; const o = d.own || {};
+  return { tk: Math.max(0, d.tk | 0), at: Math.max(0, d.at | 0), wc: Math.max(0, d.wc | 0), own: { b: o.b ? 1 : 0, g: o.g ? 1 : 0, em: o.em ? 1 : 0 }, lv: Math.min(7, Math.max(0, d.lv | 0)), pb: Number.isInteger(d.pb) ? d.pb & 63 : 63, pg: Number.isInteger(d.pg) ? d.pg & 63 : 63, last: d.last || null };
+}
+const shdGet = async (uid) => shdNorm(await getDoc("shd", uid));
+const shdView = (s) => ({ tk: s.tk, at: s.at, wc: s.wc, own: s.own, lv: s.lv, pb: s.pb, pg: s.pg, up: SHD_UP, cost: SHD_COST, win: SHD_WIN, price: SHD_PRICE, wcrate: SHD_WCRATE, now: Date.now() });
+function shdRoll(k) {
+  const L = SHD_DROP[k], tot = L.reduce((a, x) => a + x[1], 0);
+  let r = (nodeCrypto.randomInt(0, 1000000) / 1000000) * tot;
+  for (const [t, w] of L) { if (r < w) return t; r -= w; }
+  return L[0][0];
+}
+async function shdApi(b) {
+  const uid = String(b.uid || "");
+  if (!(await checkAuth(uid, String(b.secret || "")))) return [403, { error: "akkaunt tasdiqlanmadi" }];
+  if (!(await getDoc("uname", uid))) return [403, { error: "Avval akkaunt yarating" }];
+  const op = String(b.op || "");
+  if (op === "get") return [200, { view: shdView(await shdGet(uid)) }];
+  if (blocked("shd|" + uid, 80)) return [429, { error: "Juda ko'p so'rov, birozdan keyin urinib ko'ring" }];
+  addTry("shd|" + uid);
+  const keyOk = (key) => /^[A-Za-z0-9_]{6,60}$/.test(key);
+  if (op === "spin") {
+    const k = String(b.k || ""), n = b.n === 10 ? 10 : b.n === 1 ? 1 : 0;
+    if (!SHD_DROP[k] || !n) return bad("noto'g'ri so'rov");
+    if (!shdOn(k)) return [409, { error: "Bu jekpot hozir ochiq emas" }];
+    const key = String(b.key || ""); if (!keyOk(key)) return bad("kalit noto'g'ri");
+    return serial(async () => {
+      const s = await shdGet(uid), now = Date.now();
+      if (s.last && s.last.key === key) return [200, { ok: true, dup: true, res: s.last.res, price: s.last.price, view: shdView(s) }];
+      const price = SHD_COST[k][n];
+      if (calcBal(await ledgerOf(uid)) < price) return [409, { error: "CL yetarli emas" }];
+      await putDoc("ledger", "shd_" + uid + "_" + key, { uid, type: "spend", cur: "cl", amt: price, ref: "shd:" + k + ":" + n, by: uid, t: now });
+      const res = [];
+      for (let i = 0; i < n; i++) {
+        const p = shdRoll(k);
+        if (p === "boy" || p === "girl") {
+          const f = p === "boy" ? "b" : "g";
+          if (s.own[f]) { s.tk += SHD_DUP[p]; res.push({ t: p, dup: 1, tk: SHD_DUP[p] }); } else { s.own[f] = 1; if (f === "b") s.pb = 63; else s.pg = 63; res.push({ t: p }); }
+        } else if (p === "emo") {
+          if (s.own.em) { s.tk += SHD_DUP.emo; res.push({ t: "emo", dup: 1, tk: SHD_DUP.emo }); } else { s.own.em = 1; res.push({ t: "emo" }); }
+        } else if (p === "skin") {
+          if (s.lv >= 1) { s.at += SHD_DUP.skin; res.push({ t: "skin", dup: 1, at: SHD_DUP.skin }); } else { s.lv = 1; res.push({ t: "skin" }); }
+        } else { if (k === "awm") s.at += p; else s.tk += p; res.push({ t: p }); }
+      }
+      s.last = { key, res, price };
+      await putDoc("shd", uid, s);
+      return [200, { ok: true, res, price, view: shdView(s) }];
+    });
+  }
+  if (op === "buy") { // kiyimni Shadow token bilan sotib olish (faqat 1-jekpot ochiq paytida)
+    const c = String(b.c || ""), price = SHD_PRICE[c];
+    if (!price) return bad("noto'g'ri so'rov");
+    if (!shdOn("out")) return [409, { error: "Kiyim jekpoti hozir ochiq emas" }];
+    return serial(async () => {
+      const s = await shdGet(uid), f = c === "boy" ? "b" : "g";
+      if (s.own[f]) return [409, { error: "Bu kiyim sizda bor" }];
+      if (s.tk < price) return [409, { error: "Shadow token yetarli emas" }];
+      s.tk -= price; s.own[f] = 1; if (f === "b") s.pb = 63; else s.pg = 63;
+      await putDoc("shd", uid, s);
+      return [200, { ok: true, view: shdView(s) }];
+    });
+  }
+  if (op === "upg") {
+    const to = b.to | 0;
+    return serial(async () => {
+      const s = await shdGet(uid);
+      if (s.lv < 1) return [409, { error: "Avval AWM UPG skinini yuting" }];
+      if (s.lv >= 7) return [409, { error: "Maksimal daraja" }];
+      if (to !== s.lv + 1) return [409, { error: "Darajalar ketma-ket olinadi" }];
+      const cost = SHD_UP[to];
+      if (s.at < cost) return [409, { error: "AWM token yetarli emas" }];
+      s.at -= cost; s.lv = to;
+      await putDoc("shd", uid, s);
+      return [200, { ok: true, view: shdView(s) }];
+    });
+  }
+  if (op === "sell") { // tokenlarni sotish: 1 token = 1 CL (tokenni sotib olib bo'lmaydi)
+    const f = b.k === "at" ? "at" : b.k === "tk" ? "tk" : "", n = b.n | 0, key = String(b.key || "");
+    if (!f || n < 1 || n > 100000 || !keyOk(key)) return bad("noto'g'ri so'rov");
+    return serial(async () => {
+      const lid = "shs_" + uid + "_" + key, had = await getDoc("ledger", lid), s = await shdGet(uid);
+      if (!had) {
+        if (s[f] < n) return [409, { error: "Token yetarli emas" }];
+        s[f] -= n;
+        await putDoc("shd", uid, s);
+        await putDoc("ledger", lid, { uid, type: "grant", cur: "cl", amt: n, by: "sys", sys: 1, ref: "sell:" + f, t: Date.now() });
+      }
+      return [200, { ok: true, dup: !!had, view: shdView(s) }];
+    });
+  }
+  if (op === "parts") { // kiyim bo'laklarini kiyish/yechish
+    const f = b.g === "g" ? "g" : "b", bits = b.bits | 0;
+    return serial(async () => {
+      const s = await shdGet(uid);
+      if (!s.own[f]) return [409, { error: "Bu kiyim sizda yo'q" }];
+      if (f === "b") s.pb = bits & 63; else s.pg = bits & 63;
+      await putDoc("shd", uid, s);
+      return [200, { ok: true, view: shdView(s) }];
+    });
+  }
+  if (op === "wc_buy") {
+    const n = b.n | 0, key = String(b.key || "");
+    if (n < 1 || n > 500 || !keyOk(key)) return bad("noto'g'ri so'rov");
+    if (!shdOn("awm")) return [409, { error: "AWM yashik hozir sotilmaydi" }];
+    return serial(async () => {
+      const lid = "wb_" + uid + "_" + key, had = await getDoc("ledger", lid), price = SHD_WCRATE * n;
+      const s = await shdGet(uid);
+      if (!had) {
+        if (calcBal(await ledgerOf(uid)) < price) return [409, { error: "CL yetarli emas" }];
+        await putDoc("ledger", lid, { uid, type: "spend", cur: "cl", amt: price, ref: "wcrate:" + n, by: uid, t: Date.now() });
+        s.wc += n; await putDoc("shd", uid, s);
+      }
+      return [200, { ok: true, dup: !!had, n, price, view: shdView(s) }];
+    });
+  }
+  if (op === "wc_open") {
+    const n = b.n | 0, key = String(b.key || "");
+    if (n < 1 || n > 100 || !keyOk(key)) return bad("noto'g'ri so'rov");
+    return serial(async () => {
+      const lid = "wo_" + uid + "_" + key, had = await getDoc("cro", lid), s = await shdGet(uid);
+      if (had) return [200, { ok: true, dup: true, res: had.res, total: had.total, view: shdView(s) }];
+      if (s.wc < n) return [409, { error: "Yashik yetarli emas" }];
+      const res = []; let total = 0;
+      for (let i = 0; i < n; i++) { const t = crateRoll(); res.push(t); total += t; }
+      s.wc -= n; s.at += total;
+      await putDoc("shd", uid, s);
+      await putDoc("cro", lid, { uid, res, total, t: Date.now() });
+      return [200, { ok: true, res, total, view: shdView(s) }];
+    });
+  }
+  return bad("op");
+}
+
 const AKJ_COST = { 1: 40, 10: 360 };                       // CL narxi
 const AKJ_UP = [0, 0, 150, 350, 500, 700, 850, 1000];      // AKJ_UP[d] = d-darajaga o'tish narxi (token)
 const AKJ_DROP = [[1, 5500], [2, 2500], [3, 1000], [5, 500], [7, 400], [10, 80], ["skin", 20]]; // 10000 dan (55%, 25%, 10%, 5%, 4%, 0.8%, 0.2%)
@@ -1658,6 +1808,7 @@ async function api(name, body, ip) {
   if (name === "party") return partyApi(body);
   if (name === "jp") return jpApi(body);
   if (name === "akj") return akjApi(body);
+  if (name === "shd") return shdApi(body);
   if (name === "pass") return passApi(body);
   if (name === "publish") return publishGame(body);
   if (name === "games_list") return gamesList();
@@ -1802,11 +1953,11 @@ const MM_BOT_MS = 30000;
 const wsByUid = (uid) => { for (const c of wss.clients) if (c.sh && c.uid === uid && c.readyState === 1) return c; };
 function mmRemove(en, why) {
   if (!en) return;
-  const q = MMQ[en.n];
+  const q = MMQ[en.k];
   if (q) { const i = q.indexOf(en); if (i >= 0) q.splice(i, 1); }
   for (const w of en.ws) { if (w.mm === en) { w.mm = null; send(w, { t: "mmx", r: why || "" }); } }
 }
-function mmStart(ws, bn) {
+function mmStart(ws, bn, map) {
   if (ws.match || ws.mm) return;
   ws.bn = String(bn || "b1").replace(/[^a-z0-9]/g, "").slice(0, 6) || "b1";
   let team = [ws];
@@ -1823,17 +1974,17 @@ function mmStart(ws, bn) {
     }
   }
   if (team.length > 5) return send(ws, { t: "mmx", r: "Komanda juda katta" });
-  const en = { n: team.length, ws: team, t0: Date.now() };
-  (MMQ[en.n] = MMQ[en.n] || []).push(en);
+  const mp = map === "lab" ? "lab" : "desert", en = { n: team.length, map: mp, k: mp + ":" + team.length, ws: team, t0: Date.now() };
+  (MMQ[en.k] = MMQ[en.k] || []).push(en);
   for (const w of team) { w.mm = en; if (!w.bn) w.bn = "b1"; send(w, { t: "mmq", n: en.n }); }
-  mmTry(en.n);
+  mmTry(en.k);
 }
 function mmTry(n) {
   const q = MMQ[n];
   while (q && q.length >= 2) mmMatch(q.shift(), q.shift());
 }
 async function cosOf(w) { // o'yinchining match'dagi kiyimi (Aurora) va qurol skini
-  const o = { ao: 0, gs: "", ak: 0, so: 0, pp: 0 };
+  const o = { ao: 0, gs: "", ak: 0, so: 0, pp: 0, sw: 0, aw: 0 };
   if (!w.uid) return o;
   let ps = null;
   try { ps = await psGet(w.uid); o.pp = ps.tier > 0 ? 1 : 0; o.so = psCode(psGen(psEq(ps), await psGenOf(w.uid))); } catch (e0) { ps = null; }
@@ -1841,6 +1992,7 @@ async function cosOf(w) { // o'yinchining match'dagi kiyimi (Aurora) va qurol sk
     const a = await aurGet(w.uid);
     if (a.own.out && a.eq.out) { const ap = Number.isInteger(w.ap) ? (w.ap & 63) : 63; o.ao = ap === 63 ? 1 : (ap ? 64 + ap : 0); }
     try { o.ak = (await akjGet(w.uid)).lv | 0; } catch (e2) {}
+    try { const sh = await shdGet(w.uid), gg = String((w.p && w.p.g) || "boy"); o.aw = sh.lv | 0; o.sw = gg === "dgirl" ? (sh.own.g && sh.pg ? 64 + sh.pg : 0) : (sh.own.b && sh.pb ? 64 + sh.pb : 0); } catch (e3) {}
     if (a.own.m4 && a.eq.m4) o.gs = "a";
     else if (ps && psSkinOn(ps) && ps.eq.skin) o.gs = "p";
     else { const s = await jpGet(w.uid), sk = s.skin; if (sk && (sk.life || sk.until > Date.now()) && s.eq.skin) o.gs = "g"; }
@@ -1852,14 +2004,14 @@ async function mmMatch(a, b) {
   const cos = new Map();
   await Promise.all([...a.ws, ...(b ? b.ws : [])].map(async (w) => { cos.set(w.id, await cosOf(w)); }));
   if ([a, b].some((en) => en && en.ws.some((w) => w.mm !== en))) { [a, b].forEach((en) => en && mmRemove(en, "")); return; }
-  const add = (w, team) => pl.push({ id: w.id, team, n: String((w.p && w.p.n) || "Player").slice(0, 16), g: String((w.p && w.p.g) || "boy").slice(0, 12), bn: w.bn || "b1", ao: (cos.get(w.id) || {}).ao | 0, gs: (cos.get(w.id) || {}).gs || "", ak: (cos.get(w.id) || {}).ak | 0, so: (cos.get(w.id) || {}).so | 0, pp: (cos.get(w.id) || {}).pp | 0 });
+  const add = (w, team) => pl.push({ id: w.id, team, n: String((w.p && w.p.n) || "Player").slice(0, 16), g: String((w.p && w.p.g) || "boy").slice(0, 12), bn: w.bn || "b1", ao: (cos.get(w.id) || {}).ao | 0, gs: (cos.get(w.id) || {}).gs || "", ak: (cos.get(w.id) || {}).ak | 0, so: (cos.get(w.id) || {}).so | 0, pp: (cos.get(w.id) || {}).pp | 0, sw: (cos.get(w.id) || {}).sw | 0, aw: (cos.get(w.id) || {}).aw | 0 });
   a.ws.forEach((w) => add(w, 0));
   if (b) b.ws.forEach((w) => add(w, 1)); else for (let i = 0; i < n; i++) pl.push({ id: "b" + i, team: 1, bot: 1 });
   const hum = [...a.ws, ...(b ? b.ws : [])];
   const M = { mid, ws: new Set(hum), host: hum[0].id };
   MATCHES.set(mid, M);
   for (const en of [a, b]) if (en) for (const w of en.ws) { w.mm = null; w.match = M; if (w.uid) PMATCH.set(w.uid, { mid, party: en.ws.length > 1, t: Date.now() }); }
-  for (const w of hum) send(w, { t: "mf", mid, you: w.id, host: M.host, n, pl });
+  for (const w of hum) send(w, { t: "mf", mid, you: w.id, host: M.host, n, pl, map: a.map || "desert" });
 }
 function matchLeave(ws) {
   const M = ws.match;
@@ -1922,7 +2074,7 @@ wss.on("connection", (ws) => {
       if (m.p) ws.p = Object.assign(ws.p || {}, clean(m.p));
       if (!ws.sh) ws.sh = 1;
       ws.ap = Number.isInteger(m.ap) ? (m.ap & 63) : 63;
-      mmStart(ws, m.bn);
+      mmStart(ws, m.bn, m.map);
     } else if (m.t === "mmc") {
       if (ws.mm) mmRemove(ws.mm, "");
     } else if (m.t === "ml") {
