@@ -949,9 +949,9 @@ async function payApi(b) {
 // ---------- AK47 UPG JEKPOTI (Aurora): token yig'ish + 7 daraja (hamma narsa SERVERDA) ----------
 /* ===== SHADOW SAMURAI KOLLAB: 3 ta jekpot (kiyim / emotsa / AWM UPG), Toshkent vaqti ===== */
 const SHD_WIN = {
-  out: [Date.parse("2026-12-14T15:00:00+05:00"), Date.parse("2026-12-25T23:59:59+05:00")],
-  emo: [Date.parse("2026-12-14T15:00:00+05:00"), Date.parse("2026-12-25T23:59:59+05:00")],
-  awm: [Date.parse("2026-12-14T15:00:00+05:00"), Date.parse("2026-12-25T23:59:59+05:00")],
+  out: [Date.parse("2026-12-14T15:00:00+05:00"), Date.parse("2027-01-10T23:59:59+05:00")],
+  emo: [Date.parse("2026-12-14T15:00:00+05:00"), Date.parse("2027-01-07T23:59:59+05:00")],
+  awm: [Date.parse("2026-12-14T15:00:00+05:00"), Date.parse("2027-01-05T23:59:59+05:00")],
 };
 const shdOn = (k) => { const n = Date.now(), w = SHD_WIN[k]; return !!w && n >= w[0] && n <= w[1]; };
 const SHD_COST = { out: { 1: 50, 10: 470 }, emo: { 1: 25, 10: 225 }, awm: { 1: 40, 10: 360 } };
