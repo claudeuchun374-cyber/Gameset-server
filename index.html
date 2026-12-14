@@ -1383,7 +1383,52 @@ body.nohint #pkhint{display:none!important}
 .akl.sh.sel{border-color:#ff5a68;box-shadow:0 0 12px #ff2a3a}.akl.sh i{color:#ffd6da}
 .shtkc{display:flex;align-items:center;gap:6px;font:800 12px system-ui;color:#ffd6da}.shtkc img{width:22px;height:22px}
 .shsell{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+/* ===== SHADOW v2 ===== */
+.lov.shv .lovc{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;min-height:0}
+.lov.shv .lovb{min-height:0;overflow:hidden}
+.jpbg.shd{background:radial-gradient(ellipse at 66% 42%,#ff3347 0,#c4122a 15%,#6a0818 36%,#25040c 64%,#070104 100%);animation:shbg 5s ease-in-out infinite alternate}
+@keyframes shbg{0%{filter:saturate(1) brightness(.92)}100%{filter:saturate(1.4) brightness(1.22)}}
+.jpbg.shd::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 70% 40%,#ff2a3a66,transparent 45%),radial-gradient(circle at 18% 82%,#ff2a3a44,transparent 40%);animation:shflare 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes shflare{0%{transform:translate(0,0) scale(1);opacity:.55}100%{transform:translate(-6%,4%) scale(1.25);opacity:1}}
+.shmoon{position:absolute;left:68%;top:38%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffd0d4 0,#ff5a6a 30%,#c4122a 62%,#7a0818 100%);box-shadow:0 0 60px #ff2a3acc,0 0 140px #ff2a3a88;opacity:.85;animation:shmoon 4s ease-in-out infinite alternate}
+@keyframes shmoon{0%{transform:scale(.95);box-shadow:0 0 40px #ff2a3a99,0 0 90px #ff2a3a55}100%{transform:scale(1.07);box-shadow:0 0 80px #ff2a3aee,0 0 180px #ff2a3aaa}}
+.shrays{position:absolute;left:68%;top:38%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,#ff2a3a40 0 6deg,#0000 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,#0000 68%);mask-image:radial-gradient(circle,#000 0,#0000 68%);animation:shrot 26s linear infinite;will-change:transform}
+.shmist{position:absolute;left:-10%;right:-10%;bottom:-6%;height:44%;background:radial-gradient(ellipse at 28% 100%,#ff2a3a77,transparent 60%),radial-gradient(ellipse at 76% 100%,#c4122a88,transparent 55%);filter:blur(10px);animation:shmist 7s ease-in-out infinite alternate}
+.shmist.m2{height:34%;opacity:.7;animation-duration:10s;animation-direction:alternate-reverse}
+@keyframes shmist{0%{transform:translateX(-4%)}100%{transform:translateX(5%) translateY(-3%)}}
+.shstr{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ff9aa366 50%,transparent 60%);transform:translateX(-120%);animation:shstr 5.5s ease-in-out infinite;pointer-events:none}
+@keyframes shstr{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.shem{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.shem u{position:absolute;bottom:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(#fff,#ff6a78 45%,#0000 70%);text-decoration:none;opacity:0;animation:shemr var(--d) linear infinite;animation-delay:var(--w)}
+@keyframes shemr{0%{opacity:0;transform:translate(0,0)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),-340px)}}
+.shaura{opacity:1}
+.jpbg.shd.u .shmoon,.jpbg.shd.u .shrays{left:30%}
+.hxg.shx .hxc{background:linear-gradient(160deg,#ffb3ba,#c4122a)}
+.hxg.shx .hxc.leg{background:linear-gradient(160deg,#fff3a8,#f59e0b)}
+.hxg.shx .hxc.mid{background:linear-gradient(160deg,#ff7a8a,#8a0f22)}
+.hxg.shx .hxi{background:linear-gradient(160deg,#4a0a16,#12030a)}
+.hxg.shx .hxc.leg .hxi{background:linear-gradient(160deg,#6a1020,#1a0308)}
+.hxg.shx .hxi .pf{background:linear-gradient(160deg,#7a0f22,#1a0308)}
+.hxg.shx .hxi .tkimg{filter:drop-shadow(0 0 6px #ff2a3a)}
+.hxg.shx .hxc.sel{background:linear-gradient(160deg,#fff,#fde047)}
+.hxg.shx .hxc.hit{background:#fff;filter:drop-shadow(0 0 8px #ff5a68);z-index:3}
+.btn.shb.ten{background:linear-gradient(180deg,#ffd27a,#f59e0b)!important;color:#3b2400!important;text-shadow:none}
+.jpr .jprt{background:linear-gradient(90deg,#c4122acc,#c4122a00)!important;border-top-color:#ff9aa3!important}
+.shgs{position:absolute;left:8px;top:44px;z-index:4;display:flex;gap:5px}
+.shgs button{height:26px;padding:0 12px;border-radius:13px;background:#3a0610cc;border:1px solid #ff5a6688;color:#ffd6da;font:900 11px system-ui}
+.shgs button.on{background:linear-gradient(180deg,#ff6b78,#c4122a);color:#fff;box-shadow:0 0 10px #ff2a3a}
+.axo.shx{background:linear-gradient(180deg,#ff3b4d,#a30f20);box-shadow:0 0 10px #ff2a3a8a}
+.axp.shx{border-left-color:#ff5a6855}
+.axp.shx .axh b,.axp.shx .axi{color:#fff}
+.axp.shx .axi .pf{background:linear-gradient(160deg,#7a0f22,#1a0308)}
+.axp.shx small{color:#ffb3ba}
+.akv3.shv3{border-color:#ff5a6688;background:radial-gradient(circle at 50% 55%,#8a0f22aa,#0a0206 80%)}
+.akjb.shjb{background:linear-gradient(180deg,#ff6b78,#c4122a);border-color:#ffd0d4;box-shadow:0 0 8px #ff2a3a}
+.akvl.shl button{background:#3a0610;border-color:#ff5a6666;color:#ffd6da}
+.akvl.shl button.on{background:linear-gradient(180deg,#ff9aa3,#c4122a);color:#fff;box-shadow:0 0 10px #ff2a3a}
+.akv3.shv3 small{color:#ff9aa3}
 </style>
+
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -4870,29 +4915,126 @@ function shCell(t,k){
  if(t==="emo")return `<div class="akc sh big leg"><img src="${SHD_IMG.EM}" alt=""><b>EMOTSA</b></div>`;
  if(t==="skin")return `<div class="akc sh big leg"><img src="${SHD_IMG.BN3}" alt=""><b>AWM UPG</b></div>`;
  return `<div class="akc sh"><img src="${k==="awm"?SHD_AT:SHD_TK}" alt=""><b>×${t}</b></div>`}
-function shDraw(k){
+function shDrawAwm(k){
  const o=document.getElementById("jp");if(!o)return;SHS.k=k;
  const v=shV(),tki=k==="awm"?SHD_AT:SHD_TK,bal=k==="awm"?v.at:v.tk,C=SH_COST[k],types=SH_TYPES[k];
  const idle=Array.from({length:21},(_,i)=>types[i%types.length]).map(t=>shCell(t,k)).join("");
  const note={out:"Kiyim jekpotidan o‘g‘il yoki qiz kiyimi to‘liq tushadi va inventarda bo‘laklarga bo‘linadi.<br>Tokenni sotib olib bo‘lmaydi — faqat jekpotdan tushadi, ortig‘ini inventarda sotasiz.",emo:"Emotsa sotilmaydi — faqat jekpotdan tushadi.<br>Takror tushsa 60 Shadow token qaytadi.",awm:"AWM tokenlar bilan Shadow AWM skinini 7 darajagacha kuchaytiring.<br>Skin takror tushsa 100 token qaytadi. Ko‘proq token: Do‘kon → AWM yashik."}[k];
- o.innerHTML=`<div class="jpbg shd"><i class="r1"></i><i class="r2"></i><i class="r3"></i><div class="shaura"></div><div class="shp">${shPetals(16)}</div><div class="jpplat"></div></div>
+ o.innerHTML=`${shBgHtml()}
  <div class="jptop"><span class="jpbal" id="jpbal">${ic("crystal",16)} ${S.gems} <i>+</i></span><span class="jpdays">⏳ ${SHEND[k]} · ${shLeft(k)} qoldi</span><span class="jpbo"><img src="${tki}" alt=""> <u id="shtk" style="text-decoration:none">${bal}</u></span><span class="jpttl"><b onclick="shInfo('${k}')">?</b> SHADOW SAMURAI</span><button class="jpx" onclick="jpClose()">✕</button></div>
  <div class="jpside akjs">${jpLeftHtml()}<div class="jpm"><div class="jpmf akjf shf"><div class="jpmh"><b>${SHDT[k]}</b></div>
   <div class="akw"><div class="akreel shreel"><div class="aktr" id="shtr">${idle}</div><i class="akmk"></i></div>
   <div class="akbt"><button class="btn shb" onclick="shSpin('${k}',1)">1 ta ochish<small>${C[0]} CL</small></button><button class="btn shb ten" onclick="shSpin('${k}',10)">10 ta ochish<small>${C[1]} CL</small></button></div></div>
   <div class="jpnote">${note}</div></div></div></div>
  <div class="jpr akjr shr" id="jpr"></div>`;
- shRight(k)}
-function shHud(){try{jpBal()}catch(e){}const e=document.getElementById("shtk");if(e)e.textContent=SHS.k==="awm"?shAt():shTk()}
-function shRight(k){
- const e=document.getElementById("jpr");if(!e)return;const v=shV();
- if(k==="out"){
-  const row=(f,img,nm,rt,pr)=>`<div class="shcd"><img src="${img}" alt=""><div><b>${nm}</b><small>Legend · ${rt}%</small>${v.own[f]?`<i class="shok">✔ SIZDA BOR</i>`:`<button class="btn shb sm" onclick="shBuy('${f==="b"?"boy":"girl"}')"><img src="${SHD_TK}" alt="">${pr}</button><small>${v.tk} / ${pr} token</small>`}</div></div>`;
-  e.innerHTML=`<div class="shcards">${row("b",SHD_IMG.BOY,"O‘G‘IL · SHADOW SAMURAI",0.6,700)}${row("g",SHD_IMG.GIRL,"QIZ · SHADOW SAMURAI",1.4,500)}</div>`}
- else if(k==="emo"){
-  e.innerHTML=`<div class="shcards"><div class="shcd" style="flex-direction:column;justify-content:center;text-align:center"><img src="${SHD_IMG.EM}" alt="" style="height:auto;max-width:92%;max-height:60%"><div style="align-items:center"><b>SHADOW SAMURAI EMOTSASI</b><small>Bosh egiladi, qizil-qora zulmat ko‘tariladi, yerdan uzun qizil katana chiqadi · 1%</small>${v.own.em?`<i class="shok">✔ SIZDA BOR</i>`:`<small>Faqat jekpotdan tushadi</small>`}</div></div></div>`}
- else{const lv=shLv();
-  e.innerHTML=`<div class="shaw"><img src="${SHD_IMG.AWMTOP}" alt=""><div class="shlv">${[1,2,3,4,5,6,7].map(i=>`<img src="${SHD_IMG["L"+i]}" class="${i<=lv?"on":""}" alt="">`).join("")}</div><small>${lv?lv+"-daraja · AWM token: "+shAt():"AWM Shadow UPG · 0.5%"}</small>${lv?`<button class="btn shb sm" onclick="shUpgOpen()">KUCHAYTIRISH</button>`:""}</div>`}}
+ shAwmRight()}
+function shHud(){try{jpBal()}catch(e){}const e=document.getElementById("shtk");if(e)e.textContent=SHS.k==="awm"?shAt():shTk();const m=document.querySelector(".hxg.shx .hxc.mid b");if(m)m.textContent="×"+shTk()}
+function shRight(k){if(k==="awm")shAwmRight();else shHexRight(k)}
+
+/* ===== SHADOW SAMURAI v2: Aurora uslubidagi oynalar (kiyim, emotsa) + AK47 UPG uslubidagi AWM UPG + qizil animatsion fon ===== */
+const SHX2={sel:"boy",ex:0,k:""};
+const SH_CELLS={
+ out:[[1,0,0],["boy",2,0],[2,4,0],[5,3,.5],["girl",3,1.5],[7,4,2],[12,2,2],[10,0,2],[1,1,1.5],[2,1,.5]],
+ emo:[[1,0,0],["emo",2,0],[2,4,0],[3,3,.5],[4,3,1.5],[5,4,2],[6,2,2],[[7,8],0,2],[[9,10],1,1.5],[1,1,.5]]};
+const SH_NOTE={out:"Kiyim jekpotidan o‘g‘il yoki qiz kiyimi to‘liq tushadi va inventarda bo‘laklarga bo‘linadi · Token faqat jekpotdan tushadi",emo:"Emotsa sotilmaydi — faqat jekpotdan tushadi · Takror tushsa 60 Shadow token qaytadi"};
+const shKey2=t=>Array.isArray(t)?"t"+t.join("_"):typeof t==="number"?"t"+t:t;
+const shHas=(c,t)=>Array.isArray(c[0])?c[0].includes(t):c[0]===t;
+const shImgOf=t=>t==="boy"?SHD_IMG.BOY:t==="girl"?SHD_IMG.GIRL:SHD_IMG.EM;
+const shLab=t=>Array.isArray(t)?"×"+t[0]+"–"+t[t.length-1]:"×"+t;
+function shEmbers(n){let s="";for(let i=0;i<n;i++)s+=`<u style="--x:${Math.random()*98|0}%;--s:${3+Math.random()*6|0}px;--d:${3+Math.random()*4}s;--w:-${Math.random()*7}s;--dx:${(Math.random()-.5)*80|0}px"></u>`;return s}
+function shBgHtml(u){return `<div class="jpbg shd ${u||""}"><i class="r1"></i><i class="r2"></i><i class="r3"></i><div class="shmoon"></div><div class="shrays"></div><div class="shaura"></div><div class="shmist"></div><div class="shmist m2"></div><div class="shstr"></div><div class="shp">${shPetals(u?16:26)}</div><div class="shem">${shEmbers(u?22:34)}</div>${u?"":'<div class="jpplat"></div>'}</div>`}
+function shDraw(k){if(k==="awm")shDrawAwm(k);else shDrawHex(k)}
+function shHexCell(c,k){const t=c[0],key=shKey2(t),leg=typeof t==="string";
+ const inner=leg?`<span class="pf"><img src="${shImgOf(t)}" alt=""></span>`:`<span class="pf tkn"><img src="${SHD_TK}" alt=""></span><b>${shLab(t)}</b>`;
+ return `<div class="hxc ${leg?"leg":""} ${SHX2.sel===key?"sel":""}" data-id="${key}" onclick="shSel('${key}')" style="--c:${c[1]};--y:${c[2]}"><div class="hxi">${inner}</div></div>`}
+function shDrawHex(k){
+ const o=document.getElementById("jp");if(!o)return;SHS.k=k;
+ if(SHX2.k!==k){SHX2.k=k;SHX2.sel=k==="out"?"boy":"emo";SHX2.ex=0}
+ const v=shV(),C=SH_COST[k];
+ o.innerHTML=`${shBgHtml()}
+ <div class="jptop"><span class="jpbal" id="jpbal">${ic("crystal",16)} ${S.gems} <i>+</i></span><span class="jpdays">⏳ ${SHEND[k]} · ${shLeft(k)} qoldi</span><span class="jpbo"><img src="${SHD_TK}" alt=""> <u id="shtk" style="text-decoration:none">${shTk()}</u></span><span class="jpttl"><b onclick="shInfo('${k}')">?</b> SHADOW SAMURAI</span><button class="jpx" onclick="jpClose()">✕</button></div>
+ <div class="jpside">${jpLeftHtml()}<div class="jpm"><div class="jpmf shf"><div class="jpmh"><b>${SHDT[k]}</b><span class="jptab"><s>SOVG‘ALAR</s></span></div>
+ <div class="auc"><div class="hxg shx">${SH_CELLS[k].map(c=>shHexCell(c,k)).join("")}<div class="hxc mid" style="--c:2;--y:1"><div class="hxi"><img class="tkimg" src="${SHD_TK}" alt=""><b>×${shTk()}</b></div></div></div>
+ <div class="aurbt"><button class="btn shb aurs" onclick="shSpin('${k}',1)">1 ta ochish<small>${C[0]} CL</small></button><button class="btn shb aurs ten" onclick="shSpin('${k}',10)">10 ta ochish<small>${C[1]} CL</small></button></div></div>
+ <div class="jpnote">${SH_NOTE[k]}</div></div></div></div>
+ <div class="jpr" id="jpr"></div>${shExHtml()}`;
+ shHexRight(k)}
+function shSel(key){try{sfx("click")}catch(e){}SHX2.sel=key;document.querySelectorAll(".hxg.shx .hxc[data-id]").forEach(e=>e.classList.toggle("sel",e.dataset.id===key));shHexRight(SHS.k)}
+function shHexRight(k){
+ const e=document.getElementById("jpr");if(!e)return;const v=shV(),id=SHX2.sel,isL=id==="boy"||id==="girl"||id==="emo";
+ const own=id==="boy"?v.own.b:id==="girl"?v.own.g:id==="emo"?v.own.em:0;
+ const nums=isL?[]:id.slice(1).split("_").map(Number);
+ const rates=SH_RATES[k]||[];let pr=0;if(isL){const p=rates.find(a=>a[0]===id);pr=p?p[2]:0}else nums.forEach(n=>{const p=rates.find(a=>a[0]===n);if(p)pr+=p[2]});
+ pr=Math.round(pr*10)/10;
+ const nm=id==="boy"?"O‘g‘il · Shadow Samurai":id==="girl"?"Qiz · Shadow Samurai":id==="emo"?"Shadow Samurai emotsasi":"Shadow token "+shLab(nums.length>1?nums:nums[0]);
+ const desc=id==="boy"?"Shadow Samurai kollab to‘liq kiyimi (o‘g‘il): qora-qizil zirh, niqob va katana. Umrbod.":id==="girl"?"Shadow Samurai kollab to‘liq kiyimi (qiz): qora-qizil kiyim, niqob va ot dumi. Umrbod.":id==="emo"?"Bosh egiladi, qizil-qora zulmat ko‘tariladi, yerdan uzun qizil katana chiqadi. Umrbod.":"Shadow tokenlar bilan Shadow kiyimlarini olasiz. Token faqat jekpotdan tushadi.";
+ const ic2=isL?`<span class="pf mini"><img src="${shImgOf(id)}" alt=""></span>`:`<span class="pf mini tkn"><img src="${SHD_TK}" alt=""></span>`;
+ const gs=k==="out"?`<div class="shgs"><button class="${id==="boy"?"on":""}" onclick="shSel('boy')">O‘G‘IL</button><button class="${id==="girl"?"on":""}" onclick="shSel('girl')">QIZ</button></div>`:"";
+ e.innerHTML=`<div class="jprv"><canvas id="shpv"></canvas></div>${gs}<div class="jpri"><div class="jprt">${ic2}<b>${nm}${isL?" · LEGENDARY":""}</b></div><div class="jprd"><p>${desc}</p><p>Tushish foizi: <u>${pr}%</u></p>${own?`<span class="jpown">Sizda bor (umrbod)</span>`:""}</div></div>`;
+ shPrev(id,k)}
+async function shPrev(id,k){
+ const my=++JP.pv,cv=document.getElementById("shpv");if(!cv)return;
+ try{await loadThree()}catch(e){return}
+ if(my!==JP.pv||!document.body.contains(cv))return;try{ensureAssets()}catch(e){}
+ const T=THREE,w=cv.clientWidth||220,h=cv.clientHeight||200,pr=Math.min(devicePixelRatio||1,2)*(LB.s||1);
+ let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return}
+ r.setPixelRatio(1);r.setSize(Math.round(w*pr),Math.round(h*pr),false);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,w/h,.01,40);
+ sc.add(new T.HemisphereLight(0xffe3e6,0x551122,1.15));const d=new T.DirectionalLight(0xffffff,1.2);d.position.set(1.5,2,2);sc.add(d);const d2=new T.DirectionalLight(0xff2a3a,1.3);d2.position.set(-2,.8,-1.5);sc.add(d2);
+ const pv=new T.Group();let chr=null;
+ if(id==="boy"||id==="girl"||id==="emo"){chr=makeChar(id==="girl"?"dgirl":id==="boy"?"boy":lAv(),{sw:127},{preview:true});pv.add(chr);pv.rotation.y=.35;if(id==="emo")emoteStart(chr,"em_shadow",performance.now()/1000);cam.position.set(0,1.9,id==="emo"?8:6.4);cam.lookAt(0,1.35,0)}
+ else{const n0=Math.min(+id.slice(1).split("_")[0]||1,5),tex=new T.TextureLoader().load(SHD_TK),side=new T.MeshPhongMaterial({color:0xff3b4d,shininess:90}),face=new T.MeshPhongMaterial({map:tex,shininess:60});
+  for(let i=0;i<n0;i++){const c=new T.Mesh(new T.CylinderGeometry(.5,.5,.1,48),[side,face,face]);c.rotation.x=Math.PI/2;c.position.set((i-(n0-1)/2)*.07,(i-(n0-1)/2)*.05,-i*.13);pv.add(c)}
+  cam.position.set(0,0,2.8);cam.lookAt(0,0,0)}
+ sc.add(pv);
+ let drag=null,idle=0,wait=0;cv.style.touchAction="none";
+ cv.onpointerdown=ev=>{drag={x:ev.clientX,y:ev.clientY};try{cv.setPointerCapture(ev.pointerId)}catch(_){}};
+ cv.onpointermove=ev=>{if(!drag)return;pv.rotation.y+=(ev.clientX-drag.x)*.012;drag={x:ev.clientX,y:ev.clientY}};
+ cv.onpointerup=cv.onpointercancel=()=>{drag=null;idle=0};
+ (function loop(t){if(my!==JP.pv||!document.body.contains(cv)){r.dispose();try{r.forceContextLoss()}catch(e){}return}
+  requestAnimationFrame(loop);const ts=t/1000;if(!drag&&++idle>50)pv.rotation.y+=.012;
+  if(chr){try{animChar(chr,ts,false,false)}catch(e){}if(id==="emo"&&!chr.userData.em){if(!wait)wait=ts;else if(ts-wait>.8){wait=0;emoteStart(chr,"em_shadow",ts)}}}
+  r.render(sc,cam)})(0)}
+function shAnim(k,t,fast){return new Promise(res=>{const cells=SH_CELLS[k],L=cells.length,ms=[];cells.forEach((c,i)=>{if(shHas(c,t))ms.push(i)});
+ const idx=ms.length?ms[Math.random()*ms.length|0]:0,steps=(fast?1:2)*L+idx+1;let s=0;
+ const tick=()=>{const els=document.querySelectorAll(".hxg.shx .hxc[data-id]");if(!els.length)return res();els.forEach(e=>e.classList.remove("hit"));const cur=s%L;if(els[cur])els[cur].classList.add("hit");try{sfx(fast?"tick":"jump")}catch(e){}s++;if(s>=steps){try{sfx("cp")}catch(e){}return setTimeout(res,400)}setTimeout(tick,fast?45:45+Math.pow(s/steps,3)*260)};tick()})}
+function shExHtml(){if(SHS.k!=="out")return "";const v=shV();
+ if(!SHX2.ex)return `<button class="axo shx" onclick="shEx(1)" title="Tokenga sotib olish">⟵</button>`;
+ const it=[["boy","O‘G‘IL · SHADOW SAMURAI",700,!!v.own.b,SHD_IMG.BOY],["girl","QIZ · SHADOW SAMURAI",500,!!v.own.g,SHD_IMG.GIRL]];
+ return `<div class="axp shx"><div class="axh"><b><img class="atk" src="${SHD_TK}" alt=""> ${shTk()} token</b><button onclick="shEx(0)">⟶</button></div>${it.map(x=>`<button class="axi ${x[3]?"own":""}" onclick="shBuy('${x[0]}')"><span class="pf"><img src="${x[4]}" alt=""></span><span><b>${x[1]}</b><em><img class="atk" src="${SHD_TK}" alt=""> ${x[2]}</em></span>${x[3]?"<i>✔</i>":""}</button>`).join("")}<small>Bosib, tokeningiz yetsa sotib olasiz</small></div>`}
+function shEx(on){SHX2.ex=on?1:0;const o=document.getElementById("jp");if(!o)return;o.querySelectorAll(".axp,.axo").forEach(x=>x.remove());o.insertAdjacentHTML("beforeend",shExHtml())}
+/* AWM UPG: AK47 UPG jekpoti kabi (lenta + o'ngda 3D qurol, 1-6 daraja ko'rinishi) */
+SHS.pv=1;
+function shPv(v){SHS.pv=v;shAwmRight()}
+function shAwmRight(){const e=document.getElementById("jpr");if(!e)return;const lv=shLv();if(!SHS.pv)SHS.pv=1;
+ e.innerHTML=`<div class="akv3 shv3"><canvas id="shav"></canvas><i class="akjb big shjb">UPG</i>${lv?`<button class="btn sm shb akv3b" onclick="shUpgOpen()">KUCHAYTIRISH</button>`:""}<div class="akvl shl">${[1,2,3,4,5,6].map(v=>`<button class="${SHS.pv===v?"on":""}" onclick="shPv(${v})">${v}</button>`).join("")}</div><small>${SHS.pv}-daraja${SHS.pv===1?" (oddiy)":SHS.pv===6?" (maksimal effekt)":""} · barmoq bilan buring</small></div>`;
+ shAwmPrev()}
+async function shAwmPrev(){
+ const my=++JP.pv,cv=document.getElementById("shav");if(!cv)return;
+ try{await loadThree()}catch(e){return}
+ if(my!==JP.pv||!document.body.contains(cv))return;try{ensureAssets()}catch(e){}
+ const T=THREE,w=cv.clientWidth||220,hh=cv.clientHeight||200,pr=Math.min(devicePixelRatio||1,2)*(LB.s||1),lv=SHS.pv||1;
+ let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return}
+ r.setPixelRatio(1);r.setSize(Math.round(w*pr),Math.round(hh*pr),false);
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,w/hh,.01,30);
+ sc.add(new T.HemisphereLight(0xffe3e6,0x331018,1.3));const d=new T.DirectionalLight(0xffffff,1.3);d.position.set(1.5,2,2);sc.add(d);
+ const d2=new T.DirectionalLight(0xff2a3a,lv>1?1.3:.35);d2.position.set(-2,.5,-1.5);sc.add(d2);
+ const pl=new T.PointLight(0xff2a3a,lv>1?lv*.35:0,3);pl.position.set(0,.2,.5);sc.add(pl);
+ const pv=new T.Group(),g=awmWrap(awmBuild(),lv);g.position.x=-.2;pv.add(g);pv.rotation.y=-.5;pv.rotation.x=.12;sc.add(pv);
+ cam.position.set(0,.05,Math.max(2.1,1.8/(2*Math.tan(Math.PI/12)*(w/hh))));cam.lookAt(0,0,0);
+ let em=null;const NS=lv>=2?lv*22:0;
+ if(NS){const pos=new Float32Array(NS*3);for(let i=0;i<NS;i++){pos[i*3]=(Math.random()-.5)*1.6;pos[i*3+1]=(Math.random()-.5)*.8;pos[i*3+2]=(Math.random()-.5)*.6}
+  const gm=new T.BufferGeometry();gm.setAttribute("position",new T.BufferAttribute(pos,3));em=new T.Points(gm,new T.PointsMaterial({color:0xff3b4d,size:.022,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending}));sc.add(em)}
+ let drag=null,idle=0;cv.style.touchAction="none";
+ cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+ cv.onpointermove=e=>{if(!drag)return;pv.rotation.y+=(e.clientX-drag.x)*.012;pv.rotation.x=Math.max(-1.3,Math.min(1.3,pv.rotation.x+(e.clientY-drag.y)*.01));drag={x:e.clientX,y:e.clientY}};
+ cv.onpointerup=cv.onpointercancel=()=>{drag=null;idle=0};
+ (function loop(t){if(my!==JP.pv||!document.body.contains(cv)){r.dispose();try{r.forceContextLoss()}catch(e){}return}
+  requestAnimationFrame(loop);if(!drag&&++idle>60)pv.rotation.y+=.012;
+  if(em){const a=em.geometry.attributes.position;for(let i=0;i<NS;i++){let y=a.array[i*3+1]+.004+(i%5)*.0005;if(y>.45)y=-.45;a.array[i*3+1]=y;a.array[i*3]+=Math.sin(t/700+i)*.0006}a.needsUpdate=true}
+  if(lv>1)pl.intensity=lv*.35*(.8+.2*Math.sin(t/300));
+  r.render(sc,cam)})(0)}
+
 function shInfo(k){cs(`<h3>${SHDT[k]} · tushish foizlari</h3><div class="aif">${SH_RATES[k].map(p=>`<div><span>${p[1]}</span><b>${p[2]}%</b></div>`).join("")}</div>${k==="out"?`<p class="lmute" style="font-size:11px">Sotib olish: o‘g‘il 700 Shadow token, qiz 500 Shadow token. Takror tushsa token qaytadi (o‘g‘il 350, qiz 250).</p>`:k==="awm"?`<p class="lmute" style="font-size:11px">Daraja narxlari (AWM token): 2-daraja 150, 3-daraja 350, 4-daraja 500, 5-daraja 700, 6-daraja 850, 7-daraja 1000. 7-darajada emotsa ochiladi.</p>`:""}<button class="btn" onclick="closeM()">Yopish</button>`)}
 function shSpin(k,n,skip){
  if(SHS.busy)return;if(!shOn(k)){appToast("Bu jekpot hozir ochiq emas");return}
@@ -4900,7 +5042,7 @@ function shSpin(k,n,skip){
  if(S.gems<cost){appToast("CL yetarli emas");try{gemShop()}catch(e){}return}
  const run=async()=>{const b=$("#shok");if(b)b.disabled=true;SHS.busy=1;
   try{const j=await shCall("spin",{k,n,key:shKey()});closeM();LB.shd=j.view;try{await svLoadLedger()}catch(e){}shHud();
-   await shReel(k,j.res[j.res.length-1]);SHS.busy=0;shWin(k,j.res,n)}
+   {const last=j.res[j.res.length-1];await (k==="awm"?shReel(k,last):shAnim(k,last.t,n===10))}SHS.busy=0;shWin(k,j.res,n)}
   catch(e){SHS.busy=0;closeM();info("Ochilmadi",esc((e&&e.message)||"Xatolik"))}};
  if(skip)return run();
  cs(`<h3>${n} ta ochish</h3><p>${cost} CL sarflanadi.</p><div class="cmpb"><button class="btn sec" onclick="closeM()">Bekor qilish</button><button class="btn" id="shok">Tasdiqlash</button></div>`);
@@ -4927,10 +5069,11 @@ function shWin(k,res,n){
 function shWinClose(){const w=document.getElementById("shwin");if(w)w.remove();try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}if((JP.tab||"").startsWith("sh_"))shDraw(JP.tab.slice(3))}
 function shAgain(){const n=SHS.n||1,w=document.getElementById("shwin");if(w)w.remove();try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}shSpin(SHS.k,n,true)}
 function shBuy(c){
+ if(c==="boy"?shV().own.b:shV().own.g){appToast("Sizda bor");return}
  const pr=c==="boy"?700:500,nm=c==="boy"?"O‘g‘il kiyimi":"Qiz kiyimi";
  if(shTk()<pr){appToast("Shadow token yetarli emas ("+shTk()+" / "+pr+")");return}
  cs(`<h3>${nm}</h3><p>${pr} Shadow token sarflanadi. Kiyim inventarda bo‘laklarga bo‘linadi.</p><div class="cmpb"><button class="btn sec" onclick="closeM()">Bekor qilish</button><button class="btn" id="shby">Sotib olish</button></div>`);
- $("#shby").onclick=async()=>{$("#shby").disabled=true;try{const j=await shCall("buy",{c});LB.shd=j.view;closeM();appToast(nm+" olindi");try{sfx("legend")}catch(e){}shHud();shRight("out")}catch(e){closeM();info("Olinmadi",esc((e&&e.message)||"Xatolik"))}}}
+ $("#shby").onclick=async()=>{$("#shby").disabled=true;try{const j=await shCall("buy",{c});LB.shd=j.view;closeM();appToast(nm+" olindi");try{sfx("legend")}catch(e){}shHud();if((JP.tab||"")==="sh_out")shDraw("out")}catch(e){closeM();info("Olinmadi",esc((e&&e.message)||"Xatolik"))}}}
 /* --- AWM UPG kuchaytirish oynasi --- */
 const SH_DM=[1,1,1.05,1.1,1.15,1.2,1.25,1.3],SH_RM=[1,1,1.04,1.08,1.12,1.16,1.2,1.25];
 const shM=()=>{const l=Math.min(7,shLv());return{d:SH_DM[l],r:SH_RM[l]}};
@@ -4946,7 +5089,7 @@ function shUpgDraw(){
  let label,dis=true;
  if(lv<1)label="Avval jekpotdan AWM UPG skinini yuting";else if(lv>=7)label="MAKSIMAL DARAJA";else if(tk<cost)label=`${nx}-daraja · ${tk} / ${cost} token`;else{label=`${nx}-DARAJAGA KUCHAYTIRISH · ${cost} token`;dis=false}
  const NMS=["","Basic","Red Edge","Blood Flow","Samurai Aura","Shadow Power","Max Form","AWM UP G Emote"];
- o.innerHTML=`<div class="jpbg shd u"><i class="r1"></i><i class="r2"></i><i class="r3"></i><div class="shaura"></div><div class="shp">${shPetals(12)}</div></div>
+ o.innerHTML=`${shBgHtml("u")}
  <div class="jptop"><span class="jpbo"><img src="${SHD_AT}" alt=""> ${tk}</span><span class="jpttl">AWM · SHADOW UPG</span><button class="jpx" onclick="shUpgClose()">✕</button></div>
  <div class="aku sh"><div class="akbig" id="shbig" style="filter:drop-shadow(0 0 ${2+sel*3}px #ff2a3a)"><img src="${SHD_IMG["L"+sel]}" alt=""><div class="shp">${shPetals(2+sel*2)}</div></div>
  <div class="akst"><h3>${sel}-DARAJA · ${NMS[sel]}</h3>${sel===7?`<p class="akem">Emotsa ochiladi: qo‘l cho‘ziladi, orqadan kobra chiqib AWM ga kiradi (Inventar → Emotsalar).</p>`:""}
@@ -5165,7 +5308,7 @@ function lShopTab(v){SHX.v=v;lShop(true)}
 /* narx/balans qatorlari (xarid oynalari uchun) */
 const sxRows=pr=>`<div class="sxrw"><span>Narxi</span><b class="shpr">${ic("crystal",14)} ${pr} CL</b></div><div class="sxrw"><span>Balansingiz</span><b>${S.gems} CL</b></div><div class="sxrw tot ${S.gems<pr?"bad":""}"><span>Qoladi</span><b>${S.gems-pr} CL</b></div>`;
 /*SHDMOD-C: inventar, arsenal, do'kon */
-const WC_IMG=(()=>{try{const s=decodeURIComponent(CRATE_IMG.split(",").slice(1).join(","));return 'data:image/svg+xml;utf8,'+encodeURIComponent(s.replace(/#([0-9a-fA-F]{6})/g,(m,h)=>{const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let hh=0,ss=0;if(d){ss=l>.5?d/(2-mx-mn):d/(mx+mn);hh=mx===r?((g-b)/d+(g<b?6:0)):mx===g?(b-r)/d+2:(r-g)/d+4;hh*=60}if(hh>150&&hh<270)hh=355;const c=(1-Math.abs(2*l-1))*ss,x=c*(1-Math.abs((hh/60)%2-1)),mm=l-c/2;const q=hh<60?[c,x,0]:hh<120?[x,c,0]:hh<180?[0,c,x]:hh<240?[0,x,c]:hh<300?[x,0,c]:[c,0,x];const f=v=>("0"+Math.round((v+mm)*255).toString(16)).slice(-2);return"#"+f(q[0])+f(q[1])+f(q[2])}))}catch(e){return CRATE_IMG}})();
+const WC_IMG=(()=>{try{const s=decodeURIComponent(CRATE_IMG.split(",").slice(1).join(",")).replace(">AK47<",">AWM<");return 'data:image/svg+xml;utf8,'+encodeURIComponent(s.replace(/#([0-9a-fA-F]{6})/g,(m,h)=>{const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let hh=0,ss=0;if(d){ss=l>.5?d/(2-mx-mn):d/(mx+mn);hh=mx===r?((g-b)/d+(g<b?6:0)):mx===g?(b-r)/d+2:(r-g)/d+4;hh*=60}if(hh>150&&hh<270)hh=355;const c=(1-Math.abs(2*l-1))*ss,x=c*(1-Math.abs((hh/60)%2-1)),mm=l-c/2;const q=hh<60?[c,x,0]:hh<120?[x,c,0]:hh<180?[0,c,x]:hh<240?[0,x,c]:hh<300?[x,0,c]:[c,0,x];const f=v=>("0"+Math.round((v+mm)*255).toString(16)).slice(-2);return"#"+f(q[0])+f(q[1])+f(q[2])}))}catch(e){return CRATE_IMG}})();
 const SW_PARTS=[["head",1,"Shadow bosh kiyimi"],["mask",2,"Shadow Samurai niqobi"],["top",4,"Shadow badan kiyimi"],["glove",8,"Shadow qo‘lqopi"],["pants",16,"Shadow shimi"],["shoe",32,"Shadow botinkasi"]];
 const SWT={c:{},q:{}};
 function swThumb(f,bit){const k=f+bit;if(SWT.c[k])return SWT.c[k];if(!SWT.q[k]){SWT.q[k]=1;swGenT(f,bit)}return EW_BLANK}
