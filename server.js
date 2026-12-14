@@ -1517,7 +1517,7 @@ async function loadBans() {
 const HUD_KEYS = ["jump", "crouch", "prone", "run", "fire", "swap"];
 const numIn = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
 const BN_IDS = ["b1"]; // yangi bannerlar chiqqanda shu yerga qo'shiladi
-const HOLD_KINDS = ["m4g", "m4a", "m4p", "m4", "ak"]; // lobbida qo'lda ushlanadigan qurollar (klientdagi lHold() bilan bir xil ro'yxat)
+const HOLD_KINDS = ["m4g", "m4a", "m4p", "m4", "ak", "awm"]; // lobbida qo'lda ushlanadigan qurollar (klientdagi lHold() bilan bir xil ro'yxat)
 async function holdFix(uid, h) { // lobbida qo'lda ushlanadigan qurol: faqat umrbod skin (Gold Snake) yoki oddiy
   h = HOLD_KINDS.includes(h) ? h : "";
   if (h === "m4p") { try { if (!psSkinOn(await psGet(uid))) h = "m4"; } catch (e) { h = "m4"; } }

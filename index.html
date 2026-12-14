@@ -4638,19 +4638,19 @@ function lOv(title,tabs,body,back,act){
  lyr.insertAdjacentHTML("beforeend",`<div class="lov"><div class="lovh"><button class="lback" onclick="${back}">‹</button><b>${title}</b>${act||""}</div><div class="lovb"><div class="lovt">${tabs}</div><div class="lovc" id="lovc">${body}</div></div></div>`)}
 
 /* --- QO'LDAGI QUROL (lobbi, komanda, profil) --- */
-const lHold=()=>{const h=(S.set&&S.set.hold)||"",v=(LB.jp&&LB.jp.skin)||{};return h==="m4p"?(spSkinOn()?"m4p":"m4"):h==="m4g"?((v.has&&v.life)?"m4g":"m4"):h==="m4a"?(aurOwn("m4")?"m4a":"m4"):h==="m4"?"m4":h==="ak"?"ak":""};
+const lHold=()=>{const h=(S.set&&S.set.hold)||"",v=(LB.jp&&LB.jp.skin)||{};return h==="m4p"?(spSkinOn()?"m4p":"m4"):h==="m4g"?((v.has&&v.life)?"m4g":"m4"):h==="m4a"?(aurOwn("m4")?"m4a":"m4"):h==="m4"?"m4":h==="ak"?"ak":h==="awm"?"awm":""};
 function holdGun(m,kind){
  if(!m||!kind||!window.THREE||typeof M4_OBJ==="undefined")return;
  try{const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
   const dR=V(-.5,-.5,.62).normalize(),dL=V(.3,-.22,.93).normalize();            /* qo'llarning yo'nalishi */
   const Hr=V(.56,1.5,0).addScaledVector(dR,.74),Hl=V(-.56,1.5,0).addScaledVector(dL,.74); /* panja joylari */
-  const Pg=V(-.07,-.06,0),Pf=V(.23,.035,0),am=Pf.clone().sub(Pg).normalize();   /* modeldagi dasta va old tutqich */
+  const aw7=kind==="awm",Pg=aw7?V(-.09,-.07,0):V(-.07,-.06,0),Pf=aw7?V(.33,.03,0):V(.23,.035,0),am=Pf.clone().sub(Pg).normalize();   /* modeldagi dasta va old tutqich */
   const aw=Hl.clone().sub(Hr),dist=aw.length();aw.normalize();
   const q1=new T.Quaternion().setFromUnitVectors(am,aw),Y=V(0,1,0),up=V(0,1,0).applyQuaternion(q1);
   const u=up.clone().addScaledVector(aw,-up.dot(aw)),w=Y.clone().addScaledVector(aw,-Y.dot(aw));
   const ang=Math.atan2(new T.Vector3().crossVectors(u,w).dot(aw),u.dot(w));
-  const q=new T.Quaternion().setFromAxisAngle(aw,ang).multiply(q1),sc=dist/.315;
-  const gun=kind==="ak"?akjWrap(akBuild()):m4Build(lHoldKind(kind)),g=new T.Group();g.add(gun);g.scale.set(sc,sc,sc*1.5);g.quaternion.copy(q);
+  const q=new T.Quaternion().setFromAxisAngle(aw,ang).multiply(q1),sc=dist/Pf.clone().sub(Pg).length();
+  const gun=kind==="awm"?awmWrap(awmBuild(),shLv()):kind==="ak"?akjWrap(akBuild()):m4Build(lHoldKind(kind)),g=new T.Group();g.add(gun);g.scale.set(sc,sc,sc*1.5);g.quaternion.copy(q);
   g.position.copy(Hr).sub(Pg.clone().multiplyScalar(sc).applyQuaternion(q));
   m.add(g);m.userData.hold=g;
   m.userData.hq={r:new T.Quaternion().setFromUnitVectors(V(0,-1,0),dR),l:new T.Quaternion().setFromUnitVectors(V(0,-1,0),dL)}}catch(e){}}
@@ -5186,32 +5186,44 @@ function shdFxShadow(g,t,e){const u=g.userData,T=THREE;
  X.G.visible=au>.02;X.r1.material.opacity=.8*au;X.r2.material.opacity=.5*au;X.r1.scale.setScalar(1+.08*Math.sin(t*4));X.r2.scale.setScalar(1+.12*Math.sin(t*3+1));X.r1.rotation.z=t*.8;X.r2.rotation.z=-t*.5;
  X.sm.material.opacity=.8*au;X.sp.material.opacity=.8*au;
  X.K.visible=t>=2&&e>.02;X.K.position.set(.56,-1.5+2.75*kp,.62);X.K.children[4].material.opacity=.7*Math.min(1,e)}
-function shdFxAwm(g,t,e){const u=g.userData,T=THREE;
- if(!u.awx){const G=new T.Group(),N=14,segs=[];
-  for(let i=0;i<N;i++){const m=new T.Mesh(new T.SphereGeometry(i===0?.11:Math.max(.035,.08-i*.003),10,8),new T.MeshBasicMaterial({color:new T.Color().setHSL(i/N,.95,.58)}));G.add(m);segs.push(m)}
-  const hood=new T.Mesh(new T.SphereGeometry(.12,10,8),new T.MeshBasicMaterial({color:0xff7a1a}));hood.scale.set(2.2,1.5,.35);G.add(hood);
-  const ey=[-.05,.05].map(x=>{const m=new T.Mesh(new T.SphereGeometry(.018,6,6),new T.MeshBasicMaterial({color:0xff0000}));G.add(m);return m});
-  const b1=shPts(G,50,{c:0xff2a3a,s:.08,o:.85,add:1,v:.45,f:(p,i,u2,ph,tt)=>{const a=ph*6.283+tt*2,r=.15+u2*1.2;p[i*3]=Math.cos(a)*r;p[i*3+1]=1.3+(u2-.5)*1.8;p[i*3+2]=-1.25+Math.sin(a)*r*.6}});
-  const b2=shPts(G,40,{c:0x050208,s:.1,o:.7,add:0,v:.35,f:(p,i,u2,ph,tt)=>{const a=ph*6.283-tt*1.6,r=.2+u2*1.3;p[i*3]=Math.cos(a)*r;p[i*3+1]=1.1+(u2-.4)*2;p[i*3+2]=-1.25+Math.sin(a)*r*.6}});
-  const Gn=new T.Group(),gun=awmWrap(awmBuild(),7);Gn.add(gun);Gn.rotation.y=-Math.PI/2;Gn.position.set(.45,1.42,.62);
-  const fl=new T.Sprite(new T.SpriteMaterial({map:shGlow(),color:0xff4b5c,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));fl.scale.set(2.6,2.6,1);Gn.add(fl);
-  G.add(Gn);g.add(G);u.awx={G,segs,hood,ey,b1,b2,Gn,fl,N}}
- const X=u.awx,N=X.N;
- const A=(i,tt)=>{const gr=shEase((tt-.5)/1),k=N-1-i;return[Math.sin(k*.6+tt*5)*.12*gr,.12+k*.115*gr,-1.25+Math.cos(k*.6+tt*5)*.06*gr]};
- const bz=(p,a,b,c)=>{const q=1-p;return[q*q*a[0]+2*q*p*b[0]+p*p*c[0],q*q*a[1]+2*q*p*b[1]+p*p*c[1],q*q*a[2]+2*q*p*b[2]+p*p*c[2]]};
- const ab=shEase((t-.4)/.6)*(1-shEase((t-2.2)/.8))*e;X.b1.material.opacity=.85*ab;X.b2.material.opacity=.7*ab;X.b1.visible=X.b2.visible=ab>.02;
- let hp=null;
- for(let i=0;i<N;i++){const s=X.segs[i];let pos,vis=true;
-  if(t<1.7)pos=A(i,t);else{const pj=shEase((t-1.7)/1.2)-i*.05;if(pj<=0)pos=A(i,1.7);else if(pj>=1)vis=false;else pos=bz(pj,A(i,1.7),[.9,2.7,-.2],[.45,1.45,.9])}
-  s.visible=vis&&t>.5&&t<3&&e>.02;if(vis&&pos)s.position.set(pos[0],pos[1],pos[2]);if(i===0)hp=vis?pos:null}
- const hv=!!hp&&t>.5&&t<3&&e>.02;X.hood.visible=hv;X.ey.forEach(m=>m.visible=hv);if(hv){X.hood.position.set(hp[0],hp[1]+.02,hp[2]+.06);X.ey[0].position.set(hp[0]-.05,hp[1]+.04,hp[2]+.11);X.ey[1].position.set(hp[0]+.05,hp[1]+.04,hp[2]+.11)}
- const gs=shEase((t-1.9)/.6)*(1-shEase((t-6.2)/.6));X.Gn.visible=gs>.01;X.Gn.scale.setScalar(Math.max(.001,gs));
- X.fl.material.opacity=Math.max(0,Math.sin(Math.max(0,Math.min(1,(t-2.3)/.8))*Math.PI))*.9}
+function shdFxAwm(g,t){const u=g.userData,T=THREE,sm=shEase,V=(x,y,z)=>new T.Vector3(x,y,z),ad=(c,o)=>Object.assign({color:c,transparent:true,blending:T.AdditiveBlending,depthWrite:false},o||{});
+ if(!u.awx){const G=new T.Group(),rc=document.createElement("canvas");rc.width=rc.height=512;const x=rc.getContext("2d"),gr=x.createRadialGradient(256,256,0,256,256,256);
+  gr.addColorStop(0,"rgba(255,30,50,.8)");gr.addColorStop(.6,"rgba(150,8,25,.5)");gr.addColorStop(1,"rgba(60,0,8,0)");x.fillStyle=gr;x.fillRect(0,0,512,512);
+  x.strokeStyle="#ff3b4d";x.shadowColor="#ff1a30";x.shadowBlur=12;[[238,5],[205,3],[150,4],[72,3]].forEach(a=>{x.lineWidth=a[1];x.beginPath();x.arc(256,256,a[0],0,6.283);x.stroke()});
+  for(let i=0;i<48;i++){const a=i/48*6.283,r0=i%4?214:204;x.lineWidth=i%4?2:4;x.beginPath();x.moveTo(256+Math.cos(a)*r0,256+Math.sin(a)*r0);x.lineTo(256+Math.cos(a)*228,256+Math.sin(a)*228);x.stroke()}
+  for(let i=0;i<12;i++){const a=i/12*6.283;x.save();x.translate(256+Math.cos(a)*176,256+Math.sin(a)*176);x.rotate(a+1.5708);shKanji(x,0,0,26,"#ff5a6a",true);x.restore()}
+  x.lineWidth=3;x.beginPath();for(let i=0;i<=6;i++){const a=i*2.0944-1.5708;x[i?"lineTo":"moveTo"](256+Math.cos(a)*140,256+Math.sin(a)*140)}x.stroke();
+  const rune=new T.Mesh(new T.PlaneGeometry(5.2,5.2),new T.MeshBasicMaterial(ad(0xffffff,{map:new T.CanvasTexture(rc),side:T.DoubleSide,opacity:0}))),flo=new T.Mesh(new T.PlaneGeometry(10,10),new T.MeshBasicMaterial(ad(0xff1228,{map:shGlow(),opacity:0})));
+  rune.rotation.x=flo.rotation.x=-Math.PI/2;rune.position.set(0,.03,.5);flo.position.set(0,.02,.5);G.add(flo,rune);
+  const a1=shPts(G,110,{c:0xff2a3a,s:.09,o:.9,add:1,v:.38,f:(p,i,w,ph,tt)=>{const a=ph*6.283+tt*2.4+w*4,r=.5+.4*Math.sin(w*6+ph*9);p[i*3]=Math.cos(a)*r;p[i*3+1]=w*2.5;p[i*3+2]=Math.sin(a)*r}}),
+   a2=shPts(G,80,{c:0x040106,s:.17,o:.65,add:0,v:.3,f:(p,i,w,ph,tt)=>{const a=ph*6.283-tt*1.8-w*3,r=.6+.45*Math.sin(w*5+ph*7);p[i*3]=Math.cos(a)*r;p[i*3+1]=.1+w*2.4;p[i*3+2]=Math.sin(a)*r}}),
+   sp=shPts(G,70,{c:0xff5a6a,s:.06,o:.9,add:1,v:.5,f:(p,i,w,ph,tt)=>{const a=ph*6.283+tt*1.6,r=.15+w*1.1;p[i*3]=Math.cos(a)*r;p[i*3+1]=.6+w*1.9;p[i*3+2]=1.05+Math.sin(a)*r}});
+  const N=30,segs=[];for(let i=0;i<N;i++){const r=i?Math.max(.03,.078-i*.0017):.105,m=new T.Mesh(new T.SphereGeometry(r,10,8),new T.MeshBasicMaterial({color:i%3===1?0xff1a30:0x0a0206}));G.add(m);segs.push(m)}
+  const hood=new T.Mesh(new T.SphereGeometry(.14,12,10),new T.MeshBasicMaterial({color:0xb30f26}));hood.scale.set(1.9,1.6,.26);G.add(hood);
+  const eyes=[0,1].map(()=>{const m=new T.Mesh(new T.SphereGeometry(.02,6,6),new T.MeshBasicMaterial({color:0xffe14a}));G.add(m);return m}),hg=new T.Sprite(new T.SpriteMaterial(ad(0xff2a3a,{map:shGlow(),opacity:.8})));hg.scale.set(.7,.7,1);G.add(hg);
+  const Pv=new T.Group(),A=new T.Group(),B=new T.Group(),g1=awmWrap(awmBuild(),1),g7=awmWrap(awmBuild(),7);g1.position.x=g7.position.x=-.19;B.add(g1,g7);A.add(B);Pv.add(A);
+  const fl=new T.Sprite(new T.SpriteMaterial(ad(0xff4b5c,{map:shGlow(),opacity:0})));fl.scale.set(3.4,3.4,1);Pv.add(fl);G.add(Pv);g.add(G);u.awx={G,rune,flo,a1,a2,sp,segs,hood,eyes,hg,Pv,A,B,g1,g7,fl,N}}
+ const X=u.awx,N=X.N,ph=t-.2,gp=sm((t-1.8)/1)*(1-sm((t-7.7)/.8)),ab=sm((t-.1)/.6)*(1-sm((t-6.6)/.9)),sa=sm((t-5.3)/.5)*(1-sm((t-7.6)/.7));
+ X.G.visible=true;X.rune.material.opacity=gp;X.flo.material.opacity=.7*gp;X.rune.scale.setScalar(.3+.7*gp);X.rune.rotation.z=t*.35;
+ X.a1.material.opacity=.9*ab;X.a2.material.opacity=.65*ab;X.a1.visible=X.a2.visible=ab>.02;X.sp.material.opacity=.9*sa;X.sp.visible=sa>.02;
+ /* kobra yo'li: personaj atrofida spiral -> AWM atrofida o'ralish -> AWM ichiga kirish */
+ const path=s=>{const o=Math.max(0,s),ang=s*4+3.14,r=.95+.12*Math.sin(s*3),y=.1+1.9*sm(o/2.6)+.2*Math.sin(s*5)*sm(o),k=sm((s-2.8)/.9),b=s*6,rr=.26*(1-sm((s-4.6)/.8)),yy=Math.min(2,Math.max(1.1,2-(s-3)*1.1));
+  return V(Math.cos(ang)*r*(1-k)+Math.cos(b)*rr*k,y*(1-k)+yy*k,Math.sin(ang)*r*(1-k)+(1.05+Math.sin(b)*rr)*k)};
+ const P0=[];for(let i=0;i<N;i++){const s=ph-i*.03,p=path(s),vs=sm((s+.2)/.3)*(1-sm((s-4.9)/.5)),m=X.segs[i];P0.push(p);m.visible=vs>.02&&t<7.2;m.scale.setScalar(Math.max(.001,vs));m.position.copy(p)}
+ const hv=X.segs[0].visible;X.hood.visible=X.hg.visible=hv;X.eyes.forEach(m=>m.visible=hv);
+ if(hv){const h=P0[0],d=h.clone().sub(P0[1]).normalize(),sd=V(0,1,0).cross(d).normalize().multiplyScalar(.045);
+  X.hood.quaternion.setFromUnitVectors(V(0,0,1),d);X.hood.position.copy(h).addScaledVector(d,-.06).add(V(0,.07,0));X.hg.position.copy(h);
+  X.eyes[0].position.copy(h).addScaledVector(d,.08).add(sd).add(V(0,.03,0));X.eyes[1].position.copy(h).addScaledVector(d,.08).sub(sd).add(V(0,.03,0))}
+ /* AWM: yerdan 1-daraja ko'rinishida chiqadi, kobra kirgach 7-darajaga aylanadi, so'ng qo'l oldiga yotadi */
+ const rs=sm((t-3)/1.3),sw=sm((t-5.5)/.25),k=sm((t-6)/.9),vz=t>3?1-sm((t-7.9)/.6):0;
+ X.Pv.visible=vz>.02;X.Pv.scale.setScalar(Math.max(.001,(.4+1.1*rs)*(1-.25*k)*vz));X.Pv.position.set(.22*k,.25+.9*rs+.3*k,1.05-.3*k);
+ X.A.rotation.y=-Math.PI/2*k+(1-k)*t*.8;X.B.rotation.z=Math.PI/2*(1-k)+.04*Math.sin(t*2);X.g1.visible=sw<.5;X.g7.visible=sw>=.5;
+ X.fl.material.opacity=Math.max(0,Math.sin(Math.min(1,Math.max(0,(t-5.2)/.9))*Math.PI))*.9}
+
 Object.assign(EMO,{
  em_shadow:{dur:7,pv:2,fz:3,ly:1.2,d:8,f:(P,t,E,g)=>{const bow=shEase(t/.9)*(1-shEase((t-1.9)/.6)),ar=shEase((t-1.7)/.5)*(1-shEase((t-6.2)/.6)),e=1-shEase((t-6.3)/.7);
   P.rx=.85*bow;P.ra=[-1*ar,.06*ar];P.la=[-.9*ar,0];P.ry=.1*sn(t*.8)*(1-bow);shdFxShadow(g,t,e)}},
- em_awmup:{dur:7.2,pv:2,fz:3,ly:1.3,d:8,f:(P,t,E,g)=>{const a=shEase(t/.8)*(1-shEase((t-6.2)/.6)),e=1-shEase((t-6.4)/.8);
-  P.ra=[-1.5*a,.05*a];P.la=[-1.3*a,-.15*a];P.y=.02*sn(t*2)*a;shdFxAwm(g,t,e)}}});
+ em_awmup:{dur:8.6,pv:5,fz:3,ly:1.3,d:9,f:(P,t,E,g)=>{const a=shEase((t-.9)/.7)*(1-shEase((t-7.8)/.6));P.ra=[-1.55*a,.04*a];P.la=[-.25*a,-.1*a];P.y=.02*sn(t*2)*a;shdFxAwm(g,t)}}});
 EMS.push({id:"em_shadow",n:"Shadow Samurai",k:"game",price:0,d:"Shadow Samurai kollab emotsasi"},{id:"em_awmup",n:"Shadow AWM",k:"game",price:0,d:"AWM UPG 7-daraja emotsasi"});
 EMI.em_shadow=EMS[EMS.length-2];EMI.em_awmup=EMS[EMS.length-1];
 
@@ -5316,8 +5328,9 @@ async function swGenT(f,bit){const k=f+bit;try{await loadThree();ensureAssets();
  const V=TH.V[({1:"head",2:"head",4:"torso",8:"torso",16:"legs",32:"feet"})[bit]]||TH.V.full;TH.cam.position.set(Math.sin(.5)*V[1],V[0]+.25,Math.cos(.5)*V[1]);TH.cam.lookAt(0,V[0],0);TH.r.render(TH.s,TH.cam);
  SWT.c[k]=TH.r.domElement.toDataURL("image/png");TH.s.remove(m);document.querySelectorAll('img[data-swb="'+k+'"]').forEach(im=>im.src=SWT.c[k])}catch(e){SWT.q[k]=0}}
 function swItems(sub){const p=SW_PARTS.find(a=>a[0]===sub),L=[];if(!p)return L;
- [["b","O‘g‘il"],["g","Qiz"]].forEach(([f,nm])=>{if(swOwn(f))L.push({k:"sw",id:"sw"+f+p[1],f,sb:p[1],n:p[2]+" · "+nm,has:true,eq:!!(swBitsOf(f)&p[1]),life:1,img:swThumb(f,p[1]),src:"Shadow Samurai"})});return L}
+ [["b","O‘g‘il"],["g","Qiz"]].forEach(([f,nm])=>{if(swOwn(f)&&f===swGen())L.push({k:"sw",id:"sw"+f+p[1],f,sb:p[1],n:p[2]+" · "+nm,has:true,eq:!!(swBitsOf(f)&p[1]),life:1,img:swThumb(f,p[1]),src:"Shadow Samurai"})});return L}
 async function swTog(f,bit){const cur=swBitsOf(f),nb=(cur&bit)?(cur&~bit):(cur|bit);
+ if(!(cur&bit)){await apDropBit(bit);await spDropBits(bit);if(bit===1)await hatDrop()}
  try{const j=await shCall("parts",{g:f,bits:nb});LB.shd=j.view;SKX.holdDirty=1;try{lStage()}catch(e){}}catch(e){appToast((e&&e.message)||"Xatolik")}
  lInv("clo")}
 function shSellAsk(k,n){if(n<1)return;
@@ -5343,10 +5356,10 @@ async function lWcOpen(n){n=Math.max(1,Math.min(100,shWc(),Math.floor(+n)||1));i
  catch(e){closeM();info("Ochilmadi",esc((e&&e.message)||"Xatolik"))}}
 function wcCard(){if(!shOn("awm"))return"";const n=shWc();
  return `<div class="sxc hot"><i class="sxr">AWM</i><div class="sxa">${n?`<em>${n} ta</em>`:""}<img src="${WC_IMG}" alt=""></div><b>AWM yashik</b><small>Ichidan 1–100 ta AWM token chiqadi</small><div class="sxp"><span class="shpr">${ic("crystal",15)} 40 CL</span><button class="btn sm" onclick="lWcBuy(1)">Sotib olish</button></div></div>`}
-function lArsAwm(){LI="weap";const lv=shLv(),M=shM();
+function lArsAwm(){LI="weap";const lv=shLv(),M=shM(),hk=lHold()==="awm",home=`<button class="arhome ${hk?"on":""}" title="Lobbida qo‘lda ushlash" onclick="lHoldSet('awm')">${skI("home",26)}</button>`;
  const ST=[["Zarar",Math.round(100*M.d)+"",Math.min(100,Math.round(100*M.d/1.3))],["Otish tezligi",(1/1.4*M.r).toFixed(2)+" / s",Math.min(100,Math.round(30*M.r))],["Magazin","5",16],["Qayta o‘qlash","2.8 s",30],["Boshga zarar","1 zarba",100]];
  const body=`<div class="ars"><div class="arl"><small class="lmute">AVTOMAT</small>${arCards("awm")}</div>
-<div class="arm"><div class="art"><div class="arst"><h3>AWM<small>${lv?"Shadow UPG · "+lv+"-daraja":"Standart"}</small></h3>${ST.map(s=>`<div class="arbar">${s[0]}<b>${s[1]}</b><i><s style="width:${s[2]}%"></s></i></div>`).join("")}<div class="arbtn">${lv?`<button class="btn sm shb" onclick="shUpgOpen()">KUCHAYTIRISH</button>`:(shOn("awm")?`<button class="btn sm shb" onclick="JP.tab='sh_awm';jpOpen()">Shadow UPG jekpoti</button>`:"")}<button class="btn sm" disabled>Cho‘l jangi do‘koni · 🪙 4500</button></div></div>
+<div class="arm"><div class="art"><div class="arst"><h3>AWM<small>${lv?"Shadow UPG · "+lv+"-daraja":"Standart"}</small></h3>${ST.map(s=>`<div class="arbar">${s[0]}<b>${s[1]}</b><i><s style="width:${s[2]}%"></s></i></div>`).join("")}<div class="arbtn">${home}${lv?`<button class="btn sm shb" onclick="shUpgOpen()">KUCHAYTIRISH</button>`:(shOn("awm")?`<button class="btn sm shb" onclick="JP.tab='sh_awm';jpOpen()">Shadow UPG jekpoti</button>`:"")}<button class="btn sm" disabled>Cho‘l jangi do‘koni · 🪙 4500</button></div></div>
 <div class="arv">${lv?'<i class="akjb big" style="background:linear-gradient(180deg,#ff6b78,#c4122a);color:#fff">UPG</i>':""}<canvas id="wvc"></canvas><small>Barmoq bilan buring</small></div></div></div></div>`;
  lOv("Arsenal","",body,"lInv('clo')");const o=$("#lobby .lov");if(o)o.classList.add("inv");wvStart("awm")}
 
@@ -5442,11 +5455,21 @@ async function apGen(bit){try{await loadThree();ensureAssets();thEnsure();const 
  const V=TH.V[({1:"head",2:"head",4:"torso",8:"torso",16:"legs",32:"feet"})[bit]]||TH.V.full;TH.cam.position.set(Math.sin(.5)*V[1],V[0]+.25,Math.cos(.5)*V[1]);TH.cam.lookAt(0,V[0],0);TH.r.render(TH.s,TH.cam);
  APT.c[bit]=TH.r.domElement.toDataURL("image/png");TH.s.remove(m);document.querySelectorAll('img[data-apb="'+bit+'"]').forEach(im=>im.src=APT.c[bit])}catch(e){APT.q[bit]=0}}
 /* bitta bo'lakni taqish / yechish: boshqa kiyimlarga (Black Beanie va h.k.) tegmaydi */
+/* bitta slotga faqat bitta kiyim: boshqa tizimlardagi shu slot bo'lagini yechish */
+async function swDropBits(bit){const f=swGen(),c=swBitsOf(f);if(!(c&bit))return;try{const j=await shCall("parts",{g:f,bits:c&~bit});LB.shd=j.view}catch(e){}}
+async function hatDrop(){if(!jpOn("hat"))return;try{const j=await jpCall("equip",{what:"hat",on:0});LB.jp=j.view;if(JP.st)JP.st=j.view}catch(e){}}
+async function apDropBit(bit){if(!(aurOn("out")&&(AP.bits&bit)))return;const nb=AP.bits&~bit;AP.bits=nb;apSave();try{await aurSet("out",nb?1:0)}catch(e){}}
+async function hatTog(on){if(on){await apDropBit(1);await spDropBits(1);await swDropBits(1)}jpEquip("hat",on)}
+/* tanlangan kiyim eski kiyim o'rniga qanday turishini ko'rsatadi */
+function skPrev(it){const slot=it.k==="ap"?it.bit:it.k==="sw"?it.sb:it.k==="sp"?((it.vr==="x"&&it.bit2===2)?4:it.bit2):1,e=spEqOf(LB.sp||SP_NOV);
+ let ab=(aurOn("out")?AP.bits:0)&~slot,sw=swBitsOf(swGen())&~slot,hat=slot===1?0:(jpOn("hat")?1:0),code=(e.g&~slot)|((e.b&~slot)<<6)|((e.x&~spXm(slot))<<12);
+ if(it.k==="ap")ab|=it.bit;else if(it.k==="sw")sw|=it.sb;else if(it.k==="sp")code=spCodeWith(it.vr,it.bit2);else hat=1;
+ skStage({hat:!!hat,ab,sp:code,sw:sw?64+(sw&63):0,emo:""})}
 async function apTog(bit){
  if(!aurOwn("out")){lAurora();return}
  const was=aurOn("out"),worn=was?AP.bits:0,nb=(worn&bit)?(worn&~bit):(worn|bit);
  AP.bits=nb;apSave();SKX.apb=0;
- try{if(nb)await aurSet("out",1);else if(was)await aurSet("out",0);if(nb&&(nb&bit))await spDropBits(bit);SKX.holdDirty=1}catch(e){try{appToast((e&&e.message)||"Xatolik")}catch(_){}}
+ try{if(nb)await aurSet("out",1);else if(was)await aurSet("out",0);if(nb&&(nb&bit)){await spDropBits(bit);await swDropBits(bit);if(bit===1)await hatDrop()}SKX.holdDirty=1}catch(e){try{appToast((e&&e.message)||"Xatolik")}catch(_){}}
  lInv("clo")}
 const SKX={aur:0,apb:0,pk:"",sub:{clo:"head",oth:"xp",prof:"bn"},emo:"",hat:0,sk:"",cp:"cp_1",cpL:0};
 const SKC={};
@@ -5524,15 +5547,12 @@ function skAct(k,it){
  if(k==="sp")return spAct(it);
  if(k==="sw")return `<button class="btn sm" onclick="swTog('${it.f}',${it.sb})">${it.eq?"Yechish":"Taqish"}</button>`;
  if(k==="ap"){return it.has?`<button class="btn sm" onclick="apTog(${it.bit})">${it.eq?"Yechish":"Taqish"}</button>`:`<button class="btn sm" onclick="lAurora()">Aurora jekpoti</button>`}
- const has=jpHas("hat"),eq=jpOn("hat");return has?`<button class="btn sm" onclick="SKX.hat=0;jpEquip('hat',${eq?0:1})">${eq?"Yechish":"Taqish"}</button>`:`<button class="btn sm" onclick="jpOpen()">Jekpotdan yuting</button>`}
+ const has=jpHas("hat"),eq=jpOn("hat");return has?`<button class="btn sm" onclick="SKX.hat=0;hatTog(${eq?0:1})">${eq?"Yechish":"Taqish"}</button>`:`<button class="btn sm" onclick="jpOpen()">Jekpotdan yuting</button>`}
 function skPick(id){
  const it=skCloItems(SKX.sub.clo).find(i=>i.id===id);if(!it)return;SKX.pk=id;
  document.querySelectorAll(".skce[data-id]").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
  const a=document.getElementById("skact");if(a)a.innerHTML=skAct(it.k,it);
- if(it.k==="ap"){SKX.spp=0;SKX.apb=it.bit;SKX.hat=0;skStage({hat:it.bit===1?false:jpOn("hat"),ab:apShow(),sp:spShow(),emo:""})}
- else if(it.k==="sw"){SKX.apb=0;SKX.hat=0;SKX.spp=0;skStage({hat:false,ab:apShow(),sp:spShow(),sw:64+it.sb,cg:it.f==="g"?"dgirl":"boy",emo:""})}
- else if(it.k==="sp"){SKX.apb=0;SKX.hat=0;SKX.spp=spCodeWith(it.vr,it.bit2);skStage({hat:false,ab:apShow(),sp:SKX.spp,emo:""})}
- else{SKX.spp=0;SKX.apb=0;SKX.hat=1;if(SKC.setHat)SKC.setHat(true)}}
+ SKX.apb=0;SKX.spp=0;SKX.hat=0;skPrev(it)}
 function skClo(){
  const sub=SKX.sub.clo,items=skCloItems(sub).filter(i=>i.has),nm=SK_CLO.find(a=>a[0]===sub)[1];
  const cnt=k=>skCloItems(k).filter(i=>i.has).length||"";
@@ -7940,7 +7960,7 @@ async function spTog(vr,bit,q){const v=LB.sp;if(!v)return;
  if(cur)n[vr]&=~bit;
  else if(uz){for(const k of["g","b","x"])n[k]&=~4;n.x|=2}
  else{for(const k of["g","b","x"])n[k]&=~(k==="x"?spXm(bit):bit);n[vr]|=bit}
- const ab=uz?4:bit;
+ const ab=uz?4:bit;if(!cur){await swDropBits(ab);if(ab===1)await hatDrop()}
  if(!cur&&aurOn("out")&&(AP.bits&ab)){try{await apTog(ab)}catch(x){}}
  await spEquipSend(n,spSkinEq());SPX.spp=0;if(!q)lInv("clo")}
 async function spSkinSet(on){const e=spEqOf(LB.sp);await spEquipSend(e,on)}
