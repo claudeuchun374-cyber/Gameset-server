@@ -1429,7 +1429,7 @@ body.nohint #pkhint{display:none!important}
 .akv3.shv3 small{color:#ff9aa3}
 </style>
 
-</head>
+<style>.pckb{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:6px;background:#000c;border:1px solid #fff8;color:#fff;font:800 11px/16px system-ui,sans-serif;text-align:center;pointer-events:none;z-index:9;box-sizing:border-box}.pckr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #ffffff18}.pckk{min-width:92px;padding:6px 12px;border-radius:8px;border:1px solid #ffffff44;background:#ffffff14;color:inherit;font-weight:800;cursor:pointer}.pckk.on{border-color:#22d3ee;color:#22d3ee}</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="lt" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>
@@ -2589,7 +2589,7 @@ function bindInput(){
  const jp=$("#pkjump");jp.addEventListener("pointerdown",e=>{e.stopPropagation();PK.jump=true;PK.jh=1;jp.classList.add("on")});
  const jr=()=>{PK.jh=0;jp.classList.remove("on")};jp.addEventListener("pointerup",jr);jp.addEventListener("pointercancel",jr);
  addEventListener("keydown",e=>{if(!PK.on)return;PK.keys[e.code]=1;if(e.code==="Space"){PK.jump=true;PK.jh=1;e.preventDefault()}});
- addEventListener("keyup",e=>{PK.keys[e.code]=0;if(e.code==="Space")PK.jh=0});
+ addEventListener("keyup",e=>{PK.keys[e.code]=0;if(e.code==="Space")PK.jh=0});addEventListener("blur",()=>{for(const k in PK.keys)PK.keys[k]=0;PK.jh=0});
  addEventListener("resize",()=>{if(PK.on)layout()});addEventListener("orientationchange",()=>{if(PK.on)setTimeout(layout,250)});
 }
 /* LANDSCAPE: try a real orientation lock; if the phone stays in portrait, turn the game screen by CSS */
@@ -3713,7 +3713,7 @@ function settingsSheet(){const sw=(k,l)=>`<div class="sw">${l}<button class="tg 
  ${sw("vib","Vibratsiya")}
  <h4 class="shn">Grafika sifati</h4>${opt("gfx",[["low","Oddiy"],["std","Normal"],["high","Juda yaxshi"]])}
  <h4 class="shn">Kamera sezgirligi</h4><div class="sw"><span>${setv("camS").toFixed?setv("camS").toFixed(1):setv("camS")}x</span><input type="range" min="50" max="200" value="${Math.round(camK()*100)}" oninput="S.set=S.set||{};S.set.camS=this.value/100;this.previousElementSibling.textContent=(this.value/100).toFixed(1)+'x';save()" style="width:70%"></div>
- ${sw("hints","Maslahatlar")}<button class="btn sec" onclick="closeM()">Yopish</button>`);i18nNode($("#modal"),setv("lang"))}
+ ${sw("hints","Maslahatlar")}${PC_DEV?`<h4 class="shn">Kompyuter tugmalari</h4><div id="pckbox">${pckHTML()}</div>`:""}<button class="btn sec" onclick="closeM()">Yopish</button>`);i18nNode($("#modal"),setv("lang"))}
 
 /* ===== FLYING CARPET: bir martalik xarid (har xaridda CL yechiladi, ishlatilgach qayta sotib olinadi) ===== */
 S.cpn=S.cpn||{cp_1:0,cp_3:0,cp_5:0};
@@ -4432,7 +4432,7 @@ function lobbyRender(){
  ${lInParty()?`<button class="lmodeb" onclick="lModePick()"><span class="lpi">${lPerson(1,22)}</span><b>${Math.max(2,LP.mode)} kishilik</b></button>`:""}
  <button class="lchr ${lInParty()?"team":""}" onclick="lChars()">${CI[lAv()]&&CI[lAv()].head?`<img src="${CI[lAv()].head}" alt="">`:""}<span>Personaj</span></button>
  <button class="lstart" onclick="shStart()">START</button></div>`;
- layoutApp();lStage();lNames();LB.sig=lSig();if(!LB.aurT){LB.aurT=1;akjLoad();shLoad(()=>{try{lStage()}catch(e){}});spLoad(()=>{try{lobbyRefresh()}catch(e){}});aurLoad(()=>{try{if(aurOn("out")||LB.crewAo)lStage()}catch(e){}})}}
+ layoutApp();lStage();lNames();LB.sig=lSig();try{pckBadges()}catch(e){}if(!LB.aurT){LB.aurT=1;akjLoad();shLoad(()=>{try{lStage()}catch(e){}});spLoad(()=>{try{lobbyRefresh()}catch(e){}});aurLoad(()=>{try{if(aurOn("out")||LB.crewAo)lStage()}catch(e){}})}}
 const lDoor='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8"/><path d="M10 12h11M17.5 8.5L21 12l-3.5 3.5"/></svg>';
 /* komandada: har bir personaj tagida nik; o'zimning nik oldida eshik (komandadan chiqish), lider nikining oxirida toj */
 function lNames(){
@@ -5667,10 +5667,36 @@ function lSetBn(id){S.set=S.set||{};S.set.bn=id;save();lApp("set_save",{set:S.se
 
 /* --- SOZLAMALAR --- */
 function lsDraft(){const d={};["vol","sfx","vib","gfx","fps","shadow","camS","joyS","hud"].forEach(k=>d[k]=setv(k));d.hudl=JSON.parse(JSON.stringify(setv("hudl")||{}));return d}
+/* ===== KOMPYUTER: klaviatura va sichqoncha sozlamalari (CS2 / Free Fire PC uslubida) ===== */
+const PC_DEV=(()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matches}catch(e){return false}})();
+const PCK_DEF={game:{fwd:["Oldinga","KeyW"],back:["Orqaga","KeyS"],left:["Chapga","KeyA"],right:["O‘ngga","KeyD"],jump:["Sakrash","Space"],run:["Yugurish","ShiftLeft"],crouch:["O‘tirish","KeyC"],prone:["Yotish","KeyZ"],fire:["O‘q uzish","KeyE"],scope:["Pritsel","KeyV"],reload:["Qayta o‘qlash","KeyR"],swap:["Qurolni olish / yashirish","KeyQ"],emote:["Emotsa","KeyG"],shop:["Do‘kon","KeyB"],map:["Xarita","KeyM"],sett:["Sozlamalar","KeyP"]},
+ lobby:{linv:["Inventar","KeyI"],lpass:["Uzbek Pass","KeyU"],ljack:["Djekpot","KeyJ"],lmis:["Missiyalar","KeyN"],lchat:["Chat","KeyH"],lshop:["Do‘kon","KeyB"],lmode:["Rejim tanlash","KeyM"],lchr:["Personaj","KeyC"],lstart:["START","Enter"],lsett:["Sozlamalar","KeyO"],lreq:["Xabarlar","KeyK"],lgem:["CL do‘koni","KeyL"],lprof:["Profil","KeyP"]}};
+let PCK_U={},PCK_CAP=null;try{PCK_U=JSON.parse(localStorage.getItem("gs_pck")||"{}")||{}}catch(e){}
+const pckKey=(g,a)=>{const u=PCK_U[g+"."+a];return u!==undefined?u:PCK_DEF[g][a][1]};
+const pckAct=(g,code)=>{for(const a in PCK_DEF[g])if(pckKey(g,a)===code)return a;return ""};
+const pckLbl=c=>!c?"—":c.startsWith("Key")?c.slice(3):c.startsWith("Digit")?c.slice(5):({Space:"Space",ShiftLeft:"Shift",ShiftRight:"Shift",ControlLeft:"Ctrl",ControlRight:"Ctrl",AltLeft:"Alt",Enter:"Enter",Tab:"Tab",ArrowUp:"↑",ArrowDown:"↓",ArrowLeft:"←",ArrowRight:"→",Backquote:"`"})[c]||c.replace("Numpad","Num");
+const pckSave=()=>{try{localStorage.setItem("gs_pck",JSON.stringify(PCK_U))}catch(e){}};
+function pckSet(g,a,code){for(const b in PCK_DEF[g])if(b!==a&&pckKey(g,b)===code)PCK_U[g+"."+b]="";PCK_U[g+"."+a]=code;pckSave();pckBadges()}
+function pckReset(){PCK_U={};pckSave();pckBadges()}
+function pckCap(g,a){PCK_CAP={g,a};pckRefresh()}
+function pckRefresh(){const c=document.getElementById("pckbox");if(c)c.innerHTML=pckHTML()}
+const pckOn=()=>PC_DEV&&setv("pckb")!==false;
+function pckHTML(){const grp=(g,t)=>`<h4>${t}</h4>`+Object.keys(PCK_DEF[g]).map(a=>{const c=PCK_CAP&&PCK_CAP.g===g&&PCK_CAP.a===a;return `<div class="pckr"><span>${PCK_DEF[g][a][0]}</span><button class="pckk ${c?"on":""}" onclick="pckCap('${g}','${a}')">${c?"Tugmani bosing…":esc(pckLbl(pckKey(g,a)))}</button></div>`}).join("");
+ return `<p class="lmute" style="font-size:12px">Kompyuter uchun: sichqoncha <b>chap tugma — otish</b>, <b>o‘ng tugma — pritsel</b>. Harfni o‘zgartirish uchun tugmani bosing, so‘ng klaviaturadan yangi harfni tanlang (Esc — bekor qilish).</p><div class="pckr"><span>Tugmalar ustida harflarni ko‘rsatish</span><button class="tg ${setv("pckb")!==false?"on":""}" onclick="setOpt('pckb',${setv("pckb")===false});pckRefresh()"></button></div>`+grp("game","O‘yin ichida")+grp("lobby","Lobbida")+`<button class="btn sec" onclick="pckReset();pckRefresh()">Standart holatga qaytarish</button>`}
+const PCK_HUD={shjump:"jump",shrun:"run",shfire:"fire",shrl:"reload",shcrch:"crouch",shprn:"prone",shscp:"scope",shemb:"emote",shx:"sett",shshopb:"shop",shswap:"swap"};
+const PCK_LOB=[[".lmb:nth-child(1)","linv"],[".lmb:nth-child(2)","lpass"],[".lmb:nth-child(3)","ljack"],[".lmb:nth-child(4)","lmis"],[".lmb:nth-child(5)","lchat"],[".lmb:nth-child(6)","lshop"],[".lmode","lmode"],[".lchr","lchr"],[".lstart","lstart"],[".ltr .lib:nth-child(2)","lsett"],[".ltr .lib:nth-child(1)","lreq"],[".lcl","lgem"],[".lbn","lprof"]];
+function pckBadges(){const on=pckOn(),put=(el,g,a)=>{if(!el)return;let b=el.querySelector(":scope>.pckb");const k=pckKey(g,a);if(!on||!k){if(b)b.remove();return}
+  if(!b){b=document.createElement("b");b.className="pckb";if(getComputedStyle(el).position==="static")el.style.position="relative";el.appendChild(b)}if(b.textContent!==pckLbl(k))b.textContent=pckLbl(k)};
+ for(const id in PCK_HUD)put(document.getElementById(id),"game",PCK_HUD[id]);PCK_LOB.forEach(([s,a])=>put(document.querySelector("#lobby "+s),"lobby",a))}
+if(PC_DEV){setInterval(pckBadges,1200);
+ addEventListener("keydown",e=>{if(!PCK_CAP)return;e.preventDefault();e.stopImmediatePropagation();const c=PCK_CAP;PCK_CAP=null;if(e.code!=="Escape")pckSet(c.g,c.a,e.code);pckRefresh()},true);
+ addEventListener("keydown",e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||PCK_CAP)return;const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||"")||t.isContentEditable))return;
+  const lo=document.getElementById("lobby");if(!lo||lo.hidden||!lo.offsetWidth)return;if(window.GSHOOT&&GSHOOT.X&&GSHOOT.X.on)return;if(typeof lOpen==="function"&&lOpen())return;const md=document.getElementById("modal");if(md&&md.innerHTML.trim())return;
+  const a=pckAct("lobby",e.code);if(!a)return;const el=lo.querySelector(PCK_LOB.find(x=>x[1]===a)[0]);if(el){e.preventDefault();el.click()}})}
 function lSettings(tab){
  if(!LS.d)LS.d=lsDraft();
  LS.tab=tab||LS.tab||"main";
- const T=[["main","Asosiy"],["gfx","Grafika"],["sens","Sezgirlik"],["acc","Hisob"]];if(LB.adm||isAdmin())T.push(["panel","Panel"]);
+ const T=[["main","Asosiy"],["gfx","Grafika"],["sens","Sezgirlik"],["acc","Hisob"]];if(PC_DEV)T.splice(3,0,["keys","Klaviatura"]);if(LB.adm||isAdmin())T.push(["panel","Panel"]);
  const tabs=T.map(t=>`<button class="lt ${LS.tab===t[0]?"on":""}" onclick="lSettings('${t[0]}')">${t[1]}</button>`).join("");
  lOv("Sozlamalar",tabs,"","lsClose()",["main","gfx","sens"].includes(LS.tab)?'<button class="btn" style="width:auto;margin-left:auto;padding:8px 24px" onclick="lsSave()">Saqlash</button>':"");lsBody()}
 const lTg=(k,on)=>`<button class="tg ${on?"on":""}" onclick="lsTg('${k}',this)"></button>`;
@@ -5697,6 +5723,7 @@ function lsBody(){
   <div class="lrow"><span>Kamera sezgirligi</span>${lSl("camS",d.camS,0.4,2.5,0.1,v=>(+v).toFixed(1))}</div>
   <div class="lrow"><span>Joystik sezgirligi</span>${lSl("joyS",d.joyS,0.4,2.5,0.1,v=>(+v).toFixed(1))}</div>
   <p class="lmute">O‘zgarishlar "Saqlash" tugmasini bosganda akkauntingizga saqlanadi.</p>${sv}`;
+ else if(LS.tab==="keys")h=`<div id="pckbox">${pckHTML()}</div>`;
  else if(LS.tab==="acc")h=`<h4>Akkaunt</h4>
   <div class="lrow"><span>Nik</span><b>${esc(S.name||"")}</b></div><div class="lrow"><span>ID</span><b>${esc(gsID())}</b></div>
   <div class="lrow"><span>Akkauntga kirilgan qurilmalar<small>Shu akkauntga kirgan qurilmalar soni</small></span><b class="lv">${LB.dev}</b></div>
@@ -7583,7 +7610,7 @@ function setOpen(){
  <h5>Sezgirlik</h5>${row("Kamera sezgirligi","camS",.4,2.5)}${row("Joystik sezgirligi","joyS",.4,2.5)}
  <h5>HUD</h5>${seg("hud",[[1,"HUD 1"],[2,"HUD 2"]])}<p class="shnote">Tugmalarni surish: lobbi → Sozlamalar → Asosiy → Tahrirlash. U yerda saqlangan joylashuv o‘yinda ham shunday bo‘ladi.</p><div class="shsr"><span>Minikarta</span><button class="shtg ${S.set&&S.set.mm===false?"":"on"}" onclick="shSet('mm')">${S.set&&S.set.mm===false?"O‘chiq":"Yoqilgan"}</button></div>
  <h5>Grafika</h5>${seg("gfx",[["low","Oddiy"],["std","Normal"],["high","Juda yaxshi"]])}<small style="display:block;opacity:.75;margin:2px 0 6px">Oddiy — soyasiz, xira va sodda teksturalar, eng tez · Normal — hozirgi grafika · Juda yaxshi — soyalar bilan eng sifatli</small>${seg("fps",[[30,"30 FPS"],[60,"60 FPS"]])}
- <button class="btn shexit" onclick="shAsk()">Chiqish</button></div>`;$("#shset").hidden=false}
+ ${PC_DEV?`<h5>Kompyuter tugmalari</h5><div id="pckbox">${pckHTML()}</div>`:""}<button class="btn shexit" onclick="shAsk()">Chiqish</button></div>`;$("#shset").hidden=false}
 
 /* ---------- raund ---------- */
 function newRound(r,wt,again){
@@ -7648,8 +7675,8 @@ function botCtl(p,dt){
  return{mx:dx*sl,mz:dz*sl,jump:a.av>0&&a.jmp&&p.gr&&Math.random()<.1}}
 
 /* ---------- boshqaruv ---------- */
-function moveVec(){let jx=X.joy.x,jy=X.joy.y;const k=X.keys;
- if(k.KeyW||k.ArrowUp)jy+=1;if(k.KeyS||k.ArrowDown)jy-=1;if(k.KeyD||k.ArrowRight)jx+=1;if(k.KeyA||k.ArrowLeft)jx-=1;
+function moveVec(){let jx=X.joy.x,jy=X.joy.y;const k=X.keys,G=n=>k[pckKey("game",n)];
+ if(G("fwd")||k.ArrowUp)jy+=1;if(G("back")||k.ArrowDown)jy-=1;if(G("right")||k.ArrowRight)jx+=1;if(G("left")||k.ArrowLeft)jx-=1;
  const l=Math.hypot(jx,jy);if(l>1){jx/=l;jy/=l}
  const fx=-Math.sin(X.yaw),fz=-Math.cos(X.yaw),rx=Math.cos(X.yaw),rz=-Math.sin(X.yaw);
  return{mx:fx*jy+rx*jx,mz:fz*jy+rz*jx}}
@@ -7657,7 +7684,7 @@ function bind(){
  const host=$("#shc"),jb=$("#shj"),kn=jb.firstElementChild,ptr=new Map();let jid=null,jo=null;
  const XY=e=>X.rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
  host.style.touchAction="none";
- host.addEventListener("pointerdown",e=>{try{host.setPointerCapture(e.pointerId)}catch(_){}$("#shem").hidden=true;const[x,y]=XY(e);
+ host.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){if(e.button===2){e.preventDefault();scopeTog();return}if(e.button!==0)return;X.fire=true;if(PC_DEV&&!document.pointerLockElement){try{host.requestPointerLock()}catch(_){}}}try{host.setPointerCapture(e.pointerId)}catch(_){}$("#shem").hidden=true;const[x,y]=XY(e);
   if(e.pointerType!=="mouse"&&x<X.gw*.5&&y>X.gh*.25&&jid===null){jid=e.pointerId;jo={x,y};jb.style.cssText=`display:block;left:${x-55}px;top:${y-55}px`;kn.style.transform="translate(0,0)"}
   else ptr.set(e.pointerId,{x,y})});
  host.addEventListener("pointermove",e=>{const[x,y]=XY(e);
@@ -7666,9 +7693,11 @@ function bind(){
   if(ptr.size>=2){const o=[...ptr.entries()].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(x-o.x,y-o.y);if(d1>0)X.dist=cl(X.dist*d0/d1,4,16)}
   else{const k=typeof camK==="function"?camK():1;const sc=X.scope?(X.me&&X.me.wt==="awm"?.16:.3):1;X.yaw-=(x-p.x)*.006*k*sc;X.pitch=cl(X.pitch+(y-p.y)*.005*k*sc,-.55,1.3)}
   p.x=x;p.y=y});
- const up=e=>{if(e.pointerId===jid){jid=null;X.joy.x=X.joy.y=0;jb.style.display="none"}ptr.delete(e.pointerId)};
+ const up=e=>{if(e.pointerType==="mouse"&&(e.button===0||e.type==="pointercancel"))X.fire=false;if(e.pointerId===jid){jid=null;X.joy.x=X.joy.y=0;jb.style.display="none"}ptr.delete(e.pointerId)};
  host.addEventListener("pointerup",up);host.addEventListener("pointercancel",up);
  host.addEventListener("wheel",e=>{X.dist=cl(X.dist+e.deltaY*.01,4,16)},{passive:true});
+ host.addEventListener("mousemove",e=>{if(document.pointerLockElement!==host)return;const k=typeof camK==="function"?camK():1,sc=X.scope?(X.me&&X.me.wt==="awm"?.16:.3):1;X.yaw-=e.movementX*.0032*k*sc;X.pitch=cl(X.pitch+e.movementY*.0028*k*sc,-.55,1.3)});
+ host.addEventListener("contextmenu",e=>{e.preventDefault();pcClear()});
  const hold=(id,on,off)=>{const b=$(id);b.addEventListener("pointerdown",e=>{e.stopPropagation();b.classList.add("on");on()});const r=()=>{b.classList.remove("on");off&&off()};b.addEventListener("pointerup",r);b.addEventListener("pointercancel",r);b.addEventListener("pointerleave",r)};
  hold("#shjump",()=>{X.jump=true});
  hold("#shrun",()=>{X.run=true},()=>{X.run=false});
@@ -7688,8 +7717,13 @@ function bind(){
  tap("#shscp",()=>scopeTog());
  tap("#shswap",e=>{const b=e.target.closest&&e.target.closest("button");if(b)eqSet(b.dataset.s==="1")});
  tap("#shemb",()=>emoOpen());
- addEventListener("keydown",e=>{if(!X.on)return;X.keys[e.code]=1;if(e.code==="Space"){X.jump=true;e.preventDefault()}if(e.code==="ShiftLeft")X.run=true;if(e.code==="KeyM")mapToggle();if(e.code==="KeyR")startReload();if(e.code==="KeyC")poseTog(1);if(e.code==="KeyZ")poseTog(2);if(e.code==="KeyQ")eqSet(!(X.me&&X.me.eq));if(e.code==="KeyF"||e.code==="KeyB")shopOpen();if(e.code==="KeyE"||e.code==="Enter")X.fire=true});
- addEventListener("keyup",e=>{X.keys[e.code]=0;if(e.code==="ShiftLeft")X.run=false;if(e.code==="KeyE"||e.code==="Enter")X.fire=false});
+ const pcT=e=>{const t=e.target;return !!t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||"")||t.isContentEditable)},unl=()=>{try{document.exitPointerLock()}catch(_){}};
+ function pcClear(){for(const k in X.keys)X.keys[k]=0;X.run=false;X.fire=false}
+ addEventListener("keydown",e=>{if(!X.on||pcT(e)||PCK_CAP)return;X.keys[e.code]=1;if(e.code==="Enter"){X.fire=true;return}const a=pckAct("game",e.code);if(!a)return;
+  if(a==="jump"){X.jump=true;e.preventDefault();return}if(a==="run"){X.run=true;return}if(a==="fire"){X.fire=true;return}if(e.repeat)return;
+  if(a==="map"){unl();mapToggle()}else if(a==="reload")startReload();else if(a==="crouch")poseTog(1);else if(a==="prone")poseTog(2);else if(a==="swap")eqSet(!(X.me&&X.me.eq));else if(a==="scope")scopeTog();else if(a==="emote"){unl();emoOpen()}else if(a==="sett"){unl();setOpen()}else if(a==="shop"){unl();shopOpen()}});
+ addEventListener("keyup",e=>{X.keys[e.code]=0;const a=pckAct("game",e.code);if(a==="run")X.run=false;if(a==="fire"||e.code==="Enter")X.fire=false});
+ addEventListener("blur",pcClear);document.addEventListener("visibilitychange",()=>{if(document.hidden)pcClear()});document.addEventListener("pointerlockchange",()=>{if(!document.pointerLockElement)pcClear()});
  addEventListener("resize",()=>{if(X.on)layout()});addEventListener("orientationchange",()=>{if(X.on)setTimeout(layout,250)})}
 function layout(){
  const ov=$("#sh"),port=innerHeight>innerWidth;X.rot=port;
@@ -7905,13 +7939,13 @@ async function start(m){
  try{if(typeof netInit==="function")netInit().catch(()=>{});if(!X.built){init();X.built=true}try{gfxApplyMatch()}catch(e){}prog(60);await sleep(60);setupMatch(m);hudBuild();hudTick(true)}
  catch(e){console.error(e);$("#shldt").textContent="Xaritani qurishda xatolik.";$("#shlde").hidden=false;X.busy=false;return}
  prog(85);try{if(!document.fullscreenElement&&typeof lLock==="function")lLock()}catch(e){}
- X.st="load";X.t0=performance.now();X.awarded=false;X.scope=false;layout();X.on=true;X.run=false;X.fire=false;X.last=performance.now();X.acc=0;X.lc=-1;cancelAnimationFrame(X.raf);X.raf=requestAnimationFrame(frame);
+ X.st="load";X.t0=performance.now();X.awarded=false;X.scope=false;layout();try{pckBadges()}catch(e){}X.on=true;X.run=false;X.fire=false;X.last=performance.now();X.acc=0;X.lc=-1;cancelAnimationFrame(X.raf);X.raf=requestAnimationFrame(frame);
  await sleep(Math.max(0,1600-(performance.now()-t0)));prog(100);await sleep(180);
  $("#shld").hidden=true;X.busy=false;
  if(X.isHost)newRound(1,K.WARM+4);else{X.st="wait";ban("<small>Boshqa o‘yinchilar yuklanmoqda…</small>",0)}}
 function exit(){
  if(X.t0&&!X.awarded&&X.P.length)awardXp();
- snd({t:"ml"});X.on=false;X.busy=false;X.mm=null;cancelAnimationFrame(X.raf);X.st="";X.joy.x=X.joy.y=0;X.jump=false;X.run=false;
+ snd({t:"ml"});try{document.exitPointerLock()}catch(e){}X.on=false;X.busy=false;X.mm=null;cancelAnimationFrame(X.raf);X.st="";X.joy.x=X.joy.y=0;X.jump=false;X.run=false;
  X.P.forEach(p=>{if(X.sc)X.sc.remove(p.g3)});X.P=[];X.me=null;
  clearTimeout(banT);const ov=$("#sh");ov.hidden=true;ov.style.cssText="";["shov","shend","shask","shban","shld","shem","shemw","shshop","shset","shwd"].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=true});
  try{layoutApp();lobbyRefresh(true)}catch(e){}mmUi()}
