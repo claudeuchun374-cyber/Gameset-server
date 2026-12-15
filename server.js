@@ -169,6 +169,19 @@ async function adminUid() {
   adminCache = { t: Date.now(), uid: rec ? String(rec.uid) : "" };
   return adminCache.uid;
 }
+
+// Vaqtincha adminlar (CREATOR beradi): ban bera olmaydi, admin tayinlay olmaydi
+const STAFFC = new Map();
+async function isStaff(uid) {
+  if (!uid) return false;
+  if ((await adminUid()) === uid) return true;
+  const c = STAFFC.get(uid);
+  if (c && Date.now() - c.t < 10000) return c.ok;
+  const r = await getDoc("staff", uid);
+  const ok = !!(r && +r.until > Date.now());
+  STAFFC.set(uid, { t: Date.now(), ok });
+  return ok;
+}
 async function rowsBy(col, field, val, limit) {
   const r = await sb("docs?collection=eq." + col + "&data->>" + field + "=eq." + enc(val) + "&select=id,data&limit=" + limit);
   return r.map((x) => ({ id: x.id, data: x.data }));
@@ -210,7 +223,8 @@ async function dbApi(b) {
   if (op === "get" && col === "config" && id === "app") return [200, { data: await configData() }];
   const uid = String(b.uid || "");
   if (!(await checkAuth(uid, String(b.secret || "")))) return [403, { error: "akkaunt tasdiqlanmadi" }];
-  const admin = uid !== "" && (await adminUid()) === uid;
+  const creator = uid !== "" && (await adminUid()) === uid;
+  const admin = creator || (await isStaff(uid));
   if (op !== "get" && op !== "query" && blocked("db|" + uid, 400)) return [429, { error: "juda ko'p so'rov" }];
 
   if (op === "get") {
@@ -259,7 +273,7 @@ async function dbApi(b) {
     const now = Date.now();
 
     if (col === "config") {
-      if (!admin || op !== "update" || typeof d.adminNick !== "string" || !d.adminNick.trim()) return [403, { error: "ruxsat yo'q" }];
+      if (!creator || op !== "update" || typeof d.adminNick !== "string" || !d.adminNick.trim()) return [403, { error: "ruxsat yo'q" }];
       await putDoc("config", "app", { ...(cur || {}), adminNick: str(d.adminNick.trim(), 16), updatedAt: now });
       return [200, { ok: true }];
     }
@@ -278,7 +292,7 @@ async function dbApi(b) {
       if (d.type === "grant") {
         if (!admin) return [403, { error: "ruxsat yo'q" }];
         if (!ID_RE.test(String(d.uid || ""))) return bad("uid");
-        const row = { uid: String(d.uid), type: "grant", by: uid, ref: str(d.ref, 60), t: now };
+        const row = { uid: String(d.uid), type: "grant", by: await adminUid(), sub: uid, ref: str(d.ref, 60), t: now };
         if (d.cur === "cl" && int(d.amt, 1, 1e6)) { row.cur = "cl"; row.amt = d.amt; }
         else if (d.cur === "prem" && int(d.months, 1, 24)) { row.cur = "prem"; row.months = d.months; }
         else return bad("grant");
@@ -1549,12 +1563,13 @@ async function appApi(b, ip) {
   const uid = String(b.uid || "");
   if (!(await checkAuth(uid, String(b.secret || "")))) return [403, { error: "akkaunt tasdiqlanmadi" }];
   if (BANS.has(uid)) return [403, { error: "Akkauntingiz bloklangan", banned: true }];
-  const admin = (await adminUid()) === uid;
+  const creator = (await adminUid()) === uid;
+  const admin = creator || (await isStaff(uid));
 
   if (op === "me") {
     const [xp, us, au] = await Promise.all([getDoc("xp", uid), getDoc("uset", uid), getDoc("auth", uid)]);
     const dev = au ? Math.max(1, (au.h ? 1 : 0) + (Array.isArray(au.hs) ? au.hs.length : 0)) : 1;
-    return [200, { xp: Math.max(0, Math.floor(+(xp && xp.v) || 0)), set: us || null, dev, admin, jp: jpView(await jpGet(uid)) }];
+    return [200, { xp: Math.max(0, Math.floor(+(xp && xp.v) || 0)), set: us || null, dev, admin, creator, jp: jpView(await jpGet(uid)) }];
   }
   if (op === "set_save") { const cs = cleanSettings(b.set); cs.hold = await holdFix(uid, cs.hold); await putDoc("uset", uid, cs); return [200, { ok: true }]; }
 
@@ -1599,9 +1614,46 @@ async function appApi(b, ip) {
 
   if (!admin) return [403, { error: "faqat admin" }];
 
+  if (["ban", "unban", "ban_list", "staff_grant", "staff_revoke", "staff_list", "purge_prem_log"].includes(op) && !creator) return [403, { error: "Bu amal faqat CREATOR uchun" }];
+
+  if (op === "online_ids") {
+    const nowT = Date.now();
+    const pr = await sb("docs?collection=eq.pres&select=id,data&limit=50000");
+    return [200, { ids: pr.filter((r) => nowT - (+(r.data && r.data.t) || 0) < 45000).map((r) => r.id) }];
+  }
+  if (op === "staff_grant") {
+    const t = String(b.target || ""), hrs = Math.floor(+b.hours);
+    if (!/^u[a-f0-9]{16}$/.test(t) || t === uid) return bad("noto'g'ri akkaunt");
+    if (!(hrs >= 1 && hrs <= 720)) return bad("muddat 1 soat – 30 kun");
+    if (!(await getDoc("users", t))) return bad("akkaunt topilmadi");
+    const until = Date.now() + hrs * 36e5;
+    await putDoc("staff", t, { until, by: uid, t: Date.now() });
+    STAFFC.delete(t);
+    return [200, { ok: true, until }];
+  }
+  if (op === "staff_revoke") {
+    const t = String(b.target || "");
+    if (!/^u[a-f0-9]{16}$/.test(t)) return bad("noto'g'ri akkaunt");
+    await sb("docs?collection=eq.staff&id=eq." + enc(t), { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    STAFFC.delete(t);
+    return [200, { ok: true }];
+  }
+  if (op === "staff_list") {
+    const rows = await sb("docs?collection=eq.staff&select=id,data&limit=200");
+    const out = [];
+    for (const r of rows) { const d = r.data || {}; if (+d.until <= Date.now()) continue; const u = (await getDoc("users", r.id)) || {}; out.push({ uid: r.id, nick: str(u.nick || "?", 16), pid: str(u.playerId || "", 12), until: +d.until }); }
+    return [200, { list: out }];
+  }
+  if (op === "purge_prem_log") { // eski o'yindan qolgan "Premium berildi" yozuvlari bir marta o'chiriladi
+    if (await getDoc("config", "prem_purged")) return [200, { ok: true, already: true }];
+    await sb("docs?collection=eq.alog&data-%3E%3Eact=eq.grant_prem", { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    await putDoc("config", "prem_purged", { t: Date.now() });
+    return [200, { ok: true }];
+  }
+
   if (op === "ban") {
     const t = String(b.target || "");
-    if (!/^u[a-f0-9]{16}$/.test(t) || t === uid) return bad("noto'g'ri akkaunt");
+    if (!/^u[a-f0-9]{16}$/.test(t) || t === uid || t === (await adminUid())) return bad("noto'g'ri akkaunt");
     await putDoc("ban", t, { by: uid, why: str(b.why, 80), t: Date.now() });
     BANS.add(t);
     return [200, { ok: true }];
