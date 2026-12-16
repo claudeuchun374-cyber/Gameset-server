@@ -1770,6 +1770,12 @@ async function partyApi(b) {
     if (arr.length) PINV.set(uid, arr); else PINV.delete(uid);
     return [200, { ok: true }];
   }
+  if (op === "br") {
+    const P = PARTIES.get(PARTY_OF.get(uid));
+    if (!P || P.leader !== uid) return [403, { error: "Faqat lider boshlaydi" }];
+    P.br = now;
+    return [200, { ok: true }];
+  }
   if (op === "leave") { partyLeave(uid); return [200, { ok: true }]; }
   if (op === "mode") {
     const P = PARTIES.get(PARTY_OF.get(uid));
@@ -1787,7 +1793,7 @@ async function partyApi(b) {
       P = PARTIES.get(PARTY_OF.get(uid));
     }
     let party = null;
-    if (P) party = { id: P.id, leader: P.leader, mode: Math.max(P.mode, P.members.length), members: await Promise.all(P.members.map(async (m) => ({ ...(await uInfo(m)), on: now - (await presT(m)) < 45000 }))) };
+    if (P) party = { id: P.id, br: now - P.br < 20000 ? P.br : 0, leader: P.leader, mode: Math.max(P.mode, P.members.length), members: await Promise.all(P.members.map(async (m) => ({ ...(await uInfo(m)), on: now - (await presT(m)) < 45000 }))) };
     const invites = await Promise.all((PINV.get(uid) || []).map(async (i) => ({ ...(await uInfo(i.from)), left: Math.max(0, INV_TTL - (now - i.t)) })));
     const fp = {}, fr = Array.isArray(b.fr) ? b.fr.slice(0, 60) : [];
     if (fr.length) {
@@ -1924,7 +1930,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify({ ok: true, db: HAS_DB, rooms: rooms.size, players: wss.clients.size }));
   }
-  const STATIC = { "/manifest.json": ["manifest.json", "application/manifest+json"], "/sw.js": ["sw.js", "text/javascript"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/.well-known/assetlinks.json": ["assetlinks.json", "application/json"] };
+  const STATIC = { "/br.html": ["br.html", "text/html; charset=utf-8"], "/br.jpg": ["br.jpg", "image/jpeg"], "/manifest.json": ["manifest.json", "application/manifest+json"], "/sw.js": ["sw.js", "text/javascript"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/.well-known/assetlinks.json": ["assetlinks.json", "application/json"] };
   if (url === "/intro.mp4") {
     const f = path.join(__dirname, "intro.mp4");
     return fs.stat(f, (err, st) => {
@@ -1962,7 +1968,8 @@ const server = http.createServer(async (req, res) => {
   res.end("Topilmadi");
 });
 
-const wss = new WebSocketServer({ server });
+const wss = new WebSocketServer({ noServer: true });
+require("./br-server")(server, wss);
 
 const num = (v) => (Number.isFinite(+v) ? Math.max(-5000, Math.min(5000, +v)) : 0);
 const send = (ws, obj) => ws.readyState === 1 && ws.send(JSON.stringify(obj));
