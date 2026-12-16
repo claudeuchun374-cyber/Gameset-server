@@ -16,7 +16,7 @@ module.exports = (server, wss) => {
     q.list.forEach((w, i) => { w.room = room; w.i = i; send(w, { t: "start", i, n: room.list.length, seed, cos, tm }); }); };
   br.on("connection", (ws) => {
     ws.on("message", (raw) => { let m; try { m = JSON.parse(raw); } catch (e) { return; } if (!m) return;
-      if (m.t === "find" && !ws.room && ws.mode === undefined) { const mode = [1, 2, 4].includes(m.mode) ? m.mode : 1; ws.mode = mode; ws.cos = { bag: (m.cos && m.cos.bag) | 0, par: (m.cos && m.cos.par) | 0, box: (m.cos && m.cos.box) | 0 }; ws.code = String(m.code || "").slice(0, 40);
+      if (m.t === "find" && !ws.room && ws.mode === undefined) { const mode = [1, 2, 4].includes(m.mode) ? m.mode : 1; ws.mode = mode; ws.cos = { bag: (m.cos && m.cos.bag) | 0, par: (m.cos && m.cos.par) | 0, box: (m.cos && m.cos.box) | 0, n: String((m.cos && m.cos.n) || "").slice(0, 20) }; ws.code = String(m.code || "").slice(0, 40);
         const q = queue[mode] || (queue[mode] = { list: [], timer: setTimeout(() => start(mode), 60000) }); q.list.push(ws); q.list.forEach((w) => send(w, { t: "wait", n: q.list.length })); if (q.list.length >= 20) start(mode); return; }
       if (m.t === "now" && !ws.room) return start(ws.mode);
       const r = ws.room; if (!r) return;
