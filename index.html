@@ -1074,7 +1074,8 @@ body.nohint #pkhint{display:none!important}
 #shjump{background:radial-gradient(circle at 35% 30%,#fde68acc,#f472b6dd 55%,#8b5cf6ee)!important}
 #shemb{background:linear-gradient(135deg,#be185dcc,#8b5cf6cc)!important}
 .ffw{display:flex;flex-direction:column;align-items:center;font:800 10px system-ui;line-height:1.1;white-space:nowrap}.ffw svg{width:54px!important;height:22px!important;fill:#fff}
-#shswap{width:176px!important;height:50px!important;border-radius:8px!important;gap:5px;padding:0 4px}
+.ffw.h svg{width:26px!important;fill:none;stroke:#fff;stroke-width:2}#shswap button[data-s="0"]{flex:0 0 46px}
+#shswap{width:236px!important;height:50px!important;border-radius:8px!important;gap:5px;padding:0 4px}
 #shswap button{flex:1;height:42px;border-radius:6px;border:2px solid #ffffff33;background:#ffffff1f;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
 #shswap button svg{width:24px;height:24px}
 #shswap button.on{background:#4a3c10dd;border-color:#ffc31a}#shswap button.dis{opacity:.4}
@@ -3283,7 +3284,12 @@ function splitLimb(L,mid){if(!L||L.userData.kn)return;const T=THREE,K=new T.Grou
   const c=o.clone(),k1=(b-mid+.03)/(b-a),k2=(mid-a+.03)/(b-a);part(o,k1,b*(1-k1),L);part(c,k2,a*(1-k2)-mid,K)}
  L.add(K);L.userData.kn=K;const add=L.add.bind(L);
  L.add=(...os)=>{os.forEach(o=>{if(o.position.y<mid){o.position.y-=mid;K.add(o)}else add(o)});return L}}
-function skeleton(g){const u=g.userData;splitLimb(u.la,-.34);splitLimb(u.ra,-.34);splitLimb(u.ll,-.38);splitLimb(u.rl,-.38);return g}
+function legParts(g){const u=g.userData;if(!u.ll||!u.rl)return;g.updateMatrixWorld(true);
+ for(const o of [...g.children]){if(!o.isMesh||o===u.ll||o===u.rl||o===u.la||o===u.ra)continue;const b=new THREE.Box3().setFromObject(o);
+  if(!(b.min.y>.03&&b.max.y<.8&&b.max.y-b.min.y>.15&&Math.abs(o.position.x)<.5&&Math.abs(o.position.z)<.45))continue;
+  const put=(m,L)=>{m.position.sub(L.position);L.add(m)};
+  if(Math.abs(o.position.x)>.04)put(o,o.position.x<0?u.ll:u.rl);else{const c=o.clone(),w=(b.max.x-b.min.x)/4;o.scale.x*=.5;c.scale.x*=.5;o.position.x-=w;c.position.x+=w;put(o,u.ll);put(c,u.rl)}}}
+function skeleton(g){legParts(g);const u=g.userData;splitLimb(u.la,-.34);splitLimb(u.ra,-.34);splitLimb(u.ll,-.38);splitLimb(u.rl,-.38);return g}
 const kset=(L,x)=>{if(L&&L.userData.kn&&L.userData.kn.rotation)L.userData.kn.rotation.x=x};
 function knees(u,a,b,c,d){[u.la,u.ra].forEach(L=>{if(L&&L.userData.kn&&L.userData.kn.rotation)L.userData.kn.rotation.z=0});kset(u.ll,a);kset(u.rl,b);kset(u.la,c);kset(u.ra,d)}
 function bend(u){const k=L=>{const x=L?L.rotation.x:0;return Math.min(2.2,x<0?-x*1.15:x*.6)},e=L=>L?-Math.min(.9,.12+Math.abs(Math.sin(L.rotation.x))*.55):0;knees(u,k(u.ll),k(u.rl),e(u.la),e(u.ra))}
@@ -3506,14 +3512,8 @@ function throneOf(g){const u=g.userData;if(u.throne)return u.throne;const T=THRE
 function emoteStart(g,id,t0){const E=EMO[id];if(!E)return false;const u=g.userData;if(u.em)emoteStop(g);const snap=new Map();g.traverse(o=>{if(o!==g)snap.set(o,[o.visible,o.position.clone(),o.quaternion.clone(),o.scale.clone()])});if(id==="pe_throne")throneOf(g);u.snap=snap;u.em={id,t0,by:g.position.y,bz:g.position.z,bx:g.position.x,ry:g.rotation.y};return true}
 function emoteStop(g){const u=g.userData,e=u.em;if(!e)return;u.em=null;g.position.y=e.by;g.rotation.x=0;g.rotation.z=0;g.rotation.y=e.ry;[u.la,u.ra,u.ll,u.rl].forEach(l=>{if(l)l.rotation.set(0,0,0)});if(u.throne)u.throne.visible=false;if(u.crystal)u.crystal.visible=false;if(u.shx)u.shx.G.visible=false;if(u.awx)u.awx.G.visible=false;if(u.akf)u.akf.G.visible=false;const sn=u.snap;if(sn){const extra=[];g.traverse(o=>{const v=sn.get(o);if(v){o.visible=v[0];o.position.copy(v[1]);o.quaternion.copy(v[2]);o.scale.copy(v[3])}else if(o!==g&&(o.parent===g||sn.has(o.parent)))extra.push(o)});extra.forEach(o=>o.visible=false);u.snap=null}[u.la,u.ra,u.ll,u.rl].forEach(l=>{if(l)l.rotation.set(0,0,0)});knees(u,0,0,0,0)}
 function emoteTick(g,t){const on=emoteTick0(g,t);if(on&&g.userData.em)emoBend(g,t-g.userData.em.t0);return on}
-function emoBend(g,k){const u=g.userData;if(!u.la||!u.ra||!u.ll||!u.rl)return;
- const b=Math.sin(k*8),stand=Math.abs(g.rotation.x)<.4&&Math.abs(u.ll.rotation.x)<.7&&Math.abs(u.rl.rotation.x)<.7;
- [u.ll,u.rl].forEach((L,i)=>{if(!L.userData.kn)return;let n;const h=L.rotation.x;
-  if(stand){const d=Math.max(0,i?-b:b),q=.15+.3*Math.abs(Math.sin(k*4))+.6*d;L.rotation.x=h-q*.5;n=q}else n=h<0?Math.min(2,-h*1.15):.3+h*.6;
-  L.userData.kn.rotation.x=n});
- if(stand)g.position.y-=.05*Math.abs(Math.sin(k*4));
- [u.la,u.ra].forEach((L,i)=>{const K=L.userData.kn;if(!K)return;const up=Math.abs(L.rotation.x)>1.2||Math.abs(L.rotation.z)>1.1,w=Math.sin(k*8+i*Math.PI);
-  K.rotation.x=up?-(.55+.45*w):-(.35+.35*Math.max(0,w));K.rotation.z=Math.abs(L.rotation.z)>1.1?Math.sign(L.rotation.z)*(.5+.4*w):0})}
+function emoBend(g){const u=g.userData;[u.ll,u.rl].forEach(L=>{if(L&&L.userData.kn&&L.userData.kn.rotation){const h=L.rotation.x;L.userData.kn.rotation.x=h<-.15?Math.min(2,-h*1.1):h>.15?h*.6:0}});
+ [u.la,u.ra].forEach(L=>{if(L&&L.userData.kn&&L.userData.kn.rotation){L.userData.kn.rotation.x=-Math.min(.5,Math.abs(L.rotation.x)*.2);L.userData.kn.rotation.z=0}})}
 function emoteTick0(g,t){const u=g.userData,e=u.em;if(!e)return false;const E=EMO[e.id],k=t-e.t0;if(k>E.dur){emoteStop(g);return true}
  const P={la:[0,0],ra:[0,0],ll:0,rl:0,y:0,rx:0,ry:0,rz:0,rlz:0};E.f(P,k,E,g);
  u.la.rotation.set(P.la[0],0,-P.la[1]);u.ra.rotation.set(P.ra[0],0,P.ra[1]);u.ll.rotation.set(P.ll,0,0);u.rl.rotation.set(P.rl,0,P.rlz);
@@ -6066,9 +6066,15 @@ const HUDI=(()=>{
  gear:S+'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>'+E
  }})();
 const FFG={AK47:'M2 11l11-3h20V6h3v3h12v3H34l2 3h-8q1 7 7 11l-5 2q-8-6-8-13h-5l-4 5-3-2 3-5-11 4z',AWM:'M2 10l12-2h3V4h14v3h-3v2h8v2h12v2H32l-3 3h-7l-2 6h-5l1-6-13 4z',M4:'M2 9h10l2-3h18v3h16v4H34l-2 3h-6l2 8h-6l-3-8h-5l-5 5H2z'};
+const FFH='<span class="ffw h"><svg viewBox="0 0 24 24"><path d="M6 10V8a2 2 0 014 0 2 2 0 014 0 2 2 0 014 0v8a5 5 0 01-5 5h-2a5 5 0 01-5-5zM6 12H4a2 2 0 000 4h3"/></svg></span>';
+function ffDraw(me){const sw=$("#shswap");if(!sw)return;if(!me.wp){me.wt2=null;me.ord=[]}
+ const have=me.wp?[me.wt,me.wt2].filter(Boolean):[];me.ord=(me.ord||[]).filter(t=>have.includes(t));have.forEach(t=>{if(!me.ord.includes(t))me.ord.push(t)});
+ const am=X.rl>0?"…":X.ammo+"/∞",key=[me.ord,me.wt,me.eq,am].join();if(sw.dataset.k===key&&sw.querySelector("[data-t]"))return;sw.dataset.k=key;
+ sw.innerHTML=[0,1].map(i=>{const t=me.ord[i],on=t&&me.eq&&t===me.wt;return`<button data-s="1" data-t="${t||""}" class="${on?"on":t?"":"dis"}">${t?ffCard(WNM(t),on?am:""):"bo‘sh"}</button>`}).join("")+`<button data-s="0" class="${me.eq&&me.wp?"":"on"}">${FFH}</button>`}
+function ffPick(t){const me=X.me;if(!me||!me.alive||!t)return;if(t!==me.wt){const a=me.am2!=null?me.am2:WMAG(t);me.am2=X.ammo;me.wt2=me.wt;me.wt=t;X.ammo=a;X.rl=0;X.scope=false;X.fire=false;ssend({k:"w",t,sw:1})}eqSet(true);gunSync(me);btnState()}
 const ffCard=(n,a)=>`<span class="ffw"><svg viewBox="0 0 50 30"><path d="${FFG[/awm/i.test(n)?'AWM':/ak/i.test(n)?'AK47':'M4']}"/></svg>${n} ${a}</span>`;
 function hudIcon(k){
- if(k==="swap")return'<span class="hsw"><i>'+HUDI.hand+'</i><i class="on">'+ffCard('AK47','30/∞')+'</i></span>';
+ if(k==="swap")return'<span class="hsw"><i class="on">'+ffCard('AK47','30/∞')+'</i><i>'+ffCard('AWM','')+'</i><i>'+FFH+'</i></span>';
  return HUDI[k]||"";
 }
 
@@ -7537,7 +7543,7 @@ function recv(f,d){
  case"d":{const v=d.i!=null?X.P[d.i]:p;if(v&&v.alive)killLocal(v,d.by,d.hs);else if(v&&d.by!=null&&v.kfd!==v.kt&&performance.now()-(v.kt||0)<2500)killFeed(v,d.by,d.hs)}break;
  case"h":if(d.dm>0&&d.dm<=(d.x?270:60)){if(X.me&&d.t===X.me.id)dealDmg(X.me,d.dm,d.by,!!d.hs);else if(X.isHost){const q=X.P.find(q=>q.id===d.t);if(q&&q.bot)dealDmg(q,d.dm,d.by,!!d.hs)}}break;
  case"f":tracer(d.o,d.e);break;
- case"w":{const v=d.i!=null?X.P[d.i]:p,nt=d.t==="ak"||d.t==="awm"?d.t:"m4";if(v&&(!v.wp||v.wt!==nt)){v.wp=true;v.wt=nt;v.coin-=WPR(nt);gunSync(v)}}break;
+ case"w":{const v=d.i!=null?X.P[d.i]:p,nt=d.t==="ak"||d.t==="awm"?d.t:"m4";if(v&&(!v.wp||v.wt!==nt)){v.wp=true;v.wt=nt;if(!d.sw)v.coin-=WPR(nt);gunSync(v)}}break;
  case"e":if(p){const g=p.g3;try{if(g.userData.em)emoteStop(g);if(d.id&&EMO[d.id]){emoteStart(g,d.id,X.mt);p.emT=X.mt}}catch(e){}}break;
  case"rv":if(d.t===0||d.t===1){X.rv[d.t]=true;whiteCheck();whiteUi(true)}break;
  case"rr":if(!X.isHost)restartRound();break;
@@ -7641,8 +7647,8 @@ function shopRender(){
  const row=(img,nm,sub,pr,t)=>{const aff=me.coin>=pr,same=own&&me.wt===t;return `<div class="shspi"><img src="${img}" alt=""><div><b>${nm}</b><small>${sub}</small><em>🪙 ${pr}</em></div><button class="btn" ${same||!aff?"disabled":""} onclick="shBuy('${t}')">${same?"Qo‘lingizda":!aff?"Tanga yetmaydi":own?"Almashtirish":"Sotib olish"}</button></div>`};
  $("#shshop").innerHTML=`<div class="shsp" onclick="event.stopPropagation()"><div class="shsph"><b>DO‘KON</b><span>🪙 ${me.coin}</span><button onclick="shShop(0)">✕</button></div>${row(m4Thumb(200,86),"M4A7",`Avtomat · ${K.MAG} o‘q · optik nishon`,K.PRICE,"m4")}${row(akThumb(200,86),"AK47",`Avtomat · ${K.MAG} o‘q · kuchli zarar`,K.AKPRICE,"ak")}${row(awmThumb(200,86),"AWM",`Snayper · ${K.AWMMAG} o‘q · 8X nishon · boshga bir o‘q`,K.AWMPRICE,"awm")}<small>Har raundda ${K.INCOME} tanga beriladi. Har kill uchun 🪙 ${K.KILLC} tanga va XP. Yangi qurol olsangiz eskisi yo‘qoladi (pul qaytmaydi). Yiqilsangiz ham qurol yo‘qoladi.</small></div>`}
 function buy(t){
- t=t==="ak"||t==="awm"?t:"m4";const me=X.me,pr=WPR(t);if(!me||X.st!=="warm"||!me.alive||me.coin<pr||(me.wp&&me.wt===t))return;
- me.coin-=pr;me.wp=true;me.wt=t;me.eq=true;X.scope=false;X.fire=false;X.ammo=WMAG(t);X.rl=0;ssend({k:"w",t:me.wt});gunSync(me);shopRender();hudTick(true)}
+ t=t==="ak"||t==="awm"?t:"m4";const me=X.me,pr=WPR(t);if(!me||X.st!=="warm"||!me.alive||me.coin<pr||(me.wp&&(me.wt===t||me.wt2===t)))return;
+ me.coin-=pr;if(me.wp){me.wt2=me.wt;me.am2=X.ammo}else{me.wt2=null;me.am2=null}me.wp=true;me.wt=t;me.eq=true;X.scope=false;X.fire=false;X.ammo=WMAG(t);X.rl=0;ssend({k:"w",t:me.wt});gunSync(me);shopRender();hudTick(true)}
  /* sozlamalar (lobbidagi Sozlamalar bilan bir xil: S.set) + HUD joylashuvi */
 const HUDS={fire:1.25,jump:1.2,run:1,crouch:.95,prone:.95,emo:.9,scope:.95,rl:.9};
 const HUDM={fire:"#shfire",jump:"#shjump",run:"#shrun",crouch:"#shcrch",prone:"#shprn",emo:"#shemb",scope:"#shscp",rl:"#shrl",swap:"#shswap"};
@@ -7660,7 +7666,7 @@ function btnState(){
  const me=X.me;if(!me)return;
  {const z=me.wt==="awm"?"8X":"4X",sb=$("#shscp"),lz=$("#shlz");if(sb)sb.classList.toggle("x8",z==="8X");if(lz&&lz.textContent!==z)lz.textContent=z}
  [["#shcrch",me.pose===1],["#shprn",me.pose===2],["#shscp",X.scope]].forEach(([id,on])=>{const e=$(id);if(e&&e.classList)e.classList.toggle("on",!!on)});
- const sw=$("#shswap");if(sw&&sw.children&&sw.children.length>1){const b=sw.children;b[0].classList.toggle("on",!(me.eq&&me.wp));b[1].classList.toggle("on",!!(me.eq&&me.wp));b[1].classList.toggle("dis",!me.wp);const tx=me.wp?WNM(me.wt)+"|"+(X.rl>0?"…":X.ammo+"/∞"):"";if(tx&&b[1].dataset.tx!==tx){b[1].dataset.tx=tx;b[1].innerHTML=ffCard(...tx.split("|"))}}}
+ ffDraw(me)}
 function poseTog(n){const me=X.me;if(!me||!me.alive||(X.st!=="warm"&&X.st!=="play"))return;poseSet(me,me.pose===n?0:n);btnState()}
 function eqSet(v){const me=X.me;if(!me||!me.alive)return;
  if(v&&!me.wp){ban("<small>Qurol yo‘q — tayyorlanish vaqtida do‘kondan sotib oling</small>",1800);return}
@@ -7685,7 +7691,7 @@ function setOpen(){
 
 /* ---------- raund ---------- */
 function newRound(r,wt,again){
- if(again)X.P.forEach(p=>gunSync(p));else{if(r>1)X.P.forEach(p=>{if(!p.alive)p.wp=false});X.P.forEach(p=>{p.coin+=K.INCOME;gunSync(p)});if(X.isHost)X.P.forEach(p=>{if(p.bot&&!p.wp){const aw=p.coin>=K.AWMPRICE&&((p.i+r)%4===1),ak=!aw&&p.coin>=K.AKPRICE&&((p.i+r)%2===0),pr=aw?K.AWMPRICE:ak?K.AKPRICE:K.PRICE;if(p.coin>=pr){p.coin-=pr;p.wp=true;p.wt=aw?"awm":ak?"ak":"m4"}}});X.rsn=X.P.map(p=>({c:p.coin,w:p.wp,t:p.wt,k:p.kills}))}X.rv=[false,false];X.ammo=WMAG(X.me&&X.me.wt);X.rl=0;X.fire=false;
+ if(again)X.P.forEach(p=>gunSync(p));else{if(r>1)X.P.forEach(p=>{if(!p.alive)p.wp=false});X.P.forEach(p=>{p.coin+=K.INCOME;gunSync(p)});if(X.isHost)X.P.forEach(p=>{if(p.bot&&!p.wp){const aw=p.coin>=K.AWMPRICE&&((p.i+r)%4===1),ak=!aw&&p.coin>=K.AKPRICE&&((p.i+r)%2===0),pr=aw?K.AWMPRICE:ak?K.AKPRICE:K.PRICE;if(p.coin>=pr){p.coin-=pr;p.wp=true;p.wt=aw?"awm":ak?"ak":"m4"}}});X.rsn=X.P.map(p=>({c:p.coin,w:p.wp,t:p.wt,k:p.kills}))}X.rv=[false,false];if(X.me)X.me.am2=null;X.ammo=WMAG(X.me&&X.me.wt);X.rl=0;X.fire=false;
  X.round=r;X.st="";X.wt=wt==null?K.WARM:wt;X.t=K.ROUND;X.zt=0;X.zf=0;X.zOn=false;X.lc=-1;X.rw=-1;
  placeAll();zoneVis();X.yaw=X.myT?Math.PI/2:-Math.PI/2;X.pitch=.15;
  hudBuild();setSt("warm");hudTick(true);$("#shov").hidden=true;X.snapT=0;X.dirty=1}
@@ -7786,7 +7792,7 @@ function bind(){
  tap("#shcrch",()=>poseTog(1));
  tap("#shprn",()=>poseTog(2));
  tap("#shscp",()=>scopeTog());
- tap("#shswap",e=>{const b=e.target.closest&&e.target.closest("button");if(b)eqSet(b.dataset.s==="1")});
+ tap("#shswap",e=>{const b=e.target.closest&&e.target.closest("button");if(b){if(b.dataset.s==="1")ffPick(b.dataset.t);else eqSet(false)}});
  tap("#shemb",()=>emoOpen());
  const pcT=e=>{const t=e.target;return !!t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||"")||t.isContentEditable)},unl=()=>{try{document.exitPointerLock()}catch(_){}};
  function pcClear(){for(const k in X.keys)X.keys[k]=0;X.run=false;X.fire=false}
