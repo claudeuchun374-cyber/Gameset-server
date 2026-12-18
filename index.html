@@ -3535,7 +3535,7 @@ async function buyCat(id){const c=CAT[id];if(!c)return false;if(owns(id))return 
  if(S.gems<c.price){appToast("CL yetmaydi");return false}
  try{const j=await shopCall("buy",{id});SV.led.push({id:j.lid,uid:SV.uid,type:"spend",cur:"cl",amt:c.price,ref:"av:"+id,by:SV.uid,t:Date.now()});svCalc();if(!S.avOwned.includes(id))S.avOwned.push(id);save();sfx("buy");return true}
  catch(e){appToast(e.message||"Xarid amalga oshmadi");return false}}
-async function buyShopItem(id){const it=ITM[id];if(!it||owns(id))return;if(!(await buyCat(id)))return;S.eq=S.eq||{};S.eq[it.slot]=id;save();custSave();render();itemView(id);appToast(it.n+" sotib olindi va kiyildi")}
+async function buyShopItem(id){const it=ITM[id];if(!it||owns(id))return;if(!(await buyCat(id)))return;save();render();itemView(id);appToast(it.n+" sotib olindi. Kiyish uchun EQUIP bosing")}
 async function buyAv(id){const a=AVL.find(x=>x.id===id);if(!a||owns(id))return;if(!(await buyCat(id)))return;S.gender=id;save();custSave();render();avatarView(id);appToast(a.n+" sotib olindi")}
 function equipItem(id){const it=ITM[id];if(!it||!owns(id))return;S.eq=S.eq||{};S.eq[it.slot]=id;save();custSave();render();itemView(id)}
 function unequipItem(id){const it=ITM[id];if(!it)return;S.eq=S.eq||{};S.eq[it.slot]="";save();custSave();render();itemView(id)}
