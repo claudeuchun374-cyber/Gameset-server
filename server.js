@@ -414,7 +414,7 @@ async function social(b) {
     const onlineIds = recent.filter(live).map((r) => r.id).filter((id) => id !== uid).slice(0, 20);
     const prof = await profiles([...F.f, ...F.in, ...onlineIds]);
     return [200, {
-      friends: F.f.map((id) => ({ ...prof[id], on: onSet.has(id) })),
+      friends: F.f.map((id) => ({ ...prof[id], on: onSet.has(id), ls: (() => { const r = pres.find((x) => x.id === id); return +(r && r.data && r.data.t) || 0; })() })),
       req: F.in.map((id) => prof[id]),
       out: F.out,
       online: onlineIds.map((id) => ({ ...prof[id], on: true, fr: F.f.includes(id) })),
