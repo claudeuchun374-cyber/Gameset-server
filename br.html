@@ -199,9 +199,10 @@ scene.add(new T.Mesh(out,l[0].material));l.forEach(o=>o.parent.remove(o))}}
 function rs(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',rs);rs();
 (()=>{const S=4,world=new T.Group();scene.children.filter(o=>!o.isLight&&!o.isCamera).forEach(o=>world.add(o));world.scale.set(S,S,S);scene.add(world);world.updateMatrixWorld(true);
-const CELL=50,GRID=new Map(),dyn=[],COLS=[];
+const CELL=50,GRID=new Map(),DGRID=new Map(),dyn=[],COLS=[];
 function addCol(c,isDyn){c.mnx=c.cx-Math.abs(c.u0*c.hx)-Math.abs(c.v0*c.hz);c.mxx=c.cx+Math.abs(c.u0*c.hx)+Math.abs(c.v0*c.hz);c.mnz=c.cz-Math.abs(c.u1*c.hx)-Math.abs(c.v1*c.hz);c.mxz=c.cz+Math.abs(c.u1*c.hx)+Math.abs(c.v1*c.hz);
-if(isDyn){dyn.push(c);return}const i0=Math.floor((c.mnx-1)/CELL),i1=Math.floor((c.mxx+1)/CELL),j0=Math.floor((c.mnz-1)/CELL),j1=Math.floor((c.mxz+1)/CELL);
+const i0=Math.floor((c.mnx-1)/CELL),i1=Math.floor((c.mxx+1)/CELL),j0=Math.floor((c.mnz-1)/CELL),j1=Math.floor((c.mxz+1)/CELL);
+if(isDyn){dyn.push(c);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i+','+j;let a=DGRID.get(k);if(!a)DGRID.set(k,a=[]);a.push(c)}return}
 for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i+','+j;let a=GRID.get(k);if(!a)GRID.set(k,a=[]);a.push(c)}COLS.push(c)}
 function collect(wd){wd.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible)return;const g=o.geometry,mt=o.material;if(!g||!g.attributes||!g.attributes.position)return;
 const ty=g.type;if(ty=='PlaneGeometry'||ty=='ShapeGeometry'||ty=='RingGeometry'||ty=='CircleGeometry'||ty=='TorusGeometry')return;
@@ -225,15 +226,15 @@ else if(ty=='BoxGeometry'||ty=='CylinderGeometry'||ty=='ExtrudeGeometry'){c.surf
 addCol(c,false)})}
 collect(world);merge(world);
 const inC=(c,x,z,r)=>{const dx=x-c.cx,dz=z-c.cz;return Math.abs(dx*c.u0+dz*c.u1)<=c.hx+r&&Math.abs(dx*c.v0+dz*c.v1)<=c.hz+r};
-const cellOf=(x,z)=>GRID.get(Math.floor(x/CELL)+','+Math.floor(z/CELL));
+const cellOf=(x,z)=>GRID.get(Math.floor(x/CELL)+','+Math.floor(z/CELL)),dcellOf=(x,z)=>DGRID.get(Math.floor(x/CELL)+','+Math.floor(z/CELL));
 function blockedAt(x,z,y,r=.7){if(y===undefined)y=gy(x,z);const a=cellOf(x,z);
 if(a)for(const c of a){if(c.top<=y+1.3||c.bot>y+2.3)continue;if(inC(c,x,z,r))return true}
-for(const c of dyn){if(c.top<=y+1.3||c.bot>y+2.3)continue;if(inC(c,x,z,r))return true}return false}
-function floorAt(x,z,y){let f=gy(x,z);const t=c=>{if(c.surf&&c.top<=y+1.3&&c.top>f&&inC(c,x,z,0))f=c.top},a=cellOf(x,z);if(a)a.forEach(t);dyn.forEach(t);return f}
-function solidAt(x,y,z){if(y<gy(x,z)-.2)return true;const a=cellOf(x,z),t=c=>c.bot<=y&&c.top>=y&&inC(c,x,z,0);if(a)for(const c of a)if(t(c))return true;for(const c of dyn)if(t(c))return true;return false}
+const bd=dcellOf(x,z);if(bd)for(const c of bd){if(c.top<=y+1.3||c.bot>y+2.3)continue;if(inC(c,x,z,r))return true}return false}
+function floorAt(x,z,y){let f=gy(x,z);const t=c=>{if(c.surf&&c.top<=y+1.3&&c.top>f&&inC(c,x,z,0))f=c.top},a=cellOf(x,z);if(a)a.forEach(t);const bd=dcellOf(x,z);if(bd)bd.forEach(t);return f}
+function solidAt(x,y,z){if(y<gy(x,z)-.2)return true;const a=cellOf(x,z),t=c=>c.bot<=y&&c.top>=y&&inC(c,x,z,0);if(a)for(const c of a)if(t(c))return true;const bd=dcellOf(x,z);if(bd)for(const c of bd)if(t(c))return true;return false}
 function los(a,b){const x1=a.x,y1=a.y+1.5,z1=a.z,x2=b.x,y2=b.y+1.5,z2=b.z,n=Math.max(2,Math.ceil(D(x2-x1,z2-z1)/3));for(let i=1;i<n;i++){const t=i/n;if(solidAt(x1+(x2-x1)*t,y1+(y2-y1)*t,z1+(z2-z1)*t))return false}return true}
 function losW(a,b){const x1=a.x,y1=a.y+1.5,z1=a.z,x2=b.x,y2=b.y+1.3,z2=b.z,n=Math.min(320,Math.ceil(D(x2-x1,z2-z1)/.35)),h=(c,x,y,z)=>x>=c.mnx&&x<=c.mxx&&z>=c.mnz&&z<=c.mxz&&c.bot<=y&&c.top>=y&&inC(c,x,z,0);
-for(let i=1;i<n;i++){const t=i/n,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t,z=z1+(z2-z1)*t,ar=cellOf(x,z);if(ar)for(const c of ar)if(h(c,x,y,z))return false;for(const c of dyn)if(h(c,x,y,z))return false}return true}
+for(let i=1;i<n;i++){const t=i/n,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t,z=z1+(z2-z1)*t,ar=cellOf(x,z);if(ar)for(const c of ar)if(h(c,x,y,z))return false;const bd=dcellOf(x,z);if(bd)for(const c of bd)if(h(c,x,y,z))return false}return true}
 function settle(p,dt){const f=floorAt(p.x,p.z,p.y);if(p.y>f+.05)p.y=Math.max(f,p.y-30*dt);else p.y=f}
 const inWall=(x,z,y)=>blockedAt(x,z,y);let seed2=1;const sr=()=>(seed2=seed2*48271%2147483647)/2147483647;
 let ws,host=true,cfg,shots=[],sent=0,cos={bag:0,par:0,box:0},code='';try{code=localStorage.br_party||''}catch(e){}let _c;try{cos=JSON.parse(localStorage.br_cos)||cos}catch(e){}const BOX=['#7a5230'],COL=['#7a5230'],PAR=['#fff'];const send=o=>ws&&ws.readyState==1&&ws.send(JSON.stringify(o));
@@ -252,7 +253,7 @@ const hot=Object.values(LOC).map(([x,z])=>[x*S,z*S]);
 let loot=[],motos=[];const cubes=[[4*S,-34*S],[0,6*S]],bp=[b1,b2].map(b=>[b[0]*S,b[1]*S]);
 let houses=[],hw=[];
 function house(x,z){const g=new T.Group(),y=gy(x,z);const w=(px,pz,sx,sz)=>{box(sx,3.4,sz,'#d8c7a0',px,1.7,pz,g);addCol({cx:x+px,cz:z+pz,u0:1,u1:0,v0:0,v1:1,hx:sx/2,hz:sz/2,bot:y,top:y+3.4,surf:false},true)};w(0,-4,10,.4);w(-5,0,.4,8);w(5,0,.4,8);w(-3.2,4,3.6,.4);w(3.2,4,3.6,.4);box(9.6,.1,7.6,'#7d6648',0,.1,0,g);const roof=box(11,.4,9,'#a8432f',0,3.6,0,g);addCol({cx:x,cz:z,u0:1,u1:0,v0:0,v1:1,hx:5.5,hz:4.5,bot:y+3.4,top:y+3.8,surf:true},true);g.position.set(x,y,z);scene.add(g);houses.push({g,roof,x,z})}
-function setup(sd){seed2=sd;houses.forEach(h=>scene.remove(h.g));dyn.length=0;houses=[];hw=[];loot.concat(motos).forEach(o=>scene.remove(o.m));loot=[];motos=[];hot.forEach(([x,z])=>{for(let h=0;h<7;h++){const[hx,hz]=spot(x,z,70);if(houses.some(o=>D(o.x-hx,o.z-hz)<14))continue;house(hx,hz);for(let i=0;i<3;i++){const a=hx+(i-1)*3,b=hz-2,n=i<2?names[(h+i)%3]:'Aptechka';loot.push({x:a,z:b,n,m:lootMesh(n,a,gy(hx,hz)+.9,b)})}}
+function setup(sd){seed2=sd;houses.forEach(h=>scene.remove(h.g));dyn.length=0;DGRID.clear();houses=[];hw=[];loot.concat(motos).forEach(o=>scene.remove(o.m));loot=[];motos=[];hot.forEach(([x,z])=>{for(let h=0;h<7;h++){const[hx,hz]=spot(x,z,70);if(houses.some(o=>D(o.x-hx,o.z-hz)<14))continue;house(hx,hz);for(let i=0;i<3;i++){const a=hx+(i-1)*3,b=hz-2,n=i<2?names[(h+i)%3]:'Aptechka';loot.push({x:a,z:b,n,m:lootMesh(n,a,gy(hx,hz)+.9,b)})}}
 for(let i=0;i<2;i++){const[a,b]=spot(x,z,18),m=brModel(T,'moto');m.position.set(a,gy(a,b),b);scene.add(m);motos.push({m})}});base=loot.length}
 cubes.forEach(([x,z])=>{const m=box(5,4,5,'#35d0ff',x,gy(x,z)+2,z);m.material.transparent=true;m.material.opacity=.3});
 const ring=new T.Mesh(new T.CylinderGeometry(1,1,30,64,1,true),new T.MeshBasicMaterial({color:'#3fa0ff',transparent:true,opacity:.25,side:2,depthWrite:false}));scene.add(ring);
@@ -316,7 +317,7 @@ const tms=c.tm.slice(),cnt={};tms.forEach(k=>cnt[k]=(cnt[k]||0)+1);for(let k=0;t
 me=P[c.i];zone={x:0,z:6*S,r:85*S};next();t=phase=planeT=0;cool={};rvT={};shots=[];
 showLoad('Qurollar tayyorlanmoqda…',85);await yd();
 for(const n of names){try{const g=gunModel(n,me.cs);scene.add(g);scene.remove(g)}catch(e){}}
-showLoad('Grafika tayyorlanmoqda…',95);await yd();
+showLoad('Grafika tayyorlanmoqda…',95);await yd();try{if(!mapBg)buildMapBg()}catch(e){}
 try{cam.position.set(me.x,200,me.z+30);cam.lookAt(me.x,0,me.z);R.compile(scene,cam)}catch(e){}
 await yd();state='play';
 if(host){goT=0;rdy.add(c.i)}else send({t:'rdy'});
@@ -355,9 +356,11 @@ for(const e of P)if(e.alive&&!e.air&&e.team!=p.team){const ty=e.y+(e.po==2?.4:e.
 p.ry=Math.atan2(dx,dz);p.cd=rate;if(!best){tracerPt(p,ox+dx*range*.5,oy+dy*range*.5,oz+dz*range*.5);return}}
 else{const cand=[];for(const e of P)if(e.alive&&!e.air&&e.team!=p.team){const q=D(e.x-p.x,e.z-p.z);if(q<range)cand.push([q,e])}cand.sort((a,b)=>a[0]-b[0]);for(const[q,e]of cand)if(los(p,e)&&losW(p,e)){best=e;break}if(!best){p.cd=.25;return}p.cd=rate*4;p.ry=Math.atan2(best.x-p.x,best.z-p.z)}
 if(Math.random()<(p.human?.85:.25)){const hs=Math.random()<(p.human?.22:.12);hurt(best,DM(p.gun)[hs?1:0],p);if(p==me)hm((hs?'BOSH  −':'−')+DM(p.gun)[hs?1:0],hs?'#ff4d4d':'#fff')}shots.push([P.indexOf(p),P.indexOf(best)]);tracer(p,best)}
-function tracerPt(p,x,y,z){const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(p.x,p.y+1.3,p.z),new T.Vector3(x,y,z)]),new T.LineBasicMaterial({color:'#ff0'}));scene.add(l);setTimeout(()=>scene.remove(l),60)}
+const TRM=new T.LineBasicMaterial({color:'#ff0'}),TRP=[];let TRI=0;
+function trc(x1,y1,z1,x2,y2,z2){const k=TRI++%40;let l=TRP[k];if(!l){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(6),3));l=new T.Line(g,TRM);l.frustumCulled=false;TRP[k]=l;scene.add(l)}const a=l.geometry.attributes.position;a.setXYZ(0,x1,y1,z1);a.setXYZ(1,x2,y2,z2);a.needsUpdate=true;l.visible=true;clearTimeout(l.userData.t);l.userData.t=setTimeout(()=>{l.visible=false},60)}
+function tracerPt(p,x,y,z){trc(p.x,p.y+1.3,p.z,x,y,z)}
 function punch(p){if(!p.alive||(p.pcd||0)>0||p.air||p.use>0||p.ride>=0)return;p.pcd=.45;p.pt=.25;let b=null,bd=4;for(const e of P)if(e.alive&&!e.air&&e.team!=p.team&&Math.abs(e.y-p.y)<3){const q=D(e.x-p.x,e.z-p.z);if(q<bd){bd=q;b=e}}if(b){p.ry=Math.atan2(b.x-p.x,b.z-p.z);hurt(b,Math.random()<.15?70:20,p)}}
-function tracer(p,best){const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(p.x,p.y+1.3,p.z),new T.Vector3(best.x,best.y+1.3,best.z)]),new T.LineBasicMaterial({color:'#ff0'}));scene.add(l);setTimeout(()=>scene.remove(l),60)}
+function tracer(p,best){trc(p.x,p.y+1.3,p.z,best.x,best.y+1.3,best.z)}
 function move(p,dx,dz,sp){const x=p.x+dx*sp,z=p.z+dz*sp,y=p.y,ok=(a,b)=>dry(a,b)&&!blockedAt(a,b,y);if(ok(x,z)){p.x=x;p.z=z}else if(ok(x,p.z))p.x=x;else if(ok(p.x,z))p.z=z;else if(dry(x,z)&&blockedAt(p.x,p.z,y)){p.x=x;p.z=z}p.ry=Math.atan2(dx,dz)}
 function step(dt){t+=dt;planeT+=dt;const a=planeT*.25;plane.position.set(Math.cos(a)*45*S,184,(6+Math.sin(a)*40)*S);plane.rotation.y=-a;plane.visible=planeT<30;
 const k=Math.min(1,(t-phase*180)/180),f=target.from;zone.x=mix(f.x,target.x,k);zone.z=mix(f.z,target.z,k);zone.r=mix(f.r,target.r,k);if(k>=1&&phase<5){phase++;next()}
