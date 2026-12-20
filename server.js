@@ -97,7 +97,7 @@ function blocked(key, max) {
   return a.length >= max;
 }
 const addTry = (key) => tries.set(key, [...(tries.get(key) || []), Date.now()]);
-const UCACHE_COLS = new Set(["users", "uset", "aur", "pass", "jp"]); // uInfo() keshiga kiradigan hujjatlar (id = uid)
+const UCACHE_COLS = new Set(["users", "uset", "aur", "pass", "jp", "rank"]); // uInfo() keshiga kiradigan hujjatlar (id = uid)
 const putDoc = (collection, id, data, prefer) => {
   const p = sb("docs?on_conflict=collection,id", {
     method: "POST",
@@ -1007,9 +1007,10 @@ async function shdApi(b) {
     return serial(async () => {
       const s = await shdGet(uid), now = Date.now();
       if (s.last && s.last.key === key) return [200, { ok: true, dup: true, res: s.last.res, price: s.last.price, view: shdView(s) }];
-      const price = SHD_COST[k][n];
-      if (calcBal(await ledgerOf(uid)) < price) return [409, { error: "CL yetarli emas" }];
-      await putDoc("ledger", "shd_" + uid + "_" + key, { uid, type: "spend", cur: "cl", amt: price, ref: "shd:" + k + ":" + n, by: uid, t: now });
+      let price = SHD_COST[k][n];
+      if (await RANK.takeCoupons(uid, n)) price = 0; // rank mukofoti: kupon bor bo'lsa CL ketmaydi (1 kupon = 1 aylantirish)
+      else if (calcBal(await ledgerOf(uid)) < price) return [409, { error: "CL yetarli emas" }];
+      if (price > 0) await putDoc("ledger", "shd_" + uid + "_" + key, { uid, type: "spend", cur: "cl", amt: price, ref: "shd:" + k + ":" + n, by: uid, t: now });
       const res = [];
       for (let i = 0; i < n; i++) {
         const p = shdRoll(k);
@@ -1595,7 +1596,7 @@ async function appApi(b, ip) {
     if (!/^u[a-f0-9]{16}$/.test(t)) return bad("noto'g'ri akkaunt");
     const [pu, px] = await Promise.all([getDoc("users", t), getDoc("xp", t)]);
     if (!pu) return [404, { error: "topilmadi" }];
-    return [200, { nick: str(pu.nick || "?", 16), pid: str(pu.playerId || "", 12), xp: Math.max(0, Math.floor(+(px && px.v) || 0)), g: ["boy", "dgirl"].includes(pu.g) ? pu.g : "boy", bn: await (async () => { try { const us = await getDoc("uset", t); return us && BN_IDS.includes(us.bn) ? us.bn : "b1"; } catch (e) { return "b1"; } })(), hold: await holdFix(t, ((await getDoc("uset", t)) || {}).hold), ao: await aurOutOn(t), ...(await psLook(t)) }];
+    return [200, { rk: RANK.view(await RANK.load(t)), nick: str(pu.nick || "?", 16), pid: str(pu.playerId || "", 12), xp: Math.max(0, Math.floor(+(px && px.v) || 0)), g: ["boy", "dgirl"].includes(pu.g) ? pu.g : "boy", bn: await (async () => { try { const us = await getDoc("uset", t); return us && BN_IDS.includes(us.bn) ? us.bn : "b1"; } catch (e) { return "b1"; } })(), hold: await holdFix(t, ((await getDoc("uset", t)) || {}).hold), ao: await aurOutOn(t), ...(await psLook(t)) }];
   }
 
   if (op === "pw_change") {
@@ -1696,7 +1697,7 @@ async function uInfo(uid) {
   if (c && Date.now() - c.t < 60000) return c.v;
   const ver = UVER.get(uid) | 0;
   const u = (await getDoc("users", uid)) || {};
-  const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12), hold: await holdFix(uid, ((await getDoc("uset", uid)) || {}).hold), ao: await aurOutOn(uid), ...(await psLook(uid, gOk(u.g))) };
+  const v = { uid, nick: str(u.nick || "Player", 16), g: gOk(u.g), pid: str(u.playerId || "", 12), rk: await RANK.brief(uid), hold: await holdFix(uid, ((await getDoc("uset", uid)) || {}).hold), ao: await aurOutOn(uid), ...(await psLook(uid, gOk(u.g))) };
   if ((UVER.get(uid) | 0) === ver) UCACHE.set(uid, { t: Date.now(), v }); // hisoblash paytida yozuv bo'lgan bo'lsa keshlamaymiz
   return v;
 }
@@ -1852,6 +1853,8 @@ function chatClean(t) {
   return t.replace(BADRE, (m, p) => p + "***");
 }
 
+const RANK = require("./rank-server")({ getDoc, putDoc, serial, checkAuth, str, bad });
+
 async function api(name, body, ip) {
   if (!HAS_DB) return [503, { error: "baza ulanmagan" }];
   if (name === "register") return register(body);
@@ -1864,6 +1867,7 @@ async function api(name, body, ip) {
   if (name === "shop") return shopApi(body);
   if (name === "pay") return payApi(body);
   if (name === "party") return partyApi(body);
+  if (name === "rank") return RANK.api(body);
   if (name === "jp") return jpApi(body);
   if (name === "akj") return akjApi(body);
   if (name === "shd") return shdApi(body);
@@ -1969,7 +1973,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 const wss = new WebSocketServer({ noServer: true });
-require("./br-server")(server, wss);
+require("./br-server")(server, wss, RANK);
 
 const num = (v) => (Number.isFinite(+v) ? Math.max(-5000, Math.min(5000, +v)) : 0);
 const send = (ws, obj) => ws.readyState === 1 && ws.send(JSON.stringify(obj));
