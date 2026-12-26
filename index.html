@@ -5784,7 +5784,7 @@ function lArsAk(){
  wvStart("ak")}
 const K_AK={dmg:"26",price:2500};
 function lArsUzi(){
- const ST=[["Zarar","18",18],["Otish tezligi","12 / s",80],["Magazin","32",53],["Qayta o‘qlash","2.2 s",44]];
+ const ST=[["Zarar","16",16],["Otish tezligi","12 / s",80],["Magazin","25",42],["Qayta o‘qlash","2.2 s",44]];
  const body=`<div class="ars"><div class="arl" style="overflow-y:auto"><small class="lmute">AVTOMAT</small>${arCards("uzi")}</div>
 <div class="arm"><div class="art"><div class="arst"><h3>Mini Uzi<small>Standart</small></h3>${ST.map(s=>`<div class="arbar">${s[0]}<b>${s[1]}</b><i><s style="width:${s[2]}%"></s></i></div>`).join("")}<div class="arbtn"><button class="btn sm" disabled>Cho‘l jangi do‘koni · 🪙 1000</button><button class="btn sm" onclick="uzSnow()">${S.eq&&S.eq.uzsnow?"Oddiy skin":"❄ Qishki skin"}</button></div></div>
 <div class="arv"><canvas id="uzc"></canvas><small>Barmoq bilan buring</small></div></div></div></div>`;
@@ -5794,8 +5794,19 @@ function lArsUzi(){
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,w/ht,.01,10);cam.position.set(0,.05,1.35);cam.lookAt(0,-.06,0);sc.add(new T.HemisphereLight(0xffffff,0x7788bb,1.3));const d=new T.DirectionalLight(0xffffff,1.3);d.position.set(1,1.5,1.2);sc.add(d);
  const pv=new T.Group(),m=uziBuild();m.position.x=.05;pv.add(m);sc.add(pv);let drag=null;c.style.touchAction="none";c.onpointerdown=e=>drag=e.clientX;c.onpointerup=()=>drag=null;c.onpointermove=e=>{if(drag!=null){pv.rotation.y+=(e.clientX-drag)*.01;drag=e.clientX}};
  (function loop(){if(!c.isConnected){r.dispose();try{r.forceContextLoss()}catch(e){}return}requestAnimationFrame(loop);if(drag==null)pv.rotation.y+=.008;r.render(sc,cam)})()}
+function arSkins(w){const arm=$("#lobby .arm");if(!arm)return;
+ const up=w==="ak"?akjLv():w==="awm"?shLv():0,list=[["std","Oddiy","Umrbod",true]];
+ if(w==="uzi")list.push(["snow","Qishki","Qor eventi",!!(S.eq&&S.eq.uzsOwn)||!!(window.GSW&&GSW.down()>=50)]);else list.push(["upg",w==="ak"?"UPG":"Shadow UPG",up?up+"-daraja":"Jekpotdan yuting",!!up]);
+ arm.insertAdjacentHTML("beforeend",`<div class="arsk">${list.map(([k,n,sub,own])=>`<button class="ask ${own?"":"lk"}" data-k="${k}" style="--rc:${k==="std"?"#64748b":"#38bdf8"}"><img alt=""><b>${n}</b><small>${sub}</small>${own?"":`<em>${skI("lock",13)}</em>`}</button>`).join("")}</div>`);
+ const make=k=>{if(k==="upg")return w==="ak"?akjWrap(akBuild0()):awmWrap(awmBuild(),up||7);const g=w==="ak"?akBuild0():w==="awm"?awmBuild():(window.GT=false,uziBuild());window.GT=true;return k==="snow"?gunTint(g,"#9fdcff"):g};
+ const show=k=>{arm.querySelectorAll(".ask").forEach(b=>b.classList.toggle("on",b.dataset.k===k));const old=arm.querySelector(".arv canvas");if(!old)return;const c=old.cloneNode();c.id="arc3";old.replaceWith(c);arPrev(c,make(k))};
+ arm.querySelectorAll(".ask").forEach(b=>{b.onclick=()=>show(b.dataset.k);try{b.querySelector("img").src=arShot(make(b.dataset.k))}catch(e){}});
+ show(w==="uzi"?(S.eq&&S.eq.uzsnow?"snow":"std"):up?"upg":"std")}
+function arScene(g,asp){const T=THREE,sc=new T.Scene(),cam=new T.PerspectiveCamera(30,asp,.01,50),pv=new T.Group(),b=new T.Box3().setFromObject(g),c=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),r=Math.max(z.x,z.y*asp,z.z)||1;g.position.sub(c);pv.add(g);sc.add(pv);cam.position.set(0,0,r*1.25/Math.min(asp,2)*1.6);cam.lookAt(0,0,0);sc.add(new T.HemisphereLight(0xffffff,0x7788bb,1.3));const d=new T.DirectionalLight(0xffffff,1.3);d.position.set(1,1.5,1.2);sc.add(d);if(z.z>z.x)pv.rotation.y=Math.PI/2;return{sc,cam,pv}}
+let arSR=null;function arShot(g){const T=THREE;if(!arSR){arSR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});arSR.setSize(200,86,false)}const s=arScene(g,200/86);s.pv.rotation.y-=.35;arSR.render(s.sc,s.cam);return arSR.domElement.toDataURL()}
+function arPrev(c,g){const T=THREE,w=c.clientWidth||320,h=c.clientHeight||190;let r;try{r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true})}catch(e){return}r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setSize(w,h,false);const s=arScene(g,w/h);let drag=null;c.style.touchAction="none";c.onpointerdown=e=>drag=e.clientX;c.onpointerup=c.onpointercancel=()=>drag=null;c.onpointermove=e=>{if(drag!=null){s.pv.rotation.y+=(e.clientX-drag)*.01;drag=e.clientX}};(function loop(){if(!c.isConnected){r.dispose();try{r.forceContextLoss()}catch(e){}return}requestAnimationFrame(loop);if(drag==null)s.pv.rotation.y+=.008;r.render(s.sc,s.cam)})()}
 function lArs(){
- LI="weap";if(SKX.wpn==="uzi")return lArsUzi();if(SKX.wpn==="ak")return lArsAk();if(SKX.wpn==="awm")return lArsAwm();const v=(LB.jp&&LB.jp.skin)||{},has=jpHas("skin"),eq=jpOn("skin"),ao=aurOn("m4"),ho=aurOwn("m4");
+ LI="weap";const w=SKX.wpn;if(w==="uzi"||w==="ak"||w==="awm"){({uzi:lArsUzi,ak:lArsAk,awm:lArsAwm})[w]();return arSkins(w)}const v=(LB.jp&&LB.jp.skin)||{},has=jpHas("skin"),eq=jpOn("skin"),ao=aurOn("m4"),ho=aurOwn("m4");
  const spo=spSkinEq(),spOk=spSkinOn(),sel=SKX.sk||(ao?"aur":spo?"sp":eq?"gold":"std");SKX.sk=sel;const NM={std:"Standart",gold:"Gold Snake",aur:"Aurora",sp:"School Party"};
  const ST=[["Zarar","20",20],["Otish tezligi","9 / s",60],["Magazin","30",50],["Qayta o‘qlash","2.2 s",44],["Boshga zarar","×2.2",44]];
  const doneOf=k=>k==="aur"?ao:k==="sp"?(spo&&!ao):k==="gold"?(eq&&!ao&&!spo):(!eq&&!ao&&!spo);
@@ -6038,6 +6049,7 @@ addEventListener("pointerdown",()=>{
  const lo=$("#lobby");if(!lo||lo.hidden||_lk||!lPortrait())return;
  _lk=true;lLock().finally(()=>setTimeout(()=>{_lk=false;const e=$("#lres");if(e&&!lPortrait())e.remove()},900))},true);
 
+addEventListener("pointerup",()=>{const e=document.documentElement;if(GSAPP&&!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen({navigationUI:"hide"}).catch(()=>{})},true);
 /* --- boshlang'ich video --- */
 function lSplash(){
  const sp=$("#splash");if(!sp)return;sp.hidden=false;let st=0;
@@ -7321,7 +7333,7 @@ function ffDraw(me){const sw=$("#shswap");if(!sw)return;if(!me.wp){me.wt2=null;m
  sw.innerHTML=[0,1].map(i=>{const t=me.ord[i],on=t&&me.eq&&t===me.wt;return`<button data-s="1" data-t="${t||""}" class="${on?"on":t?"":"dis"}">${t?ffCard(WNM(t),on?am:""):"bo‘sh"}</button>`}).join("")+`<button data-s="0" class="${me.eq&&me.wp?"":"on"}">${FFH}</button>`}
 function ffPick(t){const me=X.me;if(!me||!me.alive||!t)return;if(t!==me.wt){const a=me.am2!=null?me.am2:WMAG(t);me.am2=X.ammo;me.wt2=me.wt;me.wt=t;X.ammo=a;X.rl=0;X.scope=false;X.fire=false;ssend({k:"w",t,sw:1})}eqSet(true);gunSync(me);btnState()}
 
-const K={ROUND:/shfast/.test(location.search)?12:300,ZONE:100,WARM:15,WIN:4,ROUNDS:7,SP:7.6,JV:11.5,GR:32,HW:.36,PH:2.3,ST:.62,CAGE:15,RUN:1.5,DMG:20,HEAD:2.2,RATE:.11,MAG:30,RLT:2.2,PRICE:1900,UZIPRICE:1000,UZIDMG:18,UZIRATE:.08,UZIMAG:32,INCOME:2200,AKPRICE:2500,AKDMG:26,AKRATE:.13,AWMPRICE:4500,AWMDMG:100,AWMRATE:1.4,AWMMAG:5,AWMRLT:2.8,KILLC:100,HP:200,RGW:30,RGS:5,RGT:2,XPK:48,XPG:55,PHS:[2.3,1.85,.9],BOXS:[2.65,2.2,.95],PSP:[1,.55,.28]};
+const K={ROUND:/shfast/.test(location.search)?12:300,ZONE:100,WARM:15,WIN:4,ROUNDS:7,SP:7.6,JV:11.5,GR:32,HW:.36,PH:2.3,ST:.62,CAGE:15,RUN:1.5,DMG:20,HEAD:2.2,RATE:.11,MAG:30,RLT:2.2,PRICE:1900,UZIPRICE:1000,UZIDMG:16,UZIRATE:.08,UZIMAG:25,INCOME:2200,AKPRICE:2500,AKDMG:26,AKRATE:.13,AWMPRICE:4500,AWMDMG:100,AWMRATE:1.4,AWMMAG:5,AWMRLT:2.8,KILLC:100,HP:200,RGW:30,RGS:5,RGT:2,XPK:48,XPG:55,PHS:[2.3,1.85,.9],BOXS:[2.65,2.2,.95],PSP:[1,.55,.28]};
 const X={on:false,busy:false,built:false,keys:{},joy:{x:0,y:0},jump:false,yaw:-Math.PI/2,pitch:.15,dist:7.5,P:[],score:[0,0],round:0,st:"",mt:0,t:0,zt:0,zf:0,zOn:false,gw:800,gh:360,rot:false,myT:0,isHost:true,mm:null,run:false,snapT:0,dirty:0,fire:false,ammo:30,fcd:0,rl:0,hurt:0,hitm:0,scope:false,zk:0,t0:0,awarded:false};
 const WPR=t=>t==="uzi"?K.UZIPRICE:t==="awm"?K.AWMPRICE:t==="ak"?K.AKPRICE:K.PRICE,WMAG=t=>t==="uzi"?K.UZIMAG:t==="awm"?K.AWMMAG:K.MAG,WNM=t=>t==="uzi"?"Mini Uzi":t==="awm"?"AWM":t==="ak"?"AK47":"M4A7";
 const NAMES=["Bobur","Sardor","Jasur","Dilshod","Anvar","Otabek","Aziz","Timur","Rustam","Sherzod","Nodir","Ulug‘bek"];
@@ -7680,6 +7692,7 @@ function uziBuild0(){if(UZI_P)return UZI_P.clone(true);const T=THREE,g=new T.Gro
 let UZI_TH="";function uziThumb(){if(UZI_TH)return UZI_TH;try{const T=THREE,r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(200,86,false);
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,200/86,.01,10);cam.position.set(0,.1,1.15);cam.lookAt(0,-.07,0);sc.add(new T.HemisphereLight(0xffffff,0x7788bb,1.3));const d=new T.DirectionalLight(0xffffff,1.3);d.position.set(1,1.5,1.2);sc.add(d);
  const g=uziBuild();g.position.x=.04;g.rotation.y=-.35;sc.add(g);r.render(sc,cam);UZI_TH=r.domElement.toDataURL();r.dispose();r.forceContextLoss()}catch(e){}return UZI_TH}
+window.uziBuild=uziBuild;window.uziThumb=uziThumb;window.uzSnow=uzSnow;
 function wrapGun(gold,ak,lv,awm,awl,uz){const T=THREE,w=new T.Group(),g=uz?uziBuild():awm?awmWrap(awmBuild(),awl|0):ak?akjWrap(akBuild(),lv):m4Build(gold);g.scale.setScalar(awm?1.02:uz?1.5:1.45);g.rotation.y=-Math.PI/2;w.add(g);w.position.set(.12,1.4,.62);return w}
 function gunSync(p){if(p.gun&&p.gunT!==(p.wt||"m4")){p.g3.remove(p.gun);p.gun=null}if(!p.gun){if(!p.wp)return;p.gunT=p.wt||"m4";p.gun=wrapGun(p.gs==="a"?"aur":p.gs==="p"?"sp":p.gs==="g"?true:(p.me?lSkinNow():false),p.gunT==="ak",p.me?akjLv():(p.ak|0),p.gunT==="awm",p.me?shLv():(p.aw|0),p.gunT==="uzi");p.g3.add(p.gun)}p.gun.visible=!!(p.wp&&p.alive&&p.eq!==false)}
 function rayBox(o,d,k){let t0=0,t1=1e9;

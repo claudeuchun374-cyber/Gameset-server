@@ -398,7 +398,7 @@ zones();ring.position.set(zone.x,0,zone.z);ring.scale.set(zone.r,1,zone.r);for(c
 const free=()=>motos.findIndex((m,i)=>D(m.m.position.x-me.x,m.m.position.z-me.z)<3&&P.filter(p=>p.ride==i).length<2&&P.every(p=>p.ride!=i||p.team==me.team));
 function give(p,n){if(!p.gun)p.gun=n;else if(!p.gun2)p.gun2=n;else p.gun=n}
 {const g0=gunModel;gunModel=(n,cs)=>{try{return g0(n,cs)}finally{try{PW.GT=true}catch(e){}}}}
-const DMG={M4A7:[28,70],AK47:[36,90],UZI:[22,55],AWM:[90,200]},DM=g=>DMG[g]||DMG.M4A7;
+const DMG={M4A7:[28,70],AK47:[36,90],UZI:[16,40],AWM:[90,200]},DM=g=>DMG[g]||DMG.M4A7;
 function act(p,k){if(!p.alive)return;if(k=='punch'){punch(p);return}if(k=='jump'){if(p.air=='plane')p.air='fall'}else if(k=='heal'){if(p.med>0&&p.hp<200&&!p.air&&p.ride<0&&!(p.use>0))p.use=5}else if(k=='swp'){if(p.gun2&&p.use<=0){const g=p.gun;p.gun=p.gun2;p.gun2=g}}else if(p.use>0){}else if(p.ride>=0){if(k=='car'){p.ride=-1;p.seat=0}}else{const i=k!='car'?-1:motos.findIndex((m,i)=>D(m.m.position.x-p.x,m.m.position.z-p.z)<4&&P.filter(q=>q.ride==i).length<2&&P.every(q=>q.ride!=i||q.team==p.team));if(i>=0){p.seat=P.some(q=>q.ride==i)?1:0;p.ride=i;return}const l=k!='car'&&loot.find(l=>!l.used&&D(l.x-p.x,l.z-p.z)<3.5);if(l&&!(l.n=='Aptechka'&&p.med>=5)){l.used=true;l.m.visible=false;if(l.n=='Quti'){p.med=Math.min(5,p.med+l.med);if(l.gun)give(p,l.gun)}else if(l.n=='Aptechka')p.med++;else give(p,l.n)}}}
 const ev=k=>{if(!go)return;if(k=='jump'&&me.air=='plane')me.air='fall';if(host)act(me,k);else send({t:'ev',k})};
 function input(){let x=joy.x+(key.d?1:0)-(key.a?1:0),y=joy.y+(key.s?1:0)-(key.w?1:0);const n=D(x,y);if(n>1){x/=n;y/=n}const c=Math.cos(yaw),s=Math.sin(yaw);return[x*c+y*s,y*c-x*s]}
