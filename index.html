@@ -3293,9 +3293,14 @@ function skeleton(g){legParts(g);const u=g.userData;splitLimb(u.la,-.34);splitLi
 const kset=(L,x)=>{if(L&&L.userData.kn&&L.userData.kn.rotation)L.userData.kn.rotation.x=x};
 function knees(u,a,b,c,d){[u.la,u.ra].forEach(L=>{if(L&&L.userData.kn&&L.userData.kn.rotation)L.userData.kn.rotation.z=0});kset(u.ll,a);kset(u.rl,b);kset(u.la,c);kset(u.ra,d)}
 function bend(u){const k=L=>{const x=L?L.rotation.x:0;return Math.min(2.2,x<0?-x*1.15:x*.6)},e=L=>L?-Math.min(.9,.12+Math.abs(Math.sin(L.rotation.x))*.55):0;knees(u,k(u.ll),k(u.rl),e(u.la),e(u.ra))}
+function rkWear(c,eq){if(!eq.rksb&&!eq.rkcap)return;const T=THREE;c.updateMatrixWorld(true);const b=new T.Box3().setFromObject(c),h=b.max.y-b.min.y;
+const add=(geo,col,y,z)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:col,metalness:.6,roughness:.35}));m.position.copy(c.worldToLocal(new T.Vector3((b.min.x+b.max.x)/2,b.min.y+h*y,(b.min.z+b.max.z)/2+h*z)));c.add(m);return m};
+if(eq.rksb){add(new T.BoxGeometry(h*.25,h*.27,h*.17),"#8d99ab",.6,0);add(new T.OctahedronGeometry(h*.065),"#eef4ff",.62,-.095).scale.z=.3}
+if(eq.rkcap){add(new T.SphereGeometry(h*.11,16,10,0,6.3,0,1.6),"#1d4ed8",.93,0);add(new T.BoxGeometry(h*.13,h*.015,h*.1),"#1d4ed8",.935,.12)}}
+function rkToggle(id){const k="rk"+id;S.eq=S.eq||{};S.eq[k]=S.eq[k]?"":1;save();custSave();render();rkWinFill()}
 function makeChar(id,eq,opt){const g=makeCharBase(AVALL.includes(id)?id:"boy"),M=PK.cm;g.userData.preview=!!(opt&&opt.preview);
  g.children.forEach(m=>{if(m.material===M.hr||m.material===M.hf||m.material===M.hl)m.userData.hair=1});
- const c=dressChar(g,id,eq||{});try{skeleton(c)}catch(e){console.warn("skelet",e)}return c}
+ const c=dressChar(g,id,eq||{});try{rkWear(c,eq||{})}catch(e){}try{skeleton(c)}catch(e){console.warn("skelet",e)}return c}
 
 /* ---- 3D rasmlar (do'kon kartalari, profil, do'stlar) ---- */
 const TH={q:[],busy:false,cache:{},r:null,V:{full:[1.15,7.6],tile:[1.82,3.5],head:[1.95,4.3],torso:[1.25,5.0],legs:[.55,5.2],feet:[.2,3.5]}};
@@ -3638,7 +3643,8 @@ ${canCreate()?`<button class="btn big rv" onclick="creator()">${ic("create",36)}
 ${adminProfileBtn()}<p style="color:var(--mut);font-size:12px;margin-top:12px;word-break:break-all">${SV.ok?"GAMESET ID: <b style=\"color:var(--cy)\">"+esc(gsID())+"</b><br>Akkaunt ID: "+esc(SV.uid)+"<br>":"GAMESET ID: serverga kirgach beriladi.<br>"}</p>`}
 function invSheet(){const groups=[["av","Avatarlar",AVL.map(a=>a.id)],...SLOTK.map(k=>[k,(SHOPT.find(x=>x[0]===k)||[k,k])[1],ITEMS.filter(i=>i.slot===k).map(i=>i.id)]),["bg","Fonlar",BGS.map(b=>b.id)],["em","Emotelar",EMS.map(e=>e.id)]];
  const rows=groups.map(([k,l,ids])=>{const o=ids.filter(id=>owns(id));if(!o.length)return"";return `<h4 class="shn">${l}</h4><div class="chips shc">${o.map(id=>`<button class="chip" onclick="invOpen('${id}')">${(CAT[id].kind==="it"?ITM[id].n:CAT[id].kind==="av"?AVL.find(a=>a.id===id).n:CAT[id].kind==="bg"?BGS.find(b=>b.id===id).n:CAT[id].kind==="cp"?"Gilam "+CARP.find(c=>c.id===id).min+" daq":EMI[id].n)}</button>`).join("")}</div>`}).join("");
- sheet(`<h3>Inventar</h3>${rows||"<p>Hali buyum yo‘q.</p>"}<button class="btn sec" onclick="closeM()">Yopish</button>`)}
+ const rk=LB.rk;if(!rk)lRankLoad().then(()=>{if(LB.rk)invSheet()});const rkh=rk?`<h4 class="shn">Reyting sovg‘alari</h4><div class="chips shc">${Object.keys(rk.own||{}).map(id=>id==="sb"||id==="cap"||id==="ak"||id==="lg"?`<button class="chip" onclick="rkToggle('${id}');invSheet()">${RKITN[id]} · ${S.eq&&S.eq["rk"+id]?"Yechish":"Kiyish"}</button>`:`<span class="chip">${RKITN[id]}</span>`).join("")}<span class="chip">🛡 ${rk.sh|0}</span><span class="chip">🎟 ${rk.cp|0}</span></div>`:"";
+ sheet(`<h3>Inventar</h3>${rkh}${rows||"<p>Hali buyum yo‘q.</p>"}<button class="btn sec" onclick="closeM()">Yopish</button>`)}
 function invOpen(id){const k=CAT[id].kind;if(k==="it")itemView(id);else if(k==="av")avatarView(id);else if(k==="bg")bgView(id);else if(k==="cp")shopWin("carpet");else emoView(id)}
 
 /* ---- do'st profili: 3D avatar, fon va profil emotsasi ---- */
@@ -4454,7 +4460,7 @@ function lFriendStrip(){
  const crown=uid=>lInParty()&&LP.leader===uid?`<i class="lcrn">${ic("premium",16)}</i>`:"";
  const frs=[...FRIENDS].filter(f=>!inP.has(f.uid)).sort((a,b)=>(b.on?1:0)-(a.on?1:0));
  const avail=Math.max(0,4-mates.length),shown=frs.slice(0,avail);
- const rowMe=`<div class="lfr"><button class="lsl me" onclick="event.stopPropagation()">${lHead(lAv())||"Men"}${crown(me)}${rkMini(LB.rk&&LB.rk.t)}</button></div>`;
+ const rowMe=`<div class="lfr"><button class="lsl me" onclick="event.stopPropagation()">${lHead(lAv())||"Men"}${crown(me)}${rkMini(LB.rk&&LB.rk.t)}${S.eq&&S.eq.rklg?`<i class="rkic">${RKIT.lg}</i>`:""}</button></div>`;
  const rowMates=mates.map(m=>`<div class="lfr"><button class="lsl mate" onclick="event.stopPropagation();userSheet('${esc(m.uid)}')">${lHead(m.g)}${crown(m.uid)}${rkMini(m.rk)}<i class="od ${m.on?"on":""}"></i></button></div>`).join("");
  const rows=shown.map(f=>`<div class="lfr">${f.on?`<button class="lpl" onclick="event.stopPropagation();lInvite('${esc(f.uid)}')">+</button>`:""}<div class="lsl fri">${avImg(f)}<i class="od ${f.on?"on":""}"></i></div></div>`).join("");
  const empty=Array.from({length:Math.max(0,Math.min(2,avail)-shown.length)},()=>`<div class="lfr"><button class="lsl add" onclick="event.stopPropagation();addFriendSheet()">+</button></div>`).join("");
@@ -4772,7 +4778,7 @@ function rkWinFill(){
   <div class="rkneed">${max?LT("Eng yuqori daraja!","Top rank!","Высший ранг!"):LT("Keyingi daraja","Next rank","След. ранг")+": "+rkName(r.t+1)+" · "+(r.next-r.p)+" "+LT("ochko kerak","pts needed","очков осталось")}</div>
   <div class="rkhint">Kill +30 · Top 3 +70 · ${LT("G‘alaba","Win","Победа")} +100 · ${LT("daqiqasiga","per min","за минуту")} +36</div>`;
  const rows=[];for(let k=0;k<40;k++){const x=rkInfo(k),on=k<=r.t;rows.push(`<div class="rkrw ${on?"on":"lk"} ${k===r.t?"cur":""}">${rkImg(k,30)}<b style="color:${on?x.col:""}">${x.name}</b><span class="rkpt2">${RKTH[k]}</span><i>${on?"✓":"🔒"}</i><em class="rkrt">${((LB.rkc&&LB.rkc.rw&&LB.rkc.rw[k])||[]).map(rkRwTxt).join(" · ")||"+"+rkXp(k)+" XP"}</em></div>`)}
- const own=r.own||{},ni=Object.keys(own).map(id=>{const left=own[id]===0?LT("umrbod","forever","навсегда"):Math.max(1,Math.ceil((own[id]-(r.now||Date.now()))/864e5))+" "+LT("kun","days","дн.");return `<span class="rkoi" title="${RKITN[id]}"><i class="rkic">${RKIT[id]}</i><small>${left}</small></span>`}).join("");
+ const own=r.own||{};["sb","cap","ak","lg"].forEach(k=>{if(own[k]===undefined&&S.eq&&S.eq["rk"+k])S.eq["rk"+k]=""});const ni=Object.keys(own).map(id=>{const left=own[id]===0?LT("umrbod","forever","навсегда"):Math.max(1,Math.ceil((own[id]-(r.now||Date.now()))/864e5))+" "+LT("kun","days","дн.");return `<span class="rkoi" title="${RKITN[id]}"><i class="rkic">${RKIT[id]}</i><small>${left}</small>${id==="sb"||id==="cap"||id==="ak"||id==="lg"?`<button class="chip" onclick="rkToggle('${id}')">${S.eq&&S.eq["rk"+id]?"Yechish":"Kiyish"}</button>`:""}</span>`}).join("");
  const F=$("#rkfoot");if(F)F.innerHTML=`<b>${LT("Mening sovg‘alarim","My rewards","Мои награды")}</b><span class="rkoi">🛡 <small>${r.sh|0}</small></span><span class="rkoi">🎟 <small>${r.cp|0}</small></span>${ni}`;
  Ls.innerHTML=rows.join("");const cur=Ls.querySelector(".cur");if(cur&&!Ls.dataset.s){Ls.dataset.s=1;Ls.scrollTop=Math.max(0,cur.offsetTop-70)}}
 function rkProfFill(v){
@@ -4804,7 +4810,7 @@ function lobbyPause(on){window.BRP=!!on;const lo=document.getElementById("lobby"
 function brStop(){lobbyPause(0);clearInterval(brT);try{lRankLater()}catch(e){}const f=document.getElementById("brf");if(f)f.remove();const b=document.querySelector("#lobby .lstart");if(b)b.textContent="START"}
 function brGo(n,id){if(document.getElementById("brf"))return;try{lLock()}catch(e){}const f=document.createElement("iframe"),t0=Date.now();f.id="brf";f.src="/br.html?auto="+Math.min(5,Math.max(1,n))+"&code="+encodeURIComponent(id||"")+"&nick="+encodeURIComponent(gsUn());f.allow="fullscreen";f.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2147483000;opacity:0;pointer-events:none";document.body.appendChild(f);
  brT=setInterval(()=>{const b=document.querySelector("#lobby .lstart");if(b)b.textContent=Math.floor((Date.now()-t0)/1000)+" s ✕"},250)}
-addEventListener("message",e=>{const f=document.getElementById("brf");if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.br&&e.data.br.rk)lRankLoad();if(e.data.br==="exit")return brStop();if(e.data.br==="start"){lobbyPause(1);clearInterval(brT);const fit=()=>{const p=innerHeight>innerWidth;Object.assign(f.style,{opacity:1,pointerEvents:"auto",width:(p?innerHeight:innerWidth)+"px",height:(p?innerWidth:innerHeight)+"px",transformOrigin:"0 0",transform:p?"translateX("+innerWidth+"px) rotate(90deg)":"none"})};fit();addEventListener("resize",fit)}});
+addEventListener("message",e=>{const f=document.getElementById("brf");if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.br&&e.data.br.rk)lRankLoad();if(e.data.br&&e.data.br.ms){try{window.GSW&&GSW.match('br',e.data.br.ms.k|0)}catch(x){}}if(e.data.br==="exit")return brStop();if(e.data.br==="start"){lobbyPause(1);clearInterval(brT);const fit=()=>{const p=innerHeight>innerWidth;Object.assign(f.style,{opacity:1,pointerEvents:"auto",width:(p?innerHeight:innerWidth)+"px",height:(p?innerWidth:innerHeight)+"px",transformOrigin:"0 0",transform:p?"translateX("+innerWidth+"px) rotate(90deg)":"none"})};fit();addEventListener("resize",fit)}});
 async function brStart(){if(document.getElementById("brf"))return brStop();if(!lInParty())return brGo(LB.sq||1);if(LP.leader!==lMeUid())return appToast("O‘yinni lider boshlaydi");
  try{await lParty("br");brGo(LP.members.length,LP.id)}catch(e){appToast((e&&e.message)||"Xatolik")}}
 function lModeSet(k){LB.map=k==="lab"||k==="br"?k:"desert";LB.mode=k;lInvClose()}
@@ -5780,7 +5786,7 @@ const K_AK={dmg:"26",price:2500};
 function lArsUzi(){
  const ST=[["Zarar","18",18],["Otish tezligi","12 / s",80],["Magazin","32",53],["Qayta o‘qlash","2.2 s",44]];
  const body=`<div class="ars"><div class="arl" style="overflow-y:auto"><small class="lmute">AVTOMAT</small>${arCards("uzi")}</div>
-<div class="arm"><div class="art"><div class="arst"><h3>Mini Uzi<small>Standart</small></h3>${ST.map(s=>`<div class="arbar">${s[0]}<b>${s[1]}</b><i><s style="width:${s[2]}%"></s></i></div>`).join("")}<div class="arbtn"><button class="btn sm" disabled>Cho‘l jangi do‘koni · 🪙 ${K.UZIPRICE}</button></div></div>
+<div class="arm"><div class="art"><div class="arst"><h3>Mini Uzi<small>Standart</small></h3>${ST.map(s=>`<div class="arbar">${s[0]}<b>${s[1]}</b><i><s style="width:${s[2]}%"></s></i></div>`).join("")}<div class="arbtn"><button class="btn sm" disabled>Cho‘l jangi do‘koni · 🪙 ${K.UZIPRICE}</button><button class="btn sm" onclick="uzSnow()">${S.eq&&S.eq.uzsnow?"Oddiy skin":"❄ Qishki skin"}</button></div></div>
 <div class="arv"><canvas id="uzc"></canvas><small>Barmoq bilan buring</small></div></div></div></div>`;
  lOv("Arsenal","",body,"lInv('clo')");const o=$("#lobby .lov");if(o)o.classList.add("inv");
  const im=(id,u)=>{const e=$("#"+id);if(e)e.src=u};im("wvu",uziThumb());try{im("wvl",m4Thumb(200,86));im("wvk",akThumb(200,86));im("wvw",awmThumb(200,86))}catch(e){}
@@ -7135,7 +7141,9 @@ function akSprites(){
 function akUV(ge){ge.computeBoundingBox();const b=ge.boundingBox,sx=(b.max.x-b.min.x)||1,sy=(b.max.y-b.min.y)||1,p=ge.attributes.position,uv=new Float32Array(p.count*2);
  for(let i=0;i<p.count;i++){uv[i*2]=(p.getX(i)-b.min.x)/sx;uv[i*2+1]=(p.getY(i)-b.min.y)/sy}ge.setAttribute("uv",new THREE.BufferAttribute(uv,2))}
 /* AK47: +X = o'q yo'nalishi, +Y = tepa (M4A7 bilan bir xil o'qlar va dasta joyi) */
-function akBuild(){
+function gunTint(g,col){g=g.clone(true);g.traverse(o=>{if(!o.isMesh)return;const f=m=>{const c=m.clone();if(c.color){c.color.set(col);c.map=null;if("metalness"in c){c.metalness=.7;c.roughness=.3}}return c};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)});return g}
+function akBuild(){const g=akBuild0();try{return window.GT!==false&&S.eq&&S.eq.rkak?gunTint(g,"#e8b923"):g}catch(e){return g}}
+function akBuild0(){
  const T=THREE;if(AK_PROTO)return AK_PROTO.clone(true);
  const tx=akTex(),g=new T.Group();
  const wood=new T.MeshPhongMaterial({map:tx.wood,color:0xffffff,shininess:42,specular:0x4a2e18}),
@@ -7658,7 +7666,9 @@ function applySnap(d){
 /* ---------- qurol, otish, do'kon ---------- */
 const BOXH=2.65,r2=v=>+v.toFixed(2),r3=a=>a.map(r2);
 /* Mini Uzi modeli (stvol +x tomonda) */
-let UZI_P=null;function uziBuild(){if(UZI_P)return UZI_P.clone(true);const T=THREE,g=new T.Group(),m=(c,s)=>new T.MeshStandardMaterial({color:c,metalness:s,roughness:.42}),st=m(0x3a3f46,.75),dk=m(0x17191d,.5),pl=m(0x101114,.1);
+let UZI_P=null;function uziBuild(){const g=uziBuild0();try{return window.GT!==false&&S.eq&&S.eq.uzsnow?gunTint(g,"#9fdcff"):g}catch(e){return g}}
+function uzSnow(){if((window.GSW&&GSW.down()>=50)||(S.eq&&S.eq.uzsOwn)){S.eq=S.eq||{};S.eq.uzsOwn=1;S.eq.uzsnow=S.eq.uzsnow?"":1;UZI_TH="";save();custSave();lArsUzi()}else alert("Qor eventida 50 ta qorbola yiqiting")}
+function uziBuild0(){if(UZI_P)return UZI_P.clone(true);const T=THREE,g=new T.Group(),m=(c,s)=>new T.MeshStandardMaterial({color:c,metalness:s,roughness:.42}),st=m(0x3a3f46,.75),dk=m(0x17191d,.5),pl=m(0x101114,.1);
  const b=(x,y,w,h,d,mt,rz)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),mt);o.position.set(x,y,0);o.rotation.z=rz||0;g.add(o)},c=(x,y,r,l,mt)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,l,14),mt);o.rotation.z=Math.PI/2;o.position.set(x,y,0);g.add(o)};
  b(0,.05,.42,.1,.075,st);b(0,.108,.38,.022,.06,dk);b(.05,.133,.04,.03,.05,dk);b(-.18,.13,.025,.035,.04,dk);b(.18,.13,.02,.035,.03,dk);
  c(.245,.055,.032,.07,dk);c(.31,.055,.018,.07,st);b(-.01,-.02,.3,.045,.07,dk);
@@ -8499,7 +8509,7 @@ const RW=[[1,I('M6 9a6 6 0 0112 0v12H6zM9 4h6M9 14h6v7'),'Muzli qorli ryukzak'],
 const day=()=>new Date(Date.now()+5*36e5).toISOString().slice(0,10);
 const load=()=>{let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{balls:window.GSW_DEMO?20:0,down:0};if(s.day!==day())Object.assign(s,{day:day(),p:{},got:{}});return s};
 const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
-window.GSW={kill(m){const s=load();s.p[m]=(s.p[m]|0)+1;save(s)},match(mode,k){const s=load();s.p[mode]=(s.p[mode]|0)+(k|0);const n=mode==='br'?'brp':'dp';s.p[n]=(s.p[n]|0)+1;save(s)},open};
+window.GSW={down(){return load().down|0},kill(m){const s=load();s.p[m]=(s.p[m]|0)+1;save(s)},match(mode,k){const s=load();s.p[mode]=(s.p[mode]|0)+(k|0);const n=mode==='br'?'brp':'dp';s.p[n]=(s.p[n]|0)+1;save(s)},open};
 const css=document.createElement('style');css.textContent=`
 #gswb{position:absolute;top:56px;right:190px;text-align:center;z-index:5;border:1px solid #bfeaff;border-radius:10px;padding:6px 12px;background:linear-gradient(#2b7fd6,#0d2f6b);color:#fff;font-weight:900;font-size:13px;box-shadow:0 0 14px #7dd3fc}
 #gsw{position:absolute;inset:0;z-index:60;background:#030b1f;display:flex;align-items:center;justify-content:center;color:#fff;font-family:system-ui,sans-serif}

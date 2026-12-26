@@ -27,6 +27,7 @@ module.exports = (server, wss, RANK) => {
       if (m.t === "res") { // host o'yin natijasini yuboradi -> har bir akkauntli o'yinchiga reyting ochkosi
         if (r.host === ws && RANK && Array.isArray(m.rows) && !r.rated) { r.rated = true;
           m.rows.slice(0, 20).forEach((row) => { const w = r.all[row && row.i | 0]; if (!w || !w.uid || r.paid.has(w.uid)) return; r.paid.add(w.uid);
+            if (RANK.pass) RANK.pass(w.uid, Math.max(0, Math.min(19, row.k | 0)), Math.max(0, Math.min(30000, row.d | 0)), !!row.f).catch((e) => console.log("pass xato:", e.message));
             RANK.award(w.uid, { k: row.k, t: row.t, pl: row.pl, w: row.w }).then((o) => send(w, { t: "rk", ...o })).catch((e) => console.log("rank xato:", e.message)); }); }
         return; }
       if (r.host === ws) r.list.forEach((w) => w !== ws && send(w, m)); else send(r.host, { ...m, from: ws.i }); });

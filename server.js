@@ -1934,6 +1934,10 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify({ ok: true, db: HAS_DB, rooms: rooms.size, players: wss.clients.size }));
   }
+  if (String(req.url).split("?")[0] === "/.well-known/assetlinks.json") { // APK (TWA) brauzer paneli siz ochilishi uchun
+    res.writeHead(200, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify([{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "com.onrender.gameset_server.twa", sha256_cert_fingerprints: ["62:8C:59:E1:D3:95:2A:C0:AB:D7:A8:82:00:2B:08:33:FC:61:0C:FB:09:BD:CA:77:FC:6B:18:B7:5F:2B:2C:FD"] } }]));
+  }
   const STATIC = { "/br.html": ["br.html", "text/html; charset=utf-8"], "/br.jpg": ["br.jpg", "image/jpeg"], "/manifest.json": ["manifest.json", "application/manifest+json"], "/sw.js": ["sw.js", "text/javascript"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/.well-known/assetlinks.json": ["assetlinks.json", "application/json"] };
   if (url === "/intro.mp4") {
     const f = path.join(__dirname, "intro.mp4");
@@ -1973,6 +1977,11 @@ const server = http.createServer(async (req, res) => {
 });
 
 const wss = new WebSocketServer({ noServer: true });
+RANK.pass = (uid, kills, dmg, party) => serial(async () => { // Battle Royale o'yini Pass missiyalariga hisoblanadi
+  const s = await psGet(uid);
+  for (const o of [s.md, s.mt]) { o.kill += kills; o.dmg += dmg; o.match += 1; if (party) o.party += 1; }
+  await psPut(uid, s);
+});
 require("./br-server")(server, wss, RANK);
 
 const num = (v) => (Number.isFinite(+v) ? Math.max(-5000, Math.min(5000, +v)) : 0);
