@@ -7658,13 +7658,14 @@ function applySnap(d){
 /* ---------- qurol, otish, do'kon ---------- */
 const BOXH=2.65,r2=v=>+v.toFixed(2),r3=a=>a.map(r2);
 /* Mini Uzi modeli (stvol +x tomonda) */
-function uziBuild(){const T=THREE,g=new T.Group(),m=(c,s)=>new T.MeshStandardMaterial({color:c,metalness:s,roughness:.42}),st=m(0x3a3f46,.75),dk=m(0x17191d,.5),pl=m(0x101114,.1);
+let UZI_P=null;function uziBuild(){if(UZI_P)return UZI_P.clone(true);const T=THREE,g=new T.Group(),m=(c,s)=>new T.MeshStandardMaterial({color:c,metalness:s,roughness:.42}),st=m(0x3a3f46,.75),dk=m(0x17191d,.5),pl=m(0x101114,.1);
  const b=(x,y,w,h,d,mt,rz)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),mt);o.position.set(x,y,0);o.rotation.z=rz||0;g.add(o)},c=(x,y,r,l,mt)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,l,14),mt);o.rotation.z=Math.PI/2;o.position.set(x,y,0);g.add(o)};
  b(0,.05,.42,.1,.075,st);b(0,.108,.38,.022,.06,dk);b(.05,.133,.04,.03,.05,dk);b(-.18,.13,.025,.035,.04,dk);b(.18,.13,.02,.035,.03,dk);
  c(.245,.055,.032,.07,dk);c(.31,.055,.018,.07,st);b(-.01,-.02,.3,.045,.07,dk);
  b(-.04,-.11,.085,.17,.065,pl,-.12);b(-.058,-.25,.055,.13,.04,st,-.12);b(-.068,-.32,.07,.02,.05,dk,-.12);
  b(.06,-.075,.11,.014,.02,dk);b(.115,-.052,.014,.055,.02,dk);b(.03,-.055,.012,.045,.018,dk,.3);
- b(-.3,.045,.2,.016,.09,st);b(-.3,-.045,.2,.016,.09,st,.22);b(-.405,-.02,.022,.17,.095,dk);return g}
+ b(-.3,.045,.2,.016,.09,st);b(-.3,-.045,.2,.016,.09,st,.22);b(-.405,-.02,.022,.17,.095,dk);const by=new Map();g.children.forEach(o=>{o.updateMatrix();const q=o.geometry.toNonIndexed();q.applyMatrix4(o.matrix);const e=by.get(o.material)||{p:[],n:[]};for(const v of q.attributes.position.array)e.p.push(v);for(const v of q.attributes.normal.array)e.n.push(v);by.set(o.material,e)});
+ UZI_P=new T.Group();by.forEach((e,mt)=>{const q=new T.BufferGeometry();q.setAttribute("position",new T.Float32BufferAttribute(e.p,3));q.setAttribute("normal",new T.Float32BufferAttribute(e.n,3));UZI_P.add(new T.Mesh(q,mt))});return UZI_P.clone(true)}
 let UZI_TH="";function uziThumb(){if(UZI_TH)return UZI_TH;try{const T=THREE,r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(200,86,false);
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,200/86,.01,10);cam.position.set(0,.1,1.15);cam.lookAt(0,-.07,0);sc.add(new T.HemisphereLight(0xffffff,0x7788bb,1.3));const d=new T.DirectionalLight(0xffffff,1.3);d.position.set(1,1.5,1.2);sc.add(d);
  const g=uziBuild();g.position.x=.04;g.rotation.y=-.35;sc.add(g);r.render(sc,cam);UZI_TH=r.domElement.toDataURL();r.dispose();r.forceContextLoss()}catch(e){}return UZI_TH}
@@ -7731,14 +7732,14 @@ function killFeed(v,byId,hs){
  e.innerHTML=`<b class="${tc(k)}${k.pp?" pgold":""}">${esc(k.name||"?")}</b>${src?`<img src="${src}" alt="">`:"<i>➤</i>"}${hs?KFSK:""}<b class="${tc(v)}${v.pp?" pgold":""}">${esc(v.name||"?")}</b>`;
  box.appendChild(e);while(box.children.length>4)box.firstChild.remove();
  setTimeout(()=>{e.classList.add("out");setTimeout(()=>{try{e.remove()}catch(x){}},400)},4200)}
-function killLocal(p,by,hs){
+function killLocal(p,by,hs){try{if(window.GSW&&X.me&&p.alive&&p!==X.me&&by===X.me.id)GSW.kill("desert")}catch(e){}
  if(!p.alive)return;p.hp=0;p.alive=false;p.fall=0;p.ring.visible=false;p.kt=performance.now();
  if(by!=null)killFeed(p,by,hs);
  const kp=by!=null?X.P.find(q=>q.id===by):null;
  if(kp&&kp.team!==p.team){kp.kills++;kp.coin+=K.KILLC;if(kp.me)xpFloat("KILL +"+K.XPK+" XP · 🪙 +"+K.KILLC)}}
 async function awardXp(){
  if(X.awarded||!X.me||!X.t0)return null;X.awarded=true;
- try{window.GSW&&GSW.match('desert',X.me.kills|0)}catch(e){}
+ try{window.GSW&&GSW.match('desert',0)}catch(e){}
  const mins=Math.max(0,(performance.now()-X.t0)/60000),kills=X.me.kills|0,kx=kills*K.XPK,mx=K.XPG,tot=kx+mx;let lv=0,up=0;
  let ok=false,add=tot,mult=1;
  try{if(tot>0){const j=await lApp("xp_add",{amt:tot,key:"m"+String(X.mid||"x")+Math.floor(X.t0)});
@@ -8498,7 +8499,7 @@ const RW=[[1,I('M6 9a6 6 0 0112 0v12H6zM9 4h6M9 14h6v7'),'Muzli qorli ryukzak'],
 const day=()=>new Date(Date.now()+5*36e5).toISOString().slice(0,10);
 const load=()=>{let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{balls:window.GSW_DEMO?20:0,down:0};if(s.day!==day())Object.assign(s,{day:day(),p:{},got:{}});return s};
 const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
-window.GSW={match(mode,k){const s=load();s.p[mode]=(s.p[mode]|0)+(k|0);const n=mode==='br'?'brp':'dp';s.p[n]=(s.p[n]|0)+1;save(s)},open};
+window.GSW={kill(m){const s=load();s.p[m]=(s.p[m]|0)+1;save(s)},match(mode,k){const s=load();s.p[mode]=(s.p[mode]|0)+(k|0);const n=mode==='br'?'brp':'dp';s.p[n]=(s.p[n]|0)+1;save(s)},open};
 const css=document.createElement('style');css.textContent=`
 #gswb{position:absolute;top:56px;right:190px;text-align:center;z-index:5;border:1px solid #bfeaff;border-radius:10px;padding:6px 12px;background:linear-gradient(#2b7fd6,#0d2f6b);color:#fff;font-weight:900;font-size:13px;box-shadow:0 0 14px #7dd3fc}
 #gsw{position:absolute;inset:0;z-index:60;background:#030b1f;display:flex;align-items:center;justify-content:center;color:#fff;font-family:system-ui,sans-serif}
