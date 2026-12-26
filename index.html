@@ -2599,7 +2599,7 @@ function bindInput(){
  addEventListener("resize",()=>{if(PK.on)layout()});addEventListener("orientationchange",()=>{if(PK.on)setTimeout(layout,250)});
 }
 /* LANDSCAPE: try a real orientation lock; if the phone stays in portrait, turn the game screen by CSS */
-function lockLand(){try{const el=document.documentElement,p=el.requestFullscreen?el.requestFullscreen({navigationUI:"hide"}):null;Promise.resolve(p).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape")).catch(()=>{})}catch(e){}}
+function lockLand(){try{const el=document.documentElement,p=el.requestFullscreen&&!matchMedia("(display-mode: fullscreen)").matches?el.requestFullscreen({navigationUI:"hide"}):null;Promise.resolve(p).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape")).catch(()=>{})}catch(e){}}
 function unlockLand(){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
 function layout(){const ov=$("#pk"),port=innerHeight>innerWidth;PK.rot=port;
  ov.style.cssText=port?`inset:auto;left:0;top:0;width:${innerHeight}px;height:${innerWidth}px;transform-origin:0 0;transform:translateX(${innerWidth}px) rotate(90deg)`:"";
@@ -3293,7 +3293,7 @@ function skeleton(g){legParts(g);const u=g.userData;splitLimb(u.la,-.34);splitLi
 const kset=(L,x)=>{if(L&&L.userData.kn&&L.userData.kn.rotation)L.userData.kn.rotation.x=x};
 function knees(u,a,b,c,d){[u.la,u.ra].forEach(L=>{if(L&&L.userData.kn&&L.userData.kn.rotation)L.userData.kn.rotation.z=0});kset(u.ll,a);kset(u.rl,b);kset(u.la,c);kset(u.ra,d)}
 function bend(u){const k=L=>{const x=L?L.rotation.x:0;return Math.min(2.2,x<0?-x*1.15:x*.6)},e=L=>L?-Math.min(.9,.12+Math.abs(Math.sin(L.rotation.x))*.55):0;knees(u,k(u.ll),k(u.rl),e(u.la),e(u.ra))}
-function rkWear(c,eq){if(!eq.rksb&&!eq.rkcap)return;const T=THREE;c.updateMatrixWorld(true);const b=new T.Box3().setFromObject(c),h=b.max.y-b.min.y;
+function rkWear(c,eq){return;if(!eq.rksb&&!eq.rkcap)return;const T=THREE;c.updateMatrixWorld(true);const b=new T.Box3().setFromObject(c),h=b.max.y-b.min.y;
 const add=(geo,col,y,z)=>{const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:col,metalness:.6,roughness:.35}));m.position.copy(c.worldToLocal(new T.Vector3((b.min.x+b.max.x)/2,b.min.y+h*y,(b.min.z+b.max.z)/2+h*z)));c.add(m);return m};
 if(eq.rksb){add(new T.BoxGeometry(h*.25,h*.27,h*.17),"#8d99ab",.6,0);add(new T.OctahedronGeometry(h*.065),"#eef4ff",.62,-.095).scale.z=.3}
 if(eq.rkcap){add(new T.SphereGeometry(h*.11,16,10,0,6.3,0,1.6),"#1d4ed8",.93,0);add(new T.BoxGeometry(h*.13,h*.015,h*.1),"#1d4ed8",.935,.12)}}
@@ -3643,7 +3643,7 @@ ${canCreate()?`<button class="btn big rv" onclick="creator()">${ic("create",36)}
 ${adminProfileBtn()}<p style="color:var(--mut);font-size:12px;margin-top:12px;word-break:break-all">${SV.ok?"GAMESET ID: <b style=\"color:var(--cy)\">"+esc(gsID())+"</b><br>Akkaunt ID: "+esc(SV.uid)+"<br>":"GAMESET ID: serverga kirgach beriladi.<br>"}</p>`}
 function invSheet(){const groups=[["av","Avatarlar",AVL.map(a=>a.id)],...SLOTK.map(k=>[k,(SHOPT.find(x=>x[0]===k)||[k,k])[1],ITEMS.filter(i=>i.slot===k).map(i=>i.id)]),["bg","Fonlar",BGS.map(b=>b.id)],["em","Emotelar",EMS.map(e=>e.id)]];
  const rows=groups.map(([k,l,ids])=>{const o=ids.filter(id=>owns(id));if(!o.length)return"";return `<h4 class="shn">${l}</h4><div class="chips shc">${o.map(id=>`<button class="chip" onclick="invOpen('${id}')">${(CAT[id].kind==="it"?ITM[id].n:CAT[id].kind==="av"?AVL.find(a=>a.id===id).n:CAT[id].kind==="bg"?BGS.find(b=>b.id===id).n:CAT[id].kind==="cp"?"Gilam "+CARP.find(c=>c.id===id).min+" daq":EMI[id].n)}</button>`).join("")}</div>`}).join("");
- const rk=LB.rk;if(!rk)lRankLoad().then(()=>{if(LB.rk)invSheet()});const rkh=rk?`<h4 class="shn">Reyting sovg‘alari</h4><div class="chips shc">${Object.keys(rk.own||{}).map(id=>id==="sb"||id==="cap"||id==="ak"||id==="lg"?`<button class="chip" onclick="rkToggle('${id}');invSheet()">${RKITN[id]} · ${S.eq&&S.eq["rk"+id]?"Yechish":"Kiyish"}</button>`:`<span class="chip">${RKITN[id]}</span>`).join("")}<span class="chip">🛡 ${rk.sh|0}</span><span class="chip">🎟 ${rk.cp|0}</span></div>`:"";
+ const rk=LB.rk;if(!rk)lRankLoad().then(()=>{if(LB.rk)invSheet()});const rkh=rk?`<h4 class="shn">Reyting sovg‘alari</h4><div class="chips shc">${[].map(id=>id==="sb"||id==="cap"||id==="ak"||id==="lg"?`<button class="chip" onclick="rkToggle('${id}');invSheet()">${RKITN[id]} · ${S.eq&&S.eq["rk"+id]?"Yechish":"Kiyish"}</button>`:`<span class="chip">${RKITN[id]}</span>`).join("")}<span class="chip">🛡 ${rk.sh|0}</span><span class="chip">🎟 ${rk.cp|0}</span></div>`:"";
  sheet(`<h3>Inventar</h3>${rkh}${rows||"<p>Hali buyum yo‘q.</p>"}<button class="btn sec" onclick="closeM()">Yopish</button>`)}
 function invOpen(id){const k=CAT[id].kind;if(k==="it")itemView(id);else if(k==="av")avatarView(id);else if(k==="bg")bgView(id);else if(k==="cp")shopWin("carpet");else emoView(id)}
 
@@ -4778,7 +4778,7 @@ function rkWinFill(){
   <div class="rkneed">${max?LT("Eng yuqori daraja!","Top rank!","Высший ранг!"):LT("Keyingi daraja","Next rank","След. ранг")+": "+rkName(r.t+1)+" · "+(r.next-r.p)+" "+LT("ochko kerak","pts needed","очков осталось")}</div>
   <div class="rkhint">Kill +30 · Top 3 +70 · ${LT("G‘alaba","Win","Победа")} +100 · ${LT("daqiqasiga","per min","за минуту")} +36</div>`;
  const rows=[];for(let k=0;k<40;k++){const x=rkInfo(k),on=k<=r.t;rows.push(`<div class="rkrw ${on?"on":"lk"} ${k===r.t?"cur":""}">${rkImg(k,30)}<b style="color:${on?x.col:""}">${x.name}</b><span class="rkpt2">${RKTH[k]}</span><i>${on?"✓":"🔒"}</i><em class="rkrt">${((LB.rkc&&LB.rkc.rw&&LB.rkc.rw[k])||[]).map(rkRwTxt).join(" · ")||"+"+rkXp(k)+" XP"}</em></div>`)}
- const own=r.own||{};["sb","cap","ak","lg"].forEach(k=>{if(own[k]===undefined&&S.eq&&S.eq["rk"+k])S.eq["rk"+k]=""});const ni=Object.keys(own).map(id=>{const left=own[id]===0?LT("umrbod","forever","навсегда"):Math.max(1,Math.ceil((own[id]-(r.now||Date.now()))/864e5))+" "+LT("kun","days","дн.");return `<span class="rkoi" title="${RKITN[id]}"><i class="rkic">${RKIT[id]}</i><small>${left}</small>${id==="sb"||id==="cap"||id==="ak"||id==="lg"?`<button class="chip" onclick="rkToggle('${id}')">${S.eq&&S.eq["rk"+id]?"Yechish":"Kiyish"}</button>`:""}</span>`}).join("");
+ const own={};["sb","cap","ak","lg"].forEach(k=>{if(S.eq&&S.eq["rk"+k])S.eq["rk"+k]=""});const ni=Object.keys(own).map(id=>{const left=own[id]===0?LT("umrbod","forever","навсегда"):Math.max(1,Math.ceil((own[id]-(r.now||Date.now()))/864e5))+" "+LT("kun","days","дн.");return `<span class="rkoi" title="${RKITN[id]}"><i class="rkic">${RKIT[id]}</i><small>${left}</small>${id==="sb"||id==="cap"||id==="ak"||id==="lg"?`<button class="chip" onclick="rkToggle('${id}')">${S.eq&&S.eq["rk"+id]?"Yechish":"Kiyish"}</button>`:""}</span>`}).join("");
  const F=$("#rkfoot");if(F)F.innerHTML=`<b>${LT("Mening sovg‘alarim","My rewards","Мои награды")}</b><span class="rkoi">🛡 <small>${r.sh|0}</small></span><span class="rkoi">🎟 <small>${r.cp|0}</small></span>${ni}`;
  Ls.innerHTML=rows.join("");const cur=Ls.querySelector(".cur");if(cur&&!Ls.dataset.s){Ls.dataset.s=1;Ls.scrollTop=Math.max(0,cur.offsetTop-70)}}
 function rkProfFill(v){
@@ -5772,7 +5772,7 @@ function skOth(){
  return `<div class="skl half"><div class="skm"><h4>Boshqa narsalar</h4><div class="skg">${cells}</div></div><div class="skp pc"><div class="pcc inf">${info}</div></div></div>`}
 
 /* --- ARUJALAR (alohida oyna): har bir aruja va uning skinlari --- */
-function arCards(sel){const c=(k,id,nm)=>`<div class="arc" style="cursor:pointer;${sel===k?"outline:2px solid #38bdf8;outline-offset:-2px;border-radius:12px":""}" onclick="SKX.wpn='${k}';lArs()"><img id="${id}" alt="">${k==="ak"&&akjLv()||k==="awm"&&shLv()?'<i class="akjb">UPG</i>':""}<b>${nm}</b></div>`;return c("m4","wvl","M4A7")+c("ak","wvk","AK47")+'<small class="lmute">SNAYPER</small>'+c("awm","wvw","AWM")+'<small class="lmute">PISTOLETLAR</small>'+c("uzi","wvu","Mini Uzi")}
+function arCards(sel){setTimeout(()=>{const e=$("#wvu");if(e)e.src=uziThumb()},0);const c=(k,id,nm)=>`<div class="arc" style="cursor:pointer;${sel===k?"outline:2px solid #38bdf8;outline-offset:-2px;border-radius:12px":""}" onclick="SKX.wpn='${k}';lArs()"><img id="${id}" alt="">${k==="ak"&&akjLv()||k==="awm"&&shLv()?'<i class="akjb">UPG</i>':""}<b>${nm}</b></div>`;return c("m4","wvl","M4A7")+c("ak","wvk","AK47")+'<small class="lmute">SNAYPER</small>'+c("awm","wvw","AWM")+'<small class="lmute">PISTOLETLAR</small>'+c("uzi","wvu","Mini Uzi")}
 function lArsAk(){
  LI="weap";const hk=lHold()==="ak";
  const ST=[["Zarar",akjDmgTxt(),Math.round(26*akjM().d)],["Otish tezligi",akjRateTxt(),Math.min(100,Math.round(51*akjM().r))],["Magazin","30",50],["Qayta o‘qlash","2.2 s",44],["Boshga zarar","×2.2",44]];
@@ -5786,7 +5786,7 @@ const K_AK={dmg:"26",price:2500};
 function lArsUzi(){
  const ST=[["Zarar","18",18],["Otish tezligi","12 / s",80],["Magazin","32",53],["Qayta o‘qlash","2.2 s",44]];
  const body=`<div class="ars"><div class="arl" style="overflow-y:auto"><small class="lmute">AVTOMAT</small>${arCards("uzi")}</div>
-<div class="arm"><div class="art"><div class="arst"><h3>Mini Uzi<small>Standart</small></h3>${ST.map(s=>`<div class="arbar">${s[0]}<b>${s[1]}</b><i><s style="width:${s[2]}%"></s></i></div>`).join("")}<div class="arbtn"><button class="btn sm" disabled>Cho‘l jangi do‘koni · 🪙 ${K.UZIPRICE}</button><button class="btn sm" onclick="uzSnow()">${S.eq&&S.eq.uzsnow?"Oddiy skin":"❄ Qishki skin"}</button></div></div>
+<div class="arm"><div class="art"><div class="arst"><h3>Mini Uzi<small>Standart</small></h3>${ST.map(s=>`<div class="arbar">${s[0]}<b>${s[1]}</b><i><s style="width:${s[2]}%"></s></i></div>`).join("")}<div class="arbtn"><button class="btn sm" disabled>Cho‘l jangi do‘koni · 🪙 1000</button><button class="btn sm" onclick="uzSnow()">${S.eq&&S.eq.uzsnow?"Oddiy skin":"❄ Qishki skin"}</button></div></div>
 <div class="arv"><canvas id="uzc"></canvas><small>Barmoq bilan buring</small></div></div></div></div>`;
  lOv("Arsenal","",body,"lInv('clo')");const o=$("#lobby .lov");if(o)o.classList.add("inv");
  const im=(id,u)=>{const e=$("#"+id);if(e)e.src=u};im("wvu",uziThumb());try{im("wvl",m4Thumb(200,86));im("wvk",akThumb(200,86));im("wvw",awmThumb(200,86))}catch(e){}
@@ -6023,9 +6023,10 @@ const lBuy=i=>buyG(i);
 
 /* --- ekranni gorizontal ushlab turish (ilovaga qaytganda ham) --- */
 let _lk=false;
-async function lLock(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape");return true}catch(e){return false}}
+const GSAPP=matchMedia("(display-mode: fullscreen)").matches;
+async function lLock(){try{if(!GSAPP&&!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape");return true}catch(e){return false}}
 const lPortrait=()=>innerHeight>innerWidth;
-function lResumePrompt(){
+function lResumePrompt(){if(GSAPP)return;
  if($("#lres")||!lPortrait()||($("#splash")&&!$("#splash").hidden))return;
  document.body.insertAdjacentHTML("beforeend",`<div id="lres"><button class="spgo" id="lresgo">Davom etish uchun bosing</button></div>`);layoutApp();
  $("#lresgo").onclick=async()=>{await lLock();const e=$("#lres");if(e)e.remove()}}
