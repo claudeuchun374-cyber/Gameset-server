@@ -15,12 +15,12 @@ const DAYS = [3, 3, 7, 7, 0]; // 5 yulduzli darajalar: 5*,4* = 3 kun, 3*,2* = 7 
 const CLI = [500, 1000, 2000, 3500, 5000], CLC = [1000, 3250, 5500, 7750, 10000];
 function rewardsOf(i) {
   if (i < 3) return [{ k: "sh", n: [2, 2, 1][i] }];                                            // Bronze III/II/I
-  if (i < 6) return [{ k: "it", id: "sb", d: [3, 5, 7][i - 3] }];                              // Silver: orqasida silver belgili kiyim
-  if (i < 9) return [{ k: "it", id: "ak", d: [3, 7, 0][i - 6] }];                              // Gold: oltin AK47 skin
+  if (i < 6) return [{ k: "cl", n: [20, 25, 30][i - 3] }];                                      // Silver
+  if (i < 9) return [{ k: "cl", n: [35, 40, 50][i - 6] }];                                      // Gold
   if (i < 12) return [[{ k: "nc", n: 1 }], [{ k: "xp2", d: 1 }], [{ k: "cl", n: 30 }]][i - 9]; // Platinum
   if (i < 15) return [{ k: "cp", n: [10, 15, 25][i - 12] }];                                   // Diamond: jekpot kuponlari (jami 50)
-  if (i < 20) return [{ k: "it", id: "lg", d: DAYS[i - 15] }];                                 // Master: profil logosi
-  if (i < 25) return [{ k: "it", id: "cap", d: DAYS[i - 20] }];                                // Grandmaster: S1 kepka
+  if (i < 20) return [{ k: "cl", n: [60, 70, 80, 90, 100][i - 15] }];                                 // Master: profil logosi
+  if (i < 25) return [{ k: "cl", n: [120, 140, 160, 180, 200][i - 20] }];                                // Grandmaster: S1 kepka
   if (i < 30) return [];                                                                       // Champion: hozircha faqat XP
   if (i < 35) return [{ k: "cl", n: CLI[i - 30] }];                                            // Immortal 500..5000 CL
   return [{ k: "cl", n: CLC[i - 35] }];                                                        // Conqueror 1000..10000 CL
