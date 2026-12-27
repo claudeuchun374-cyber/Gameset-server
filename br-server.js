@@ -17,7 +17,7 @@ module.exports = (server, wss, RANK) => {
   br.on("connection", (ws) => {
     ws.on("message", (raw) => { let m; try { m = JSON.parse(raw); } catch (e) { return; } if (!m) return;
       if (m.t === "find" && !ws.room && ws.mode === undefined) { const mode = [1, 2, 3, 4, 5].includes(m.mode) ? m.mode : 1; ws.mode = mode; ws.cos = { bag: (m.cos && m.cos.bag) | 0, par: (m.cos && m.cos.par) | 0, box: (m.cos && m.cos.box) | 0, ms: m.cos && ["aur", "sp", "g"].includes(m.cos.ms) ? m.cos.ms : "", ak: Math.min(7, Math.max(0, (m.cos && m.cos.ak) | 0)), aw: Math.min(7, Math.max(0, (m.cos && m.cos.aw) | 0)), n: String((m.cos && m.cos.n) || "").slice(0, 20), g: String((m.cos && m.cos.g) || "").slice(0, 20), eq: m.cos && JSON.stringify(m.cos.eq || {}).length < 8000 ? m.cos.eq || {} : {} }; ws.code = String(m.code || "").slice(0, 40);
-        const enter = () => { if (ws.readyState !== 1 || ws.room) return; const q = queue[mode] || (queue[mode] = { list: [], timer: setTimeout(() => start(mode), 60000) }); q.list.push(ws); q.list.forEach((w) => send(w, { t: "wait", n: q.list.length })); if (q.list.length >= 20) start(mode); };
+        const enter = () => { if (ws.readyState !== 1 || ws.room) return; const q = queue[mode] || (queue[mode] = { list: [], timer: setTimeout(() => start(mode), 60000) }); q.list.push(ws); q.list.forEach((w) => send(w, { t: "wait", n: q.list.length })); if (q.list.length >= 30) start(mode); };
         // reyting uchun akkauntni tekshiramiz; tasdiqlanmasa ham o'ynaydi, lekin ochko olmaydi
         const uid = String(m.uid || ""), sec = String(m.sec || "");
         if (RANK && uid && sec) RANK.checkAuth(uid, sec).then((ok) => { if (ok) ws.uid = uid; }).catch(() => {}).then(enter); else enter();
@@ -26,8 +26,8 @@ module.exports = (server, wss, RANK) => {
       const r = ws.room; if (!r) return;
       if (m.t === "res") { // host o'yin natijasini yuboradi -> har bir akkauntli o'yinchiga reyting ochkosi
         if (r.host === ws && RANK && Array.isArray(m.rows) && !r.rated) { r.rated = true;
-          m.rows.slice(0, 20).forEach((row) => { const w = r.all[row && row.i | 0]; if (!w || !w.uid || r.paid.has(w.uid)) return; r.paid.add(w.uid);
-            if (RANK.pass) RANK.pass(w.uid, Math.max(0, Math.min(19, row.k | 0)), Math.max(0, Math.min(30000, row.d | 0)), !!row.f).catch((e) => console.log("pass xato:", e.message));
+          m.rows.slice(0, 30).forEach((row) => { const w = r.all[row && row.i | 0]; if (!w || !w.uid || r.paid.has(w.uid)) return; r.paid.add(w.uid);
+            if (RANK.pass) RANK.pass(w.uid, Math.max(0, Math.min(29, row.k | 0)), Math.max(0, Math.min(30000, row.d | 0)), !!row.f).catch((e) => console.log("pass xato:", e.message));
             RANK.award(w.uid, { k: row.k, t: row.t, pl: row.pl, w: row.w }).then((o) => send(w, { t: "rk", ...o })).catch((e) => console.log("rank xato:", e.message)); }); }
         return; }
       if (r.host === ws) r.list.forEach((w) => w !== ws && send(w, m)); else send(r.host, { ...m, from: ws.i }); });

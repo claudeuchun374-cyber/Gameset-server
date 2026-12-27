@@ -8521,7 +8521,7 @@ const END=Date.parse('2027-01-25T23:59:59+05:00');
 const left=()=>{const t=Math.max(0,END-Date.now())/1000|0,p=n=>String(n).padStart(2,'0');return `${t/86400|0} kun ${p(t/3600%24|0)}:${p(t/60%60|0)}:${p(t%60)}`};
 const RW=[[1,I('M6 9a6 6 0 0112 0v12H6zM9 4h6M9 14h6v7'),'Muzli qorli ryukzak'],[10,I('M6 16V5h12v11M3 19h18M6 12h12'),'Qorbola bosh kiyimi'],[25,I('M3 11a9 8 0 0118 0zM3 11l9 10 9-10M12 11v10'),'Qorli parashyut'],[50,I('M3 8h16v4h-7l-1 9H7l1-9H3zM19 10h3'),'Qorli Mini Uzi skini']];
 const day=()=>new Date(Date.now()+5*36e5).toISOString().slice(0,10);
-const load=()=>{let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{balls:window.GSW_DEMO?20:0,down:0};if(s.day!==day())Object.assign(s,{day:day(),p:{},got:{}});return s};
+const load=()=>{let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{balls:window.GSW_DEMO?20:0,down:0};if(s.day!==day()){Object.assign(s,{day:day(),p:{},got:{},balls:(s.balls|0)+1});try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}return s};
 const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 window.GSW={down(){return load().down|0},kill(m){const s=load();s.p[m]=(s.p[m]|0)+1;save(s)},match(mode,k){const s=load();s.p[mode]=(s.p[mode]|0)+(k|0);const n=mode==='br'?'brp':'dp';s.p[n]=(s.p[n]|0)+1;save(s)},open};
 const css=document.createElement('style');css.textContent=`
