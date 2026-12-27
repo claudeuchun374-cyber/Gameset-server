@@ -4808,7 +4808,7 @@ function labCard(){return `<img src="${LAB_IMG}" alt="Laboratoriya mashg‘uloti
 let brT=0;
 function lobbyPause(on){window.BRP=!!on;const lo=document.getElementById("lobby");if(lo)lo.classList.toggle("brp",!!on);if(on){try{stageStop();STG.cvId=null}catch(e){}}else{try{lStageRestore()}catch(e){}}}
 function brStop(){lobbyPause(0);clearInterval(brT);try{lRankLater()}catch(e){}const f=document.getElementById("brf");if(f)f.remove();const b=document.querySelector("#lobby .lstart");if(b)b.textContent="START"}
-function brGo(n,id){if(document.getElementById("brf"))return;try{lLock()}catch(e){}const f=document.createElement("iframe"),t0=Date.now();f.id="brf";f.src="/br.html?auto="+Math.min(5,Math.max(1,n))+"&code="+encodeURIComponent(id||"")+"&nick="+encodeURIComponent(gsUn());f.allow="fullscreen";f.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2147483000;opacity:0;pointer-events:none";document.body.appendChild(f);
+function brGo(n,id){if(document.getElementById("brf"))return;try{lLock()}catch(e){}const f=document.createElement("iframe"),t0=Date.now();f.id="brf";f.src="/br.html?auto="+Math.min(5,Math.max(1,n))+"&code="+encodeURIComponent(id||"")+"&nick="+encodeURIComponent(S.name||gsUn());f.allow="fullscreen";f.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2147483000;opacity:0;pointer-events:none";document.body.appendChild(f);
  brT=setInterval(()=>{const b=document.querySelector("#lobby .lstart");if(b)b.textContent=Math.floor((Date.now()-t0)/1000)+" s ✕"},250)}
 addEventListener("message",e=>{const f=document.getElementById("brf");if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.br&&e.data.br.rk)lRankLoad();if(e.data.br&&e.data.br.ms){try{window.GSW&&GSW.match('br',e.data.br.ms.k|0)}catch(x){}}if(e.data.br==="exit")return brStop();if(e.data.br==="start"){lobbyPause(1);clearInterval(brT);const fit=()=>{const p=innerHeight>innerWidth;Object.assign(f.style,{opacity:1,pointerEvents:"auto",width:(p?innerHeight:innerWidth)+"px",height:(p?innerWidth:innerHeight)+"px",transformOrigin:"0 0",transform:p?"translateX("+innerWidth+"px) rotate(90deg)":"none"})};fit();addEventListener("resize",fit)}});
 async function brStart(){if(document.getElementById("brf"))return brStop();if(!lInParty())return brGo(LB.sq||1);if(LP.leader!==lMeUid())return appToast("O‘yinni lider boshlaydi");
@@ -7720,7 +7720,7 @@ function startReload(){const w=X.me&&X.me.wt;if(X.rl>0||X.ammo>=WMAG(w))return;X
 function aimMe(me){
  const c=X.cpos,cd=X.cdir;if(!c||!cd)return null;
  const o=[me.x,me.y+(me.pose===2?.5:me.pose===1?1.0:1.5),me.z];
- const rc=rayShot(c,cd,130,me);let tp=[c[0]+cd[0]*rc.t,c[1]+cd[1]*rc.t,c[2]+cd[2]*rc.t],best=null,ba=.06;
+ const rc=rayShot(c,cd,130,me);let tp=[c[0]+cd[0]*rc.t,c[1]+cd[1]*rc.t,c[2]+cd[2]*rc.t],best=null,ba=X.scope?Math.max(.14,.06):.06;
  for(const q of X.P){if(!q.alive||q.gone||q.team===me.team)continue;
   const e=[q.x,q.y+(q.pose===2?.4:q.pose===1?.9:1.3),q.z],v=[e[0]-c[0],e[1]-c[1],e[2]-c[2]],dl=Math.hypot(v[0],v[1],v[2]);if(dl<2||dl>90)continue;
   const ang=Math.acos(cl((v[0]*cd[0]+v[1]*cd[1]+v[2]*cd[2])/dl,-1,1));
@@ -8552,7 +8552,7 @@ function open(){
   for(let i=0;i<50;i++){const p=seg(i),f=i<n;g.strokeStyle=f?'#fff':'#ffffff40';g.lineWidth=f?17:11;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x+22,p.y);g.stroke();if(f){circ(p.x+6,p.y-7,6,'#fff');circ(p.x+16,p.y-6,5,'#fff')}
    if(i%10===9&&i<49){const right=p.r%2===0,cx=right?p.x+22:p.x;g.strokeStyle=f?'#fff':'#ffffff40';g.lineWidth=9;g.setLineDash([12,14]);g.beginPath();g.arc(cx,p.y-46,46,Math.PI/2,-Math.PI/2,right);g.stroke();g.setLineDash([])}}
   g.textAlign='center';RW.forEach(([at,d,name])=>{const p=seg(at-1),x=Math.max(W-330,Math.min(W-100,p.x+11)),y=p.y-44,on=n>=at;circ(p.x+11,y,23,on?'#0ea5e9':'#0b2a5e');
-   g.save();g.translate(p.x-5,y-16);g.scale(1.35,1.35);g.strokeStyle='#fff';g.lineWidth=1.8;g.stroke(new Path2D(d.match(/ d="([^"]+)"/)[1]));g.restore();g.fillStyle='#fff';g.font='700 17px system-ui';g.fillText(at+' · '+name,x,p.y+28)});
+   g.save();g.translate(p.x-5,y-16);g.scale(1.35,1.35);g.strokeStyle='#fff';g.lineWidth=1.8;g.stroke(new Path2D(d.match(/ d="([^"]+)"/)[1]));g.restore();g.fillStyle='#fff';g.font='700 17px system-ui';g.fillText(at+' · '+name+(on?' ✓ olindi':''),x,p.y+28)});
   if(drop){const p=seg(s.down-1),k=drop/45;circ(p.x+11,p.y-130*(1-k*k),11,'#fff');if(++drop>45)drop=0}};
  const missions=()=>{s=load();mp.innerHTML='<b>KUNLIK MISSIYALAR</b><button class="mx" style="right:2%;top:2%">'+XI+'</button>'+MIS.map(([k,n,need,b],i)=>{const v=Math.min(need,s.p[k]|0),done=s.got[i];return `<div><b>${n}</b><br>${v}/${need} · ${b} qor to‘pi<button data-i="${i}" ${v<need||done?'disabled style="opacity:.4"':''}>${done?'Olindi':'Olish'}</button></div>`}).join('')};
  q('.mb').onclick=()=>{missions();mp.hidden=false};
