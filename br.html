@@ -6,6 +6,7 @@ html,body{height:100%;margin:0;background:#a9d8f5;overflow:hidden;font-family:sy
 #hint{position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top,0px))}
 button,#hint{background:var(--chip);color:var(--fg);border:1px solid var(--bd);padding:8px 12px;border-radius:999px;font:13px system-ui,sans-serif;flex:none}</style></head>
 <body>
+<script>(()=>{const show=m=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b00020;color:#fff;font:12px monospace;padding:6px';d.textContent='Xato: '+m;(document.body||document.documentElement).appendChild(d)};addEventListener('error',e=>e.message&&show(e.message+' ('+e.lineno+')'));addEventListener('unhandledrejection',e=>show(e.reason&&(e.reason.message||e.reason)))})()</script>
 <script>(function(){var P=null;try{if(parent!==window&&parent.THREE)P=parent.THREE}catch(e){}
 if(P){window.THREE=P}else{document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script><script>try{if(parent!==window&&!parent.THREE)parent.THREE=window.THREE}catch(e){}<\/script>')}})()</script>
 <script>
@@ -259,6 +260,12 @@ function mergeStatic(){scene.updateMatrixWorld(true);const skip=new Set(),G={};[
 scene.traverseVisible(o=>{const m=o.material,g=o.geometry;if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||skip.has(o)||o.children.length||!m||Array.isArray(m)||m.transparent||m.vertexColors||!g.attributes.normal||o.matrixWorld.determinant()<0)return;const e=o.matrixWorld.elements,k=[m.type,m.color&&m.color.getHex(),m.map&&m.map.uuid,m.roughness,m.metalness,m.side,m.emissive&&m.emissive.getHex(),Math.floor(e[12]/80),Math.floor(e[14]/80)].join();(G[k]=G[k]||[]).push(o)});
 for(const k in G){const L=G[k];if(L.length<2)continue;const P_=[],N=[],U=[];for(const o of L){const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);const a=g.attributes;for(const v of a.position.array)P_.push(v);for(const v of a.normal.array)N.push(v);for(let i=0;i<a.position.count;i++)U.push(a.uv?a.uv.getX(i):0,a.uv?a.uv.getY(i):0);g.dispose()}
 const g=new T.BufferGeometry();[['position',P_,3],['normal',N,3],['uv',U,2]].forEach(([n,a,z])=>g.setAttribute(n,new T.Float32BufferAttribute(a,z)));const x=new T.Mesh(g,L[0].material);x.matrixAutoUpdate=false;scene.add(x);L.forEach(o=>o.parent.remove(o))}}
+function motoMesh(){const g=new T.Group(),mt=(c,me=.5,r=.35)=>new T.MeshStandardMaterial({color:c,metalness:me,roughness:r}),red=mt('#c81e2c'),blk=mt('#15161a',.2,.8),chr=mt('#cfd6dd',.9,.2),lamp=new T.MeshBasicMaterial({color:'#fff3b0'});
+const add=(geo,m,x,y,z,rx=0,rz=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);g.add(o);return o},B=(a,b,c)=>new T.BoxGeometry(a,b,c),C=(r,h)=>new T.CylinderGeometry(r,r,h,14);
+for(const z of[-.85,.85]){add(new T.TorusGeometry(.36,.12,8,18),blk,0,.48,z).rotation.y=Math.PI/2;add(C(.2,.14),chr,0,.48,z,0,Math.PI/2);add(B(.3,.08,.6),red,0,.98,z)}
+add(B(.36,.34,.9),blk,0,.6,0);add(new T.SphereGeometry(.34,14,10),red,0,.98,.22).scale.set(.85,.75,1.35);add(B(.34,.14,.75),blk,0,.98,-.38);add(B(.3,.22,.4),red,0,.9,-.8,.3);
+for(const x of[-.18,.18]){add(C(.05,.9),chr,x,.82,.72,-.45);add(C(.08,.9),chr,x,.42,-.55,Math.PI/2)}
+add(C(.035,.85),blk,0,1.3,.5,0,Math.PI/2);add(B(.28,.24,.2),red,0,1.12,.68);add(new T.SphereGeometry(.09,10,8),lamp,0,1.12,.8);return g}
 function newWorld(){const S=scene;
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 function tex(base,draw){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);
@@ -322,12 +329,6 @@ box('road',20,3.05,540,260,.1,26,false);house(30,590,40,24,1,'concrete');house(8
 for(let i=0;i<40;i++)box(['rust','army','roof','white'][rnd()*4|0],620+(i%5)*14,3+(i>29?3:0),-30+(i%6)*11,11,3,4.5);box('wood',690,1.5,10,110,1,10);
 for(const z of[-430,0,430]){const x=190*Math.sin(z/230)+190;box('wood',x-34,2.9,z-6,68,.5,12);for(const s of[-6,5.6])box('wood',x-34,3.4,z+s,68,1,.4)}
 // Vayronalar: mashina, vertolyot, samolyot
-function motoMesh(){const g=new T.Group(),mt=(c,me=.5,r=.35)=>new T.MeshStandardMaterial({color:c,metalness:me,roughness:r}),red=mt('#c81e2c'),blk=mt('#15161a',.2,.8),chr=mt('#cfd6dd',.9,.2),lamp=new T.MeshBasicMaterial({color:'#fff3b0'});
-const add=(geo,m,x,y,z,rx=0,rz=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);g.add(o);return o},B=(a,b,c)=>new T.BoxGeometry(a,b,c),C=(r,h)=>new T.CylinderGeometry(r,r,h,14);
-for(const z of[-.85,.85]){add(new T.TorusGeometry(.36,.12,8,18),blk,0,.48,z).rotation.y=Math.PI/2;add(C(.2,.14),chr,0,.48,z,0,Math.PI/2);add(B(.3,.08,.6),red,0,.98,z)}
-add(B(.36,.34,.9),blk,0,.6,0);add(new T.SphereGeometry(.34,14,10),red,0,.98,.22).scale.set(.85,.75,1.35);add(B(.34,.14,.75),blk,0,.98,-.38);add(B(.3,.22,.4),red,0,.9,-.8,.3);
-for(const x of[-.18,.18]){add(C(.05,.9),chr,x,.82,.72,-.45);add(C(.08,.9),chr,x,.42,-.55,Math.PI/2)}
-add(C(.035,.85),blk,0,1.3,.5,0,Math.PI/2);add(B(.28,.24,.2),red,0,1.12,.68);add(new T.SphereGeometry(.09,10,8),lamp,0,1.12,.8);return g}
 function part(g,m,x,y,z,ry=0,rz=0,rx=0){const o=new T.Mesh(g,M[m]);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.userData.solid=1;o.castShadow=o.receiveShadow=true;S.add(o);return o}
 const cyl=(a,b,h)=>new T.CylinderGeometry(a,b,h,20),bx=(a,b,c)=>new T.BoxGeometry(a,b,c);
 function car(x,z){const y=H(x,z);if(y<1)return;box('rust',x-2.3,y+.5,z-1.1,4.6,.9,2.2);box('rust',x-1.1,y+1.4,z-1,2.3,.35,2);box('glass',x-1,y+1.4,z-.9,2.1,.0+.01,1.8,false);box('rust',x-1.2,y+2.1,z-1.05,2.4,.15,2.1);for(const a of[-1.1,1.1])for(const b of[-.95,.95])part(bx(.1,.8,.1),'rust',x+a,y+1.75,z+b);
@@ -508,7 +509,8 @@ function guest(dt){planeT+=dt;fly();if(me.air=='plane'){me.x=plane.position.x;me
 if((sent+=dt)>.1){sent=0;send({t:'me',x:me.x,y:me.y,z:me.z,ry:me.ry,air:me.air,f:firing,po:me.po,rs:me.rs,ay:yaw,ap:pitch})}}
 const tags=[];function labels(){const mates=P.filter(p=>p!=me&&p.team==me.team);while(tags.length<3){const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;transform:translate(-50%,-100%);color:#7df9a0;font:700 12px system-ui;text-shadow:0 1px 3px #000;text-align:center;pointer-events:none;white-space:nowrap';document.body.appendChild(d);tags.push(d)}
 tags.forEach((d,i)=>{const p=mates[i];let v;if(p&&p.alive&&state=='play')v=new T.Vector3(p.x,p.y+3,p.z).project(cam);d.style.display=v&&v.z<1?'':'none';if(v&&v.z<1){d.style.left=(v.x+1)*innerWidth/2+'px';d.style.top=(1-v.y)*innerHeight/2+'px';d.textContent=p.name+' · '+Math.round(D(p.x-me.x,p.z-me.z))+' m'}})}
-function draw(){houses.forEach(h=>h.roof.visible=me.y>h.g.position.y+3||!(Math.abs(me.x-h.x)<5&&Math.abs(me.z-h.z)<4));for(const p of P){p.g.visible=p.alive&&p.air!='plane'&&(p==me||D(p.x-me.x,p.z-me.z)<220);p.ch.visible=p.air=='fall'&&p.y-gy(p.x,p.z)<=30;p.g.position.set(p.x,(p.air?p.y:Math.max(p.y,gy(p.x,p.z)))+(p.ride>=0?.4:0),p.z-(p.seat&&p.ride>=0?.8:0));p.g.rotation.y=p.ry;if(p.ride>=0&&!p.seat){motos[p.ride].m.position.set(p.x,p.y,p.z);motos[p.ride].m.rotation.y=p.ry}}
+let lodV=-1,lodPR=0,lodL=null;function lod(){if(!me)return;const alt=me.air?me.y-gy(me.x,me.z):0,v=alt>110?0:alt>35?1:2;if(v===lodV)return;if(!lodPR){lodPR=R.getPixelRatio();lodL=scene.children.filter(o=>o.isInstancedMesh)}lodV=v;R.setPixelRatio(lodPR*[.55,.75,1][v]);lodL.forEach((o,i)=>o.visible=v==2||(v==1&&i<3))}
+function draw(){lod();houses.forEach(h=>h.roof.visible=me.y>h.g.position.y+3||!(Math.abs(me.x-h.x)<5&&Math.abs(me.z-h.z)<4));for(const p of P){p.g.visible=p.alive&&p.air!='plane'&&(p==me||D(p.x-me.x,p.z-me.z)<220);p.ch.visible=p.air=='fall'&&p.y-gy(p.x,p.z)<=30;p.g.position.set(p.x,(p.air?p.y:Math.max(p.y,gy(p.x,p.z)))+(p.ride>=0?.4:0),p.z-(p.seat&&p.ride>=0?.8:0));p.g.rotation.y=p.ry;if(p.ride>=0&&!p.seat){motos[p.ride].m.position.set(p.x,p.y,p.z);motos[p.ride].m.rotation.y=p.ry}}
 for(const p of P)if(p.ride>=0&&p.seat){const d=P.find(q=>q.ride==p.ride&&!q.seat);if(d){p.x=d.x;p.y=d.y;p.z=d.z}else p.seat=0}
 zones();ring.position.set(zone.x,0,zone.z);ring.scale.set(zone.r,1,zone.r);for(const l of loot){const v=!l.used&&D(l.x-me.x,l.z-me.z)<130;l.m.visible=v;if(v&&l.m.userData.spin)l.m.rotation.y=anim*1.3}}
 const free=()=>motos.findIndex((m,i)=>D(m.m.position.x-me.x,m.m.position.z-me.z)<3&&P.filter(p=>p.ride==i).length<2&&P.every(p=>p.ride!=i||p.team==me.team));
