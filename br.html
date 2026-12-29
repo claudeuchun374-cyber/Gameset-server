@@ -410,7 +410,7 @@ p.gn.position.set(m(-.02,-.2),m(1.1,1.55),m(.45,.5));p.gn.rotation.set(m(.55,0),
 function man(c,k={bag:0,par:0},bot=0){const g=new T.Group();let ch3=null;
 try{const L=PW.eval('AVALL'),m=PW.makeChar(k.g||L[bot%L.length],k.eq||{},{});m.visible=true;m.updateMatrixWorld(true);
 const b=new T.Box3().setFromObject(m),h=b.max.y-b.min.y;let f=.92;if(isFinite(h)&&h>.5&&h<8)f=Math.min(1.1,Math.max(.8,2.3/h));
-m.scale.setScalar(f);m.position.y=(isFinite(b.min.y)&&Math.abs(b.min.y)<.6)?-b.min.y*f:0;
+m.scale.multiplyScalar(f);m.position.y=(isFinite(b.min.y)&&Math.abs(b.min.y)<.6)?-b.min.y*f:0;
 let nm=0;m.traverse(o=>{o.frustumCulled=false;if(o.isMesh)nm++});if(!nm)throw new Error('empty char');g.add(m);ch3=m}catch(e){console.warn(e)}
 if(!ch3){box(.8,.9,.45,c,0,1.2,0,g);box(.5,.5,.5,'#e8b58a',0,1.95,0,g);[-.22,.22].forEach(x=>box(.3,.75,.35,'#2b3345',x,.38,0,g));}const gn=new T.Group();gn.position.set(.12,1.4,.62);g.add(gn);const bg=brModel(T,'bag');bg.scale.set(.7,.7,.7);bg.position.set(0,1.25,-.45);bg.rotation.y=Math.PI;g.add(bg);const ch=brModel(T,'par');ch.position.set(0,3.6,0);g.add(ch);ch.visible=false;scene.add(g);return{g,ch,gn,m3:ch3,po:0}}
 function menu(){state='menu';if(parent!==window)return post('exit');show(`<img src="br.jpg" alt="GAMESET oroli"><h2 style=margin:0>BATTLE ROYALE, 20 kishi</h2><div>${[['Solo',1],['Duo',2],['Squad',4]].map(a=>`<button data-t=${a[1]}>${a[0]}</button>`).join(' ')}</div><div id=s>Jamoa turini tanlang</div><button id=play>PLAY</button><button id=back>Lobbiga qaytish</button>`);
