@@ -97,7 +97,7 @@ function blocked(key, max) {
   return a.length >= max;
 }
 const addTry = (key) => tries.set(key, [...(tries.get(key) || []), Date.now()]);
-const UCACHE_COLS = new Set(["users", "uset", "aur", "pass", "jp", "rank"]); // uInfo() keshiga kiradigan hujjatlar (id = uid)
+const UCACHE_COLS = new Set(["users", "uset", "aur", "pass", "pass_fs", "jp", "rank"]); // uInfo() keshiga kiradigan hujjatlar (id = uid)
 const putDoc = (collection, id, data, prefer) => {
   const p = sb("docs?on_conflict=collection,id", {
     method: "POST",
@@ -1257,7 +1257,7 @@ async function jpApi(b) {
 }
 
 // ---------- UZBEK PASS · SCHOOL PARTY (hamma qoida SERVERDA: narx, XP, mukofot, missiya) ----------
-const PASS_END = Date.parse("2027-01-01T23:59:59+05:00"); // pass keyingi oyning 1-yanvarida tugaydi (Toshkent vaqti)
+const PASS_END = Date.parse("2027-02-01T23:59:59+05:00"); // pass keyingi oyning 1-yanvarida tugaydi (Toshkent vaqti)
 const UZ_GOAL = 20; // Aksiya: O'zbekiston futbolkasi uchun kerakli kill soni
 const PASS_PRICE = { 1: 349, 2: 869 };                    // oddiy pass 349 CL, PREMIUM PASS 869 CL
 const PASS_XPL = 100, PASS_MAX = 100, PASS_PREM_LV = 50;  // 1 daraja = 100 pass XP; PREMIUM olgan 50-darajadan boshlaydi
@@ -1278,9 +1278,15 @@ const PS_PREM = {};
     1: { k: "outfit", o: "g" }, 10: { k: "skin", d: 7 }, 20: { k: "chest" }, 30: { k: "cap" }, 40: { k: "emo" }, 50: { k: "hood" },
     60: { k: "skin", d: 0 }, 70: { k: "tk", n: 50 }, 80: { k: "nc" }, 90: { k: "cl", n: 60 }, 100: { k: "outfit", o: "b" },
   };
+  // FROZEN SOUL: eski School Party buyumlari passda berilmaydi
+  for (const l of Object.keys(F)) if (F[l].k === "part" || F[l].k === "skin") F[l] = { k: "cl", n: 5 };
+  Object.assign(F, { 1: { k: "cl", n: 10 }, 50: { k: "cl", n: 30 } }); delete F[10]; delete F[20]; delete F[30];
+  Object.assign(M, { 1: { k: "outfit", o: "fg" }, 10: { k: "cl", n: 30 }, 70: { k: "chest", min: 10, max: 200 }, 80: { k: "xp2", h: 720 }, 90: { k: "fem" }, 100: { k: "outfit", o: "fb" } });
+  for (const l of [30, 40, 50, 60]) delete M[l];
   Object.assign(PS_FREE, F);
   for (let l = 1; l <= PASS_MAX; l++) {
     if (M[l]) PS_PREM[l] = M[l];
+    else if ([30, 40, 50, 60].includes(l)) continue;
     else if (l % 5 === 0) PS_PREM[l] = { k: "xp2", h: l < 50 ? 6 : 12 };
     else if (l % 3 === 0) PS_PREM[l] = { k: "tk", n: 2 + (l % 4) };
     else if (l % 7 === 0) PS_PREM[l] = { k: "akt", n: 10 };
@@ -1306,7 +1312,7 @@ async function passTier(uid) {
   const c = PASSC.get(uid);
   if (c && Date.now() - c.t < 60000) return c.v;
   let v = 0;
-  try { v = tierOf(await getDoc("pass", uid)); } catch (e) { /* 0 */ }
+  try { v = tierOf(await getDoc("pass_fs", uid)); } catch (e) { /* 0 */ }
   PASSC.set(uid, { t: Date.now(), v });
   return v;
 }
@@ -1324,7 +1330,7 @@ async function passTiers(uids) {
 }
 const ni = (v) => v | 0;
 async function psGet(uid) {
-  const d = (await getDoc("pass", uid)) || {}, day = psDay(), m = d.ms || {}, same = m.day === day;
+  const old = (await getDoc("pass", uid)) || {}, n_ = await getDoc("pass_fs", uid), d = n_ || { own: old.own, pb: old.pb, tmp: old.tmp, skin: old.skin, eq: old.eq, uz: old.uz }, day = psDay(), m = d.ms || {}, same = m.day === day;
   const cnt = (x) => ({ kill: Math.max(0, ni(x && x.kill)), dmg: Math.max(0, ni(x && x.dmg)), match: Math.max(0, ni(x && x.match)), party: Math.max(0, ni(x && x.party)) });
   const arr = (x) => (Array.isArray(x) ? x.filter((v) => Number.isInteger(v) && v >= 1 && v <= PASS_MAX) : []);
   const sarr = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === "string").slice(0, 40) : []);
@@ -1332,14 +1338,14 @@ async function psGet(uid) {
   if (d.tmp && typeof d.tmp === "object") for (const k of ["1", "2", "4", "8", "16", "32"]) { const u = +d.tmp[k]; if (u > 0) tmp[k] = u; }
   return {
     tier: tierOf(d), xp: Math.min(PASS_XPL * PASS_MAX, Math.max(0, ni(d.xp))), cf: arr(d.cf), cp: arr(d.cp),
-    own: { g: o.g ? 1 : 0, b: o.b ? 1 : 0, cap: o.cap ? 1 : 0, hood: o.hood ? 1 : 0, emo: o.emo ? 1 : 0, uzs: o.uzs ? 1 : 0 },
+    own: { g: o.g ? 1 : 0, b: o.b ? 1 : 0, cap: o.cap ? 1 : 0, hood: o.hood ? 1 : 0, emo: o.emo ? 1 : 0, uzs: o.uzs ? 1 : 0, fg: o.fg ? 1 : 0, fb: o.fb ? 1 : 0, fem: o.fem ? 1 : 0 },
     uz: { k: Math.max(0, Math.min(1e6, ni(d.uz && d.uz.k))) },
     pb: ni(d.pb) & 63, tmp, skin: { life: d.skin && d.skin.life ? 1 : 0, until: Math.max(0, +(d.skin && d.skin.until) || 0) },
     eq: { g: ni(e.g) & 63, b: ni(e.b) & 63, x: ni(e.x) & 63, skin: e.skin === 0 ? 0 : 1 },
     day, md: same ? cnt(m.d) : cnt(null), mt: cnt(m.t), mcd: same ? sarr(m.cd) : [], mco: sarr(m.co),
   };
 }
-const psPut = (uid, s) => putDoc("pass", uid, {
+const psPut = (uid, s) => putDoc("pass_fs", uid, {
   tier: s.tier, xp: s.xp, cf: s.cf, cp: s.cp, own: s.own, pb: s.pb, tmp: s.tmp, skin: s.skin, eq: s.eq, uz: s.uz,
   ms: { day: s.day, d: s.md, t: s.mt, cd: s.mcd, co: s.mco },
 });
@@ -1347,14 +1353,14 @@ const psLv = (s) => Math.min(PASS_MAX, Math.floor(s.xp / PASS_XPL) + 1);
 function psBits(s, now) { // hozir qaysi bo'laklar sizniki: g = qiz kiyimi, b = bola kiyimi, x = kepka (1) va xoodie (4)
   let tb = 0;
   for (const k of Object.keys(s.tmp)) if (s.tmp[k] > now) tb |= +k;
-  return { g: s.own.g ? 63 : 0, b: s.own.b ? 63 : (s.pb | tb) & 63, x: (s.own.cap ? 1 : 0) | (s.own.hood ? 4 : 0) | (s.own.uzs ? 2 : 0) };
+  return { g: s.own.g ? 63 : 0, b: s.own.b ? 63 : (s.pb | tb) & 63, x: (s.own.cap ? 1 : 0) | (s.own.hood ? 4 : 0) | (s.own.uzs ? 2 : 0) | (s.own.fg || s.own.fb ? 32 : 0) };
 }
 function psEq(s, now) { // kiyilgan bo'laklar: egalik tekshiriladi, bitta joyga faqat bitta narsa
   const o = psBits(s, now || Date.now()), r = { g: 0, b: 0, x: 0 };
   let used = 0;
   for (const k of ["g", "b"]) { const m = s.eq[k] & o[k] & ~used; r[k] = m; used |= m; }
   // x: 1 = kepka, 4 = xoodie, 2 = O'zbekiston futbolkasi (tana kiyimi; niqob bilan to'qnashmaydi, lekin kurtka/xoodie bilan almashadi)
-  r.x = s.eq.x & o.x & ~(used & ~2);
+  r.x = s.eq.x & o.x & ~(used & ~34);
   if ((r.x & 2) && ((r.g | r.b | r.x) & 4)) r.x &= ~2;
   return r;
 }
@@ -1381,7 +1387,7 @@ function psView(s) {
 async function psApply(uid, rw, s, lid, now) { // bitta mukofotni beradi; qaytaradi: haqiqiy miqdor (chest uchun)
   const k = rw.k;
   if (k === "cl" || k === "chest") {
-    const n = k === "chest" ? 1 + nodeCrypto.randomInt(100) : rw.n;
+    const n = k === "chest" ? (rw.min || 1) + nodeCrypto.randomInt((rw.max || 100) - (rw.min || 1) + 1) : rw.n;
     if (!(await getDoc("ledger", lid))) await putDoc("ledger", lid, { uid, type: "grant", cur: "cl", amt: n, by: "sys", sys: 1, ref: "pass", t: now });
     return n;
   }
@@ -1393,6 +1399,7 @@ async function psApply(uid, rw, s, lid, now) { // bitta mukofotni beradi; qaytar
   if (k === "cap") { s.own.cap = 1; return 1; }
   if (k === "hood") { s.own.hood = 1; return 1; }
   if (k === "emo") { s.own.emo = 1; return 1; }
+  if (k === "fem") { s.own.fem = 1; return 1; }
   if (k === "part") {
     if (rw.h) { const key = String(rw.bit); s.tmp[key] = Math.max(now, s.tmp[key] || 0) + rw.h * HOUR; }
     else s.pb |= rw.bit;
@@ -1938,7 +1945,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify([{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "com.onrender.gameset_server.twa", sha256_cert_fingerprints: ["62:8C:59:E1:D3:95:2A:C0:AB:D7:A8:82:00:2B:08:33:FC:61:0C:FB:09:BD:CA:77:FC:6B:18:B7:5F:2B:2C:FD"] } }]));
   }
-  const STATIC = { "/br.html": ["br.html", "text/html; charset=utf-8"], "/br.jpg": ["br.jpg", "image/jpeg"], "/manifest.json": ["manifest.json", "application/manifest+json"], "/sw.js": ["sw.js", "text/javascript"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/.well-known/assetlinks.json": ["assetlinks.json", "application/json"] };
+  const STATIC = { "/model.html": ["model.html", "text/html; charset=utf-8"], "/br.html": ["br.html", "text/html; charset=utf-8"], "/br.jpg": ["br.jpg", "image/jpeg"], "/manifest.json": ["manifest.json", "application/manifest+json"], "/sw.js": ["sw.js", "text/javascript"], "/icon-192.png": ["icon-192.png", "image/png"], "/icon-512.png": ["icon-512.png", "image/png"], "/.well-known/assetlinks.json": ["assetlinks.json", "application/json"] };
   if (url === "/intro.mp4") {
     const f = path.join(__dirname, "intro.mp4");
     return fs.stat(f, (err, st) => {

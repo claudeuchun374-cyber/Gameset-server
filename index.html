@@ -3061,7 +3061,7 @@ function frame(ts){
  PK.me.position.set(P.x,P.y,P.z);PK.me.rotation.y=PK.ry;if(PK.me.userData.em&&(sp>.8||!P.grounded))cancelEmote();animChar(PK.me,PK.mt,sp>.8&&P.grounded,!P.grounded);
  updPets(dt);for(const e of PK.eggs){e.egg.rotation.y+=dt*.7;e.egg.position.y=(e.by||3)+Math.sin(PK.mt*1.6+e.id)*.18;if(e.upd)e.upd(PK.mt,dt)}updChest(dt);updWheel(dt);updPortal(dt);updTrail(dt,sp>.8||!P.grounded);
  for(const r of PK.remote.values()){r.g.visible=Math.hypot(r.g.position.x-P.x,r.g.position.z-P.z)<80;const k=Math.min(1,12*dt);r.g.position.x=lerp(r.g.position.x,r.x,k);r.g.position.y=lerp(r.g.position.y,r.y,k);r.g.position.z=lerp(r.g.position.z,r.z,k);let d=r.r-r.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));r.g.rotation.y+=d*k;animChar(r.g,PK.mt,r.m&&!r.j,r.j)}
- const cp=Math.cos(PK.pitch),tx=P.x,ty=P.y+1.5,tz=P.z;
+ const cp=Math.cos(PK.pitch),tx=P.x,ty=P.y+(document.getElementById("lobby")?.getClientRects().length?1.9:1.6),tz=P.z;
  PK.cam.position.set(tx+Math.sin(PK.yaw)*cp*PK.dist,ty+Math.sin(PK.pitch)*PK.dist,tz+Math.cos(PK.yaw)*cp*PK.dist);PK.cam.lookAt(tx,ty,tz);
  const Z=zoneAt(P.z),col=mixCol(Z.a,Z.b,1-Z.t);PK.scene.background.copy(col);PK.scene.fog.color.copy(col);PK.scene.fog.far=CW===2?(Z.i>=2?125:165):(Z.i===1||Z.i===3?110:150);
  for(const c of PK.ch)c.G.visible=P.z>c.z0-CHK&&P.z<c.z1+CHK;
@@ -3321,7 +3321,7 @@ async function thRun(){if(TH.busy)return;TH.busy=true;
  TH.busy=false}
 
 /* ---- DO'KON ---- */
-const owns=id=>id==="boy"||id==="dgirl"||(id==="em_aurora"&&aurOwn("em"))||(id==="em_akupg"&&akjLv()>=7)||(id==="em_sp"&&spOwn("emo"))||(id==="em_shadow"&&!!shV().own.em)||(id==="em_awmup"&&shLv()>=7);
+const owns=id=>id==="boy"||id==="dgirl"||(id==="em_aurora"&&aurOwn("em"))||(id==="em_akupg"&&akjLv()>=7)||(id==="em_sp"&&spOwn("emo"))||(id==="em_fs"&&spOwn("fem"))||(id==="em_shadow"&&!!shV().own.em)||(id==="em_awmup"&&shLv()>=7);
 const priceHTML=id=>owns(id)?`<span class="pr own">Sizniki</span>`:`<span class="pr">${ic("crystal",18)} ${priceOf(id)===null?"narx keyin":priceOf(id)+" CL"}</span>`;
 const equipped=it=>S.eq&&S.eq[it.slot]===it.id;
 const avCard=a=>`<div class="avc ${a.don?"don":""} ${S.gender===a.id?"sel":""}" onclick="avatarView('${a.id}')">${a.new?`<span class="crn">${ic("premium",20)}</span>`:""}<div class="avi"><img ${thAttr(a.id,{},"tile")} src="${thSrc(a.id,{},"tile",CI[a.id].full)}" alt=""></div><b>${a.n}</b>${priceHTML(a.id)}<small>${S.gender===a.id?"Jihozlangan":owns(a.id)?"EQUIP":"Ko‘rish"}</small></div>`;
@@ -3422,7 +3422,7 @@ const EMS=[
  {id:"pe_sky",n:"Sky Look",k:"profile",price:2309,d:"Havoda muallaq turib osmonga qarash"},
  {id:"pe_hero",n:"Hero Landing",k:"profile",price:2969,d:"Yugurib, sakrab, qahramonona qo‘nish"},
  {id:"pe_throne",n:"Flame Throne",k:"profile",price:2639,d:"Qizil olovli taxtga o‘tirish"},
- {id:"em_sp",n:"School Party",k:"game",price:0,d:"School Party raqsi"}];
+ {id:"em_sp",n:"School Party",k:"game",price:0,d:"School Party raqsi"},{id:"em_fs",n:"Frozen Soul",k:"game",price:0,d:"Xotirjam o‘tirish"}];
 const EMI=Object.fromEntries(EMS.map(e=>[e.id,e]));
 const CARP=[{id:"cp_1",min:1,price:32},{id:"cp_3",min:3,price:65},{id:"cp_5",min:5,price:109}];
 const CAT={};
@@ -3491,6 +3491,7 @@ const EMO={
  em_aurora:{dur:6,pv:2,fz:2.6,ly:1.2,d:8,f:(P,t,E,g)=>{const q=t<.5?t/.5:(t>5.5?Math.max(0,(6-t)/.5):1),e=q*q*(3-2*q);P.ra=[-2.65*e+.06*sn(t*3)*e,.32*e];P.la=[.14*e,.12*e];P.ry=.22*sn(t*1.1)*e;P.y=.03*sn(t*2.5)*e;auroraCrystal(g,t,e)}},
  em_akupg:{dur:6,pv:2,fz:3.4,ly:1.2,d:8,f:(P,t,E,g)=>{const q=t<.5?t/.5:(t>5.5?Math.max(0,(6-t)/.5):1),e=q*q*(3-2*q);P.ra=[-2.65*e+.04*sn(t*3)*e,.32*e];P.la=[.14*e,.12*e];P.ry=.2*sn(t*1.1)*e;P.y=.03*sn(t*2.5)*e;akjFrost(g,t,e)}},
  em_sp:{dur:5,pv:2,fz:2.2,ly:1.15,d:8,f:(P,t)=>{const q=t<.4?t/.4:(t>4.6?Math.max(0,(5-t)/.4):1),e=q*q*(3-2*q),s=sn(t*7);P.ra=[(-2.5+.5*s)*e,.3*e];P.la=[(-2.5-.5*s)*e,-.3*e];P.ry=.4*sn(t*3.5)*e;P.y=.08*ab(sn(t*7))*e;P.ll=.45*s*e;P.rl=-.45*s*e}},
+ em_fs:{dur:6,pv:2,fz:2.5,ly:.9,d:8,f:(P,t)=>{const q=t<.8?t/.8:(t>5.4?Math.max(0,(6-t)/.6):1),e=q*q*(3-2*q);P.y=(-.85+.02*sn(t*2))*e;P.ll=1.5*e;P.rl=1.5*e;P.la=[-.75*e,.45*e];P.ra=[-.75*e,.45*e];P.rx=-.06*e}},
  em_wave:{dur:3.2,pv:1.4,f:(P,t)=>{P.ra=[-2.75+.4*sn(t*9),.35];P.la=[.05,.08];P.ry=.12*sn(t*2)}},
  em_laugh:{dur:3,pv:1,f:(P,t)=>{P.y=.07*ab(sn(t*14));P.rx=-.18+.07*sn(t*14);P.la=[-.85,-.4];P.ra=[-.85,-.4]}},
  em_dance:{dur:4,pv:1.5,f:(P,t)=>{const s=sn(t*8);P.ry=.55*sn(t*4);P.y=.1*ab(s);P.la=[-1.4+.9*s,.5];P.ra=[-1.4-.9*s,.5];P.ll=.5*s;P.rl=-.5*s}},
@@ -5715,7 +5716,7 @@ function skEmoInfo(){const e=EMI[SKX.emo];if(!e)return"";const own=owns(e.id);
  return `<b>${e.n}</b><small>${e.d}</small>${act}`}
 function skPem(id){S.pem=id;save();custSave();lInv("emo")}
 function skEmoSel(id){SKX.emo=id;document.querySelectorAll(".skce.em").forEach(b=>b.classList.toggle("on",b.dataset.e===id));const f=document.getElementById("skinfo");if(f)f.innerHTML=skEmoInfo();if(SKC.play)SKC.play(id)}
-const SK_EMO_IDS=["em_aurora","em_akupg","em_sp","em_shadow","em_awmup"]; /* yangilanish/jekpotda chiqadigan emotsa id lari shu yerga qo'shiladi */
+const SK_EMO_IDS=["em_aurora","em_akupg","em_sp","em_fs","em_shadow","em_awmup"]; /* yangilanish/jekpotda chiqadigan emotsa id lari shu yerga qo'shiladi */
 function skEmo(){
  const list=EMS.filter(e=>SK_EMO_IDS.includes(e.id)&&owns(e.id));emoWant(list.map(e=>e.id));
  if(!list.some(e=>e.id===SKX.emo))SKX.emo=list.length?list[0].id:"";
@@ -8179,12 +8180,12 @@ async function spLoad(cb){try{const j=await spCall("get");LB.sp=j.view}catch(e){
 const spTier=()=>(LB.sp&&LB.sp.tier)|0;
 const spOwn=k=>!!(LB.sp&&LB.sp.own&&LB.sp.own[k]);
 const SP_NOV={own:{g:0,b:0,cap:0,hood:0,emo:0,uzs:0},uz:{k:0,goal:20},pb:0,tmp:{},eq:{g:0,b:0,x:0,skin:1},skin:{life:0,until:0}};
-function spBits(v){const now=Date.now();let tb=0;for(const k in v.tmp)if(v.tmp[k]>now)tb|=+k;return{g:v.own.g?63:0,b:v.own.b?63:((v.pb|tb)&63),x:(v.own.cap?1:0)|(v.own.hood?4:0)|(v.own.uzs?2:0)}}
+function spBits(v){const now=Date.now();let tb=0;for(const k in v.tmp)if(v.tmp[k]>now)tb|=+k;return{g:v.own.g?63:0,b:v.own.b?63:((v.pb|tb)&63),x:(v.own.cap?1:0)|(v.own.hood?4:0)|(v.own.uzs?2:0)|((spFem()?v.own.fg:v.own.fb)?32:0)}}
 /* qiz kiyimi (g) faqat qiz personajda, bola kiyimi (b) faqat o'g'il bolada; x (kepka, xoodie, futbolka) ikkalasiga ham */
 const spFem=()=>/girl/.test(lAv());
 const spXm=a=>(a&~2)|((a&4)?2:0); /* x ning 2-biti = futbolka (tana kiyimi): niqob (2) uni o'chirmaydi, kurtka/Aurora tana kiyimi (4) o'chiradi */
 function spEqOf(v){v=v||SP_NOV;const o=spBits(v),r={g:0,b:0,x:0};if(spFem())o.b=0;else o.g=0;let u=0;for(const k of["g","b"]){const m=v.eq[k]&o[k]&~u;r[k]=m;u|=m}
- r.x=v.eq.x&o.x&~(u&~2);if((r.x&2)&&((r.g|r.b|r.x)&4))r.x&=~2;return r}
+ r.x=v.eq.x&o.x&~(u&~34);if((r.x&2)&&((r.g|r.b|r.x)&4))r.x&=~2;return r}
 const spCode=()=>{const v=LB.sp;if(!v)return 0;const e=spEqOf(v);return e.g|(e.b<<6)|(e.x<<12)};
 const spSkinOn=()=>{const s=LB.sp&&LB.sp.skin;return !!(s&&(s.life||s.until>Date.now()))};
 const spSkinEq=()=>spSkinOn()&&LB.sp.eq.skin!==0;
@@ -8219,6 +8220,7 @@ function spInvItems(sub){const bit=SPB[sub];if(!bit)return[];const v=LB.sp||SP_N
  if(bit===1)L.push({k:"sp",id:"spx1",vr:"x",bit2:1,n:"School Party kepka",has:!!(o.x&1),eq:!!(e.x&1),life:1,until:0,img:spThumb("cap"),key:"cap",src:"Uzbek Pass"});
  if(bit===4){L.push({k:"sp",id:"spx4",vr:"x",bit2:4,n:"Ko‘k xoodie",has:!!(o.x&4),eq:!!(e.x&4),life:1,until:0,img:spThumb("hood"),key:"hood",src:"Uzbek Pass"});
   L.push({k:"sp",id:"spx2",vr:"x",bit2:2,n:"O‘zbekiston futbolkasi",has:!!(o.x&2),eq:!!(e.x&2),life:1,until:0,img:spThumb("uzs"),key:"uzs",src:"Missiya · 20 kill"})}
+ if(bit===4&&(o.x&32))L.push({k:"sp",id:"spx32",vr:"x",bit2:32,n:"FROZEN SOUL kostyumi",has:true,eq:!!(e.x&32),life:1,until:0,img:spThumb("hood"),key:"fs",src:"Uzbek Pass"});
  return L}
 /* --- kichik rasmlar (3D) --- */
 const SPKI={og:["dgirl",63,"full"],ob:["boy",63<<6,"full"],cap:["boy",1<<12,"head"],hood:["boy",4<<12,"torso"],uzs:["boy",2<<12,"torso"]};
@@ -8230,7 +8232,7 @@ async function spGen(k){try{const inf=spKeyInfo(k);if(!inf)return;await loadThre
 /* --- mukofot ma'lumoti --- */
 function spRwKey(rw){if(rw.k==="outfit")return rw.o==="g"?"og":"ob";if(rw.k==="cap")return"cap";if(rw.k==="hood")return"hood";if(rw.k==="part")return"b"+rw.bit;return""}
 const SP_CHEST='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="8" y="24" width="48" height="28" rx="5" fill="#374151" stroke="#fbbf24" stroke-width="3"/><path d="M8 28q0-14 24-14t24 14z" fill="#4b5563" stroke="#fbbf24" stroke-width="3"/><rect x="26" y="30" width="12" height="12" rx="3" fill="#fbbf24"/><text x="32" y="12" font-size="11" font-weight="900" fill="#fde047" text-anchor="middle" font-family="system-ui">1-100</text></svg>');
-function spRwImg(rw){const k=rw.k;
+function spRwImg(rw){const k=rw.k;if(k==="fem"||(k==="outfit"&&rw.o[0]==="f"))return'<span style="font-size:34px">❄</span>';
  if(k==="cl")return ic("crystal",40);
  if(k==="chest")return `<img src="${SP_CHEST}" alt="">`;
  if(k==="tk")return `<img src="${AUR_IMG.TOKEN}" alt="">`;
@@ -8243,7 +8245,7 @@ function spRwImg(rw){const k=rw.k;
  const key=spRwKey(rw);return `<img data-spk="${key}" src="${spThumb(key)}" alt="">`}
 function spRwCnt(rw){const k=rw.k;if(k==="cl"||k==="tk"||k==="akt"||k==="at")return "x"+rw.n;if(k==="chest")return "1-100";if(k==="xp2")return rw.h+" soat";if(k==="nc")return "x1";
  if(k==="skin")return rw.d?rw.d+" kun":"umrbod";if(k==="part")return rw.h?rw.h+" soat":SP_SLN[rw.bit];if(k==="outfit")return "to‘liq";if(k==="cap")return "kepka";if(k==="hood")return "xoodie";if(k==="emo")return "emotsa";return""}
-function spRwName(rw){const k=rw.k;
+function spRwName(rw){const k=rw.k;if(k==="fem")return "Frozen Soul emotsasi";if(k==="outfit"&&rw.o[0]==="f")return rw.o==="fg"?"FROZEN SOUL · qiz kostyumi":"FROZEN SOUL · o‘g‘il kostyumi";
  if(k==="cl")return rw.n+" CL";if(k==="chest")return "CL yashigi";if(k==="tk")return rw.n+" ta Aurora token";if(k==="at")return rw.n+" ta Aurora Ticket";if(k==="akt")return rw.n+" ta AK47 token";
  if(k==="xp2")return "2x XP · "+rw.h+" soat";if(k==="nc")return "Name Change Card";if(k==="outfit")return rw.o==="g"?"Qiz personaji · School Party":"Bola uchun to‘liq kiyim · School Party";
  if(k==="cap")return "School Party kepka";if(k==="hood")return "Ko‘k xoodie";if(k==="emo")return "School Party emotsasi";
@@ -8288,12 +8290,12 @@ function spCell(track,l,v){const rw=(track==="f"?v.rw.f:v.rw.p)[l];if(!rw)return
 function spCanN(v){let n=0;for(let l=1;l<=v.lv;l++){if(v.rw.f[l]&&!v.cf.includes(l))n++;if(v.tier>=1&&v.rw.p[l]&&!v.cp.includes(l))n++}return n}
 function spMisN(v){return v.mis.filter(m=>!m.claimed&&m.prog>=m.goal).length}
 function spDraw(){const w=document.getElementById("spw");if(!w)return;const v=LB.sp;
- if(!v){w.innerHTML=`<div class="spbg"></div><div class="sptop"><div class="spttl"><small>UZBEK PASS</small><b>SCHOOL PARTY</b></div><button class="jpx" onclick="spClose()">✕</button></div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 13px system-ui;z-index:3">Yuklanmoqda…</div>`;return}
+ if(!v){w.innerHTML=`<div class="spbg"></div><div class="sptop"><div class="spttl"><small>UZBEK PASS</small><b>FROZEN SOUL</b></div><button class="jpx" onclick="spClose()">✕</button></div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 13px system-ui;z-index:3">Yuklanmoqda…</div>`;return}
  const old=document.getElementById("spg"),sc=old?old.scrollLeft:-1,inl=v.xp%v.xpl,maxed=v.lv>=100;
  let cols="";for(let l=1;l<=100;l++)cols+=`<div class="spcol"><div class="splv ${l<=v.lv?"on":""} ${l===v.lv?"cur":""}">Lv.${l}</div>${spCell("f",l,v)}${spCell("p",l,v)}</div>`;
  const big=v.rw.p[100],can=spCanN(v),mn=spMisN(v);
  w.innerHTML=`<div class="spbg"></div><canvas id="spc" class="spart"></canvas>
- <div class="sptop"><div class="spttl"><small>UZBEK PASS</small><b>SCHOOL PARTY</b></div><div class="sptm"><span>⏱ ${v.ended?"Yakunlandi":spLeftTxt(v.end)}</span><em>CHEKLANGAN SERIYA</em></div><span class="jpbal">${ic("crystal",16)}<b>${S.gems|0}</b></span><button class="jpx" onclick="spClose()">✕</button></div>
+ <div class="sptop"><div class="spttl"><small>UZBEK PASS</small><b>FROZEN SOUL</b></div><div class="sptm"><span>⏱ ${v.ended?"Yakunlandi":spLeftTxt(v.end)}</span><em>CHEKLANGAN SERIYA</em></div><span class="jpbal">${ic("crystal",16)}<b>${S.gems|0}</b></span><button class="jpx" onclick="spClose()">✕</button></div>
  <div class="splvl"><b class="splvn">Lv.${v.lv}</b><div class="spxp"><small>PASS XP</small><i><u style="width:${maxed?100:inl}%"></u></i><b>${maxed?"MAX":inl+" / "+v.xpl}</b><button onclick="spMis()">⬆</button></div><button class="splvb" ${(maxed||v.ended)?"disabled":""} onclick="spLvOpen()">+ DARAJA<small>${v.lvp||10} CL / daraja</small></button></div>
  <div class="spgw"><div class="splab"><div class="spl f">FREE</div><div class="spl p">${skI("lock",14)}<span>PREMIUM</span></div></div><div class="spcols" id="spg">${cols}</div>
   <div class="spfeat"><div class="splv">Lv.100</div><button class="spfc" onclick="spTap('p',100)"><img data-spk="ob" src="${spThumb("ob")}" alt=""><small>ASOSIY MUKOFOT<br>Bola · to‘liq kiyim</small></button></div></div>
@@ -8392,6 +8394,10 @@ function spDress(g,code){const u=g.userData,G=code&63,B=(code>>6)&63,X=(code>>12
  const hairOf=m=>g.children.forEach(c=>{if(c.userData&&c.userData.hair)c.material=m});
  const mask=()=>{bx(g,blk,.74,.36,.1,0,1.8,.41,.04);bx(g,royal,.74,.05,.11,0,1.99,.41,.02);crm2(g)};
  const crm2=gg=>{bx(gg,gold,.1,.07,.02,.16,1.78,.47,.01)};
+ if(X&32){const f=(k,base,fy,open)=>tmat(k,256,256,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);[['#8fd8ff',.42],['#2f7bff',.24]].forEach(([c,a])=>{x.fillStyle=c;x.beginPath();x.moveTo(0,h);for(let i=0;i<=8;i++)x.lineTo(i*w/8,h-(i%2?h*a:h*a*.35));x.lineTo(w,h);x.fill()});if(open){x.fillStyle='#12151f';x.fillRect(w*.34,0,w*.32,h)}if(fy){x.strokeStyle='#ffffff';x.lineWidth=7;for(let i=0;i<6;i++){const a=i*Math.PI/3;x.beginPath();x.moveTo(w/2,h*fy);x.lineTo(w/2+Math.cos(a)*44,h*fy+Math.sin(a)*44);x.stroke()}}});
+  const W=PM(0xeef5ff),D=PM(0x12151f),front=f('fz_f','#eef5ff',0,1),back=f('fz_b','#12151f',.36);
+  bx(g,[W,W,W,W,front,back],.88,.92,.54,0,1.13,0,.06);bx(g,W,.7,.2,.3,0,1.6,-.28,.06);[u.la,u.ra].filter(Boolean).forEach(a=>{bx(a,W,.45,.66,.49,0,-.33,0,.06);bx(a,PM(0x2f7bff),.47,.08,.51,0,-.55,0,.02);bx(a,D,.41,.24,.41,0,-.74,0,.04)});
+  bx(g,D,.74,.34,.1,0,1.79,.41,.02);return}
  if(G&4)torso("g");if(B&4)torso("b");if(X&4)torso("x");if(X&2&&!(X&4)&&!((G|B)&4))torso("u");
  if(G&8||B&8)gl();
  if(G&2||B&2)mask();

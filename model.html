@@ -1,0 +1,27 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameSet personaj</title>
+<style>body{margin:0;background:#101830;color:#fff;font:14px system-ui}canvas{width:100%;height:55vh;display:block;touch-action:none}section{padding:8px}button,label{background:#2b4bd0;color:#fff;border:0;border-radius:8px;padding:8px;margin:3px;display:inline-block}button.on{background:#e0a81c}input[type=range]{width:100%}textarea{width:100%;height:90px;box-sizing:border-box}iframe{position:fixed;left:-2000px;width:800px;height:400px}</style></head><body>
+<canvas id="cv"></canvas><section id="msg">Personaj yuklanmoqda…</section>
+<section id="ui" hidden><div id="items"></div>
+<p><label>Yangi kiyim (.glb) yuklash<input type="file" id="f" accept=".glb" hidden></label><button id="del">Kiyimni olib tashlash</button><button id="save">Personajni .glb qilib saqlash</button></p>
+<div>Balandligi<input type="range" id="y" min="-1" max="3" step=".01" value="1"><br>Oldinga-orqaga<input type="range" id="z" min="-1" max="1" step=".01" value="0"><br>Kattaligi<input type="range" id="s" min=".05" max="3" step=".01" value="1"><br>Burish<input type="range" id="r" min="0" max="6.28" step=".01" value="0"></div>
+<p id="val"></p></section><iframe id="game" src="/"></iframe>
+<script>
+const $=i=>document.getElementById(i),fr=$('game');let w,T,R,scene,cam,ch,cloth,eq,turn=0,drag=null,tries=0;
+function add(src){return new Promise((ok,no)=>{const s=w.document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;w.document.head.appendChild(s)})}
+function build(){if(ch)scene.remove(ch);w.__eq=eq;ch=w.eval('makeChar(S.gender,window.__eq)');scene.add(ch);if(cloth)ch.add(cloth);
+const b=new T.Box3().setFromObject(ch),c=b.getCenter(new T.Vector3()),h=b.getSize(new T.Vector3()).y||3;cam.position.set(0,c.y,h*2.3);cam.lookAt(0,c.y,0)}
+function place(){if(!cloth)return;cloth.position.set(0,+$('y').value,+$('z').value);cloth.scale.setScalar(+$('s').value);cloth.rotation.y=+$('r').value;$('val').textContent=`y=${$('y').value} z=${$('z').value} s=${$('s').value} r=${$('r').value}`}
+async function start(){try{w=fr.contentWindow;w.eval('makeChar(S.gender,S.eq)');}catch(e){if(++tries>60){$('msg').textContent='Personaj yuklanmadi: '+e.message;return}return setTimeout(start,500)}
+T=w.THREE;R=new T.WebGLRenderer({canvas:$('cv'),antialias:true});R.setClearColor('#1c2a55');scene=new T.Scene();cam=new T.PerspectiveCamera(30,1,.1,100);scene.add(new T.HemisphereLight(0xffffff,0x667799,1));const d=new T.DirectionalLight(0xffffff,.8);d.position.set(2,4,5);scene.add(d);
+eq={...w.eval('S.eq||{}')};build();
+for(const it of w.eval('ITEMS')){if(!it.slot)continue;const b=document.createElement('button');b.textContent=it.n;b.dataset.s=it.slot;b.dataset.i=it.id;b.className=eq[it.slot]===it.id?'on':'';b.onclick=()=>{eq[it.slot]=eq[it.slot]===it.id?'':it.id;document.querySelectorAll('#items button').forEach(x=>x.className=eq[x.dataset.s]===x.dataset.i?'on':'');try{build()}catch(e){$('msg').textContent=e.message}};$('items').appendChild(b)}
+await add('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');await add('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js');
+$('msg').textContent='Barmoq bilan buring.';$('ui').hidden=false;
+(function loop(){requestAnimationFrame(loop);const c=$('cv'),W=c.clientWidth,H=c.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();ch.rotation.y=turn;R.render(scene,cam)})()}
+fr.onload=start;
+$('cv').onpointerdown=e=>drag=e.clientX;onpointerup=()=>drag=null;onpointermove=e=>{if(drag!=null){turn+=(e.clientX-drag)*.01;drag=e.clientX}};
+['y','z','s','r'].forEach(i=>$(i).oninput=place);
+$('f').onchange=async e=>{const file=e.target.files[0];if(!file)return;new T.GLTFLoader().parse(await file.arrayBuffer(),'',g=>{if(cloth)ch.remove(cloth);cloth=g.scene;ch.add(cloth);place()},()=>$('msg').textContent='Fayl ochilmadi')};
+$('del').onclick=()=>{if(cloth){ch.remove(cloth);cloth=null}};
+$('save').onclick=()=>{const t=ch.rotation.y;ch.rotation.y=0;new T.GLTFExporter().parse(ch,r=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r]));a.download='gameset_personaj.glb';a.click()},{binary:true});ch.rotation.y=t};
+</script></body></html>
