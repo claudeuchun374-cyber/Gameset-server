@@ -3197,7 +3197,7 @@ const MKA={
 
 /* ---- kiyim qo'yish: futbolka / shim / oyoq kiyim / soch / maska ---- */
 function dressChar(g,id,eq){
- if(!eq)return g;const u=g.userData,T=THREE;if(eq.aur&&!eq.sw)auroraDress(g,eq.aur);if(eq.sw)shadowDress(g,eq.sw,id);if(eq.sp)spDress(g,eq.sp);
+ if(!eq)return g;const u=g.userData,T=THREE;if(eq.aur&&!eq.sw)auroraDress(g,eq.aur);if(eq.sw)shadowDress(g,eq.sw,id);if(eq.sp)spDress(g,eq.sp,id);
  if(eq.sh&&SHC[eq.sh]){const k=eq.sh,c=SHC[k],front=tmat("shf_"+k,256,256,SHA[k]),side=PM(c.c),slv=PM(c.sl);
   bx(g,[side,side,side,side,front,side],.84,.88,.5,0,1.13,0,.06);
   [u.la,u.ra].forEach(a=>{if(c.long)bx(a,slv,.42,.66,.46,0,-.33,0,.06);else bx(a,slv,.42,.3,.46,0,-.14,0,.06)});
@@ -5594,7 +5594,7 @@ async function apDropBit(bit){if(!(aurOn("out")&&(AP.bits&bit)))return;const nb=
 async function hatTog(on){if(on){await apDropBit(1);await spDropBits(1);await swDropBits(1)}jpEquip("hat",on)}
 /* tanlangan kiyim eski kiyim o'rniga qanday turishini ko'rsatadi */
 function skPrev(it){const slot=it.k==="ap"?it.bit:it.k==="sw"?it.sb:it.k==="sp"?((it.vr==="x"&&it.bit2===2)?4:it.bit2):1,e=spEqOf(LB.sp||SP_NOV);
- let ab=(aurOn("out")?AP.bits:0)&~slot,sw=swBitsOf(swGen())&~slot,hat=slot===1?0:(jpOn("hat")?1:0),code=(e.g&~slot)|((e.b&~slot)<<6)|((e.x&~spXm(slot))<<12);
+ let ab=(aurOn("out")?AP.bits:0)&~slot,sw=swBitsOf(swGen())&~slot,hat=slot===1?0:(jpOn("hat")?1:0),code=(e.g&~slot)|((e.b&~slot)<<6)|((e.x&~spXm(slot))<<12)|((e.f&~slot)<<18);
  if(it.k==="ap")ab|=it.bit;else if(it.k==="sw")sw|=it.sb;else if(it.k==="sp")code=spCodeWith(it.vr,it.bit2);else hat=1;
  skStage({hat:!!hat,ab,sp:code,sw:sw?64+(sw&63):0,emo:""})}
 async function apTog(bit){
@@ -8185,25 +8185,26 @@ function spBits(v){const now=Date.now();let tb=0;for(const k in v.tmp)if(v.tmp[k
 const spFem=()=>/girl/.test(lAv());
 const spXm=a=>(a&~2)|((a&4)?2:0); /* x ning 2-biti = futbolka (tana kiyimi): niqob (2) uni o'chirmaydi, kurtka/Aurora tana kiyimi (4) o'chiradi */
 function spEqOf(v){v=v||SP_NOV;const o=spBits(v),r={g:0,b:0,x:0};if(spFem())o.b=0;else o.g=0;let u=0;for(const k of["g","b"]){const m=v.eq[k]&o[k]&~u;r[k]=m;u|=m}
- r.x=v.eq.x&o.x&~(u&~34);if((r.x&2)&&((r.g|r.b|r.x)&4))r.x&=~2;return r}
-const spCode=()=>{const v=LB.sp;if(!v)return 0;const e=spEqOf(v);return e.g|(e.b<<6)|(e.x<<12)};
+ r.x=v.eq.x&o.x&~(u|32);r.f=o.x&32?(v.eq.f??(v.eq.x&32?63:0))&63:0;if((r.x&2)&&((r.g|r.b|r.x)&4))r.x&=~2;return r}
+const spCode=()=>{const v=LB.sp;if(!v)return 0;const e=spEqOf(v);return e.g|(e.b<<6)|(e.x<<12)|(e.f<<18)};
 const spSkinOn=()=>{const s=LB.sp&&LB.sp.skin;return !!(s&&(s.life||s.until>Date.now()))};
 const spSkinEq=()=>spSkinOn()&&LB.sp.eq.skin!==0;
 const spSig=()=>spCode()+"/"+spTier()+"/"+(spSkinEq()?1:0);
 const spEqX=(e,c)=>c?Object.assign({},e||{},{sp:c}):e;
 /* Aurora va Uzbek Pass kiyimi bir joyda ustma-ust chizilmasin: Aurora kiygan bo'lak Pass bo'lagini almashtiradi */
 const apBitsOf=v=>v===1?63:(v>=64?(v-64)&63:0);
-const spMask=(c,ab)=>ab?((c&63&~ab)|(((c>>6)&63&~ab)<<6)|(((c>>12)&63&~spXm(ab))<<12)):c;
+const spMask=(c,ab)=>ab?((c&63&~ab)|(((c>>6)&63&~ab)<<6)|(((c>>12)&63&~spXm(ab))<<12)|(((c>>18)&63&~ab)<<18)):c;
 const spEqY=(e,c)=>spEqX(e,(e&&e.aur)?spMask(c|0,apBitsOf(e.aur)):c);
 async function spDropBits(bit){const v=LB.sp;if(!v)return;const e=spEqOf(v),n={g:e.g&~bit,b:e.b&~bit,x:e.x&~spXm(bit)};if(n.g===e.g&&n.b===e.b&&n.x===e.x)return;await spEquipSend(n,spSkinEq())}
 const spShow=()=>SPX.spp||spCode();
 const nmG=(n,pp)=>pp?`<span class="pgold">${esc(n)}</span>`:esc(n);
-function spCodeWith(vr,bit){const e=spEqOf(LB.sp),n={g:e.g,b:e.b,x:e.x},uz=vr==="x"&&bit===2;for(const k of["g","b","x"])n[k]&=~(uz?4:(k==="x"?spXm(bit):bit));if(!uz&&bit===4)n.x&=~2;n[vr]|=bit;return n.g|(n.b<<6)|(n.x<<12)}
+function spCodeWith(vr,bit){const e=spEqOf(LB.sp),n={g:e.g,b:e.b,x:e.x,f:e.f},uz=vr==="x"&&bit===2;if(vr==="f"){n.g&=~bit;n.b&=~bit;n.x&=~spXm(bit)}else n.f&=~(uz?4:bit);for(const k of["g","b","x"])n[k]&=~(uz?4:(k==="x"?spXm(bit):bit));if(!uz&&bit===4)n.x&=~2;n[vr]|=bit;return n.g|(n.b<<6)|(n.x<<12)|(n.f<<18)}
 function spLeftTxt(ms){let s=Math.max(0,Math.floor((ms-Date.now())/1000));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d}k ${h}s`:h?`${h}s ${m}d`:`${m}d`}
-async function spEquipSend(e,skin){try{const j=await spCall("equip",{g:e.g,b:e.b,x:e.x,skin:skin?1:0});LB.sp=j.view}catch(x){appToast((x&&x.message)||"Xatolik")}}
+async function spEquipSend(e,skin){try{const j=await spCall("equip",{g:e.g,b:e.b,x:e.x,f:e.f,skin:skin?1:0});LB.sp=j.view}catch(x){appToast((x&&x.message)||"Xatolik")}}
 async function spTog(vr,bit,q){const v=LB.sp;if(!v)return;
  if((vr==="g"&&!spFem())||(vr==="b"&&spFem())){appToast(vr==="g"?"Bu kiyim faqat qiz bola uchun":"Bu kiyim faqat o‘g‘il bola uchun");return}
- const uz=vr==="x"&&bit===2,e=spEqOf(v),n={g:e.g,b:e.b,x:e.x},cur=(n[vr]&bit)?1:0;
+ const uz=vr==="x"&&bit===2,e=spEqOf(v),n={g:e.g,b:e.b,x:e.x,f:e.f},cur=(n[vr]&bit)?1:0;
+ if(!cur){if(vr==="f"){n.g&=~bit;n.b&=~bit;n.x&=~spXm(bit)}else n.f&=~(uz?4:bit)}
  if(cur)n[vr]&=~bit;
  else if(uz){for(const k of["g","b","x"])n[k]&=~4;n.x|=2}
  else{for(const k of["g","b","x"])n[k]&=~(k==="x"?spXm(bit):bit);n[vr]|=bit}
@@ -8220,10 +8221,10 @@ function spInvItems(sub){const bit=SPB[sub];if(!bit)return[];const v=LB.sp||SP_N
  if(bit===1)L.push({k:"sp",id:"spx1",vr:"x",bit2:1,n:"School Party kepka",has:!!(o.x&1),eq:!!(e.x&1),life:1,until:0,img:spThumb("cap"),key:"cap",src:"Uzbek Pass"});
  if(bit===4){L.push({k:"sp",id:"spx4",vr:"x",bit2:4,n:"Ko‘k xoodie",has:!!(o.x&4),eq:!!(e.x&4),life:1,until:0,img:spThumb("hood"),key:"hood",src:"Uzbek Pass"});
   L.push({k:"sp",id:"spx2",vr:"x",bit2:2,n:"O‘zbekiston futbolkasi",has:!!(o.x&2),eq:!!(e.x&2),life:1,until:0,img:spThumb("uzs"),key:"uzs",src:"Missiya · 20 kill"})}
- if(bit===4&&(o.x&32))L.push({k:"sp",id:"spx32",vr:"x",bit2:32,n:"FROZEN SOUL kostyumi",has:true,eq:!!(e.x&32),life:1,until:0,img:spThumb("hood"),key:"fs",src:"Uzbek Pass"});
+ if(o.x&32)L.push({k:"sp",id:"spf"+bit,vr:"f",bit2:bit,n:"FROZEN SOUL "+({1:spFem()?"muz to‘g‘nog‘ichi":"kepkasi",2:"niqobi",4:"kurtkasi",8:"qo‘lqopi",16:spFem()?"yubkasi":"shimi",32:"krossovkasi"})[bit],has:true,eq:!!(e.f&bit),life:1,until:0,img:spThumb("fz"+(spFem()?"g":"b")+bit),key:"fs"+bit,src:"Uzbek Pass"});
  return L}
 /* --- kichik rasmlar (3D) --- */
-const SPKI={og:["dgirl",63,"full"],ob:["boy",63<<6,"full"],cap:["boy",1<<12,"head"],hood:["boy",4<<12,"torso"],uzs:["boy",2<<12,"torso"]};
+const SPKI={fzg1:["dgirl",1<<18,"head"],fzg2:["dgirl",2<<18,"head"],fzg4:["dgirl",4<<18,"torso"],fzg8:["dgirl",8<<18,"torso"],fzg16:["dgirl",16<<18,"legs"],fzg32:["dgirl",32<<18,"feet"],fzb1:["boy",1<<18,"head"],fzb2:["boy",2<<18,"head"],fzb4:["boy",4<<18,"torso"],fzb8:["boy",8<<18,"torso"],fzb16:["boy",16<<18,"legs"],fzb32:["boy",32<<18,"feet"],fzg:["dgirl",63<<18,"full"],fzb:["boy",63<<18,"full"],og:["dgirl",63,"full"],ob:["boy",63<<6,"full"],cap:["boy",1<<12,"head"],hood:["boy",4<<12,"torso"],uzs:["boy",2<<12,"torso"]};
 function spKeyInfo(k){if(SPKI[k])return SPKI[k];const m=/^(g|b)(\d+)$/.exec(k);if(!m)return null;const bit=+m[2];return[m[1]==="g"?"dgirl":"boy",bit<<(m[1]==="g"?0:6),SPSL[bit]]}
 function spThumb(k){if(SPT.c[k])return SPT.c[k];if(!SPT.q[k]){SPT.q[k]=1;spGen(k)}return EW_BLANK}
 async function spGen(k){try{const inf=spKeyInfo(k);if(!inf)return;await loadThree();ensureAssets();thEnsure();const m=makeChar(inf[0],{sp:inf[1]},{preview:true});tickFx(m,.35);TH.s.add(m);
@@ -8232,7 +8233,7 @@ async function spGen(k){try{const inf=spKeyInfo(k);if(!inf)return;await loadThre
 /* --- mukofot ma'lumoti --- */
 function spRwKey(rw){if(rw.k==="outfit")return rw.o==="g"?"og":"ob";if(rw.k==="cap")return"cap";if(rw.k==="hood")return"hood";if(rw.k==="part")return"b"+rw.bit;return""}
 const SP_CHEST='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="8" y="24" width="48" height="28" rx="5" fill="#374151" stroke="#fbbf24" stroke-width="3"/><path d="M8 28q0-14 24-14t24 14z" fill="#4b5563" stroke="#fbbf24" stroke-width="3"/><rect x="26" y="30" width="12" height="12" rx="3" fill="#fbbf24"/><text x="32" y="12" font-size="11" font-weight="900" fill="#fde047" text-anchor="middle" font-family="system-ui">1-100</text></svg>');
-function spRwImg(rw){const k=rw.k;if(k==="fem"||(k==="outfit"&&rw.o[0]==="f"))return'<span style="font-size:34px">❄</span>';
+function spRwImg(rw){const k=rw.k;if(k==="fem"||(k==="outfit"&&rw.o[0]==="f"))return k==="fem"?'<span style="font-size:34px">❄</span>':`<img data-spk="${rw.o==="fg"?"fzg":"fzb"}" src="${spThumb(rw.o==="fg"?"fzg":"fzb")}" alt="">`;
  if(k==="cl")return ic("crystal",40);
  if(k==="chest")return `<img src="${SP_CHEST}" alt="">`;
  if(k==="tk")return `<img src="${AUR_IMG.TOKEN}" alt="">`;
@@ -8298,7 +8299,7 @@ function spDraw(){const w=document.getElementById("spw");if(!w)return;const v=LB
  <div class="sptop"><div class="spttl"><small>UZBEK PASS</small><b>FROZEN SOUL</b></div><div class="sptm"><span>⏱ ${v.ended?"Yakunlandi":spLeftTxt(v.end)}</span><em>CHEKLANGAN SERIYA</em></div><span class="jpbal">${ic("crystal",16)}<b>${S.gems|0}</b></span><button class="jpx" onclick="spClose()">✕</button></div>
  <div class="splvl"><b class="splvn">Lv.${v.lv}</b><div class="spxp"><small>PASS XP</small><i><u style="width:${maxed?100:inl}%"></u></i><b>${maxed?"MAX":inl+" / "+v.xpl}</b><button onclick="spMis()">⬆</button></div><button class="splvb" ${(maxed||v.ended)?"disabled":""} onclick="spLvOpen()">+ DARAJA<small>${v.lvp||10} CL / daraja</small></button></div>
  <div class="spgw"><div class="splab"><div class="spl f">FREE</div><div class="spl p">${skI("lock",14)}<span>PREMIUM</span></div></div><div class="spcols" id="spg">${cols}</div>
-  <div class="spfeat"><div class="splv">Lv.100</div><button class="spfc" onclick="spTap('p',100)"><img data-spk="ob" src="${spThumb("ob")}" alt=""><small>ASOSIY MUKOFOT<br>Bola · to‘liq kiyim</small></button></div></div>
+  <div class="spfeat"><div class="splv">Lv.100</div><button class="spfc" onclick="spTap('p',100)"><img data-spk="fzb" src="${spThumb("fzb")}" alt=""><small>ASOSIY MUKOFOT<br>Bola · to‘liq kiyim</small></button></div></div>
  <div class="spbt"><button class="spib" onclick="spMis()">${SPM_I.m}<span>MISSIYA</span>${mn?"<i></i>":""}</button><button class="spib" onclick="spMis()"><b>EXP</b><span>PASS XP</span></button>
   <button class="btn spall" ${can?"":"disabled"} onclick="spClaimAll()">HAMMASINI OLISH${can?" ("+can+")":""}</button>
   ${v.tier===2?`<button class="spbuy own" disabled>PREMIUM PASS ✔</button>`:`<button class="spbuy" onclick="spBuyOpen()">${v.tier===1?"PREMIUMGA O‘TISH":"PASS NI OCHING"}<small>${v.tier===1?(v.price[2]-v.price[1])+" CL":"349 CL dan"}</small></button>`}
@@ -8345,7 +8346,7 @@ async function spStage(){const cv=document.getElementById("spc");if(!cv)return;t
  const c2=document.getElementById("spc");if(!c2)return;ensureAssets();const T=THREE,w=c2.clientWidth||300,h=c2.clientHeight||236,dpr=Math.min((devicePixelRatio||1)*((LB&&LB.s)||1),2.5),tok=SPX.tok=(SPX.tok||0)+1;
  c2.width=Math.round(w*dpr);c2.height=Math.round(h*dpr);let r;try{r=new T.WebGLRenderer({canvas:c2,antialias:true,alpha:true})}catch(e){return}r.setSize(c2.width,c2.height,false);
  const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x6677cc,1.1));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,6,5);sc.add(dl);const d2=new T.DirectionalLight(0x60a5fa,.8);d2.position.set(-4,3,-3);sc.add(d2);
- const cam=new T.PerspectiveCamera(30,w/h,.6,60),a=makeChar("dgirl",{sp:63},{preview:true}),b=makeChar("boy",{sp:63<<6},{preview:true});
+ const cam=new T.PerspectiveCamera(30,w/h,.6,60),a=makeChar("dgirl",{sp:63<<18},{preview:true}),b=makeChar("boy",{sp:63<<18},{preview:true});
  a.position.x=-1.2;b.position.x=1.2;a.rotation.y=.32;b.rotation.y=-.32;sc.add(a);sc.add(b);cam.position.set(0,1.45,8.2);cam.lookAt(0,1.2,0);
  const t0=performance.now();(function loop(){if(SPX.tok!==tok||!document.body.contains(c2)){try{r.dispose();if(!document.body.contains(c2))r.forceContextLoss()}catch(e){}return}requestAnimationFrame(loop);const t=(performance.now()-t0)/1000;animChar(a,t,false,false);animChar(b,t+.7,false,false);r.render(sc,cam)})()}
 /* --- M4A7 · School Party skini (yuqori sifatli 1024 tekstura) --- */
@@ -8373,7 +8374,20 @@ function spGunThumb(){if(SP_GT)return SP_GT;if(!window.THREE)return EW_BLANK;try
 async function spGunFill(){try{await loadThree();const u=spGunThumb();document.querySelectorAll('img[data-spgun]').forEach(im=>{if(im.src!==u&&u!==EW_BLANK)im.src=u})}catch(e){}}
 /* --- 3D kiyimlar: qiz (g), bola (b), kepka va xoodie (x) --- */
 function spCrownP(x,cx,cy,s,col){x.fillStyle=col;x.beginPath();x.moveTo(cx-s,cy+s*.55);x.lineTo(cx-s,cy-s*.2);x.lineTo(cx-s*.5,cy+s*.2);x.lineTo(cx,cy-s*.7);x.lineTo(cx+s*.5,cy+s*.2);x.lineTo(cx+s,cy-s*.2);x.lineTo(cx+s,cy+s*.55);x.closePath();x.fill()}
-function spDress(g,code){const u=g.userData,G=code&63,B=(code>>6)&63,X=(code>>12)&63;
+function fzDress(g,girl,F){const u=g.userData,ice=PM(0x8fd8ff),bl=PM(0x2f7bff),W=PM(0xeef5ff),K=PM(0x12151f),S=PM(0xf1c9a5);
+const tx=(key,base,fl,zig)=>tmat(key,128,128,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);if(zig)[['#8fd8ff',48],['#2f7bff',28]].forEach(([c,a])=>{x.fillStyle=c;x.beginPath();x.moveTo(0,h);for(let i=0;i<=8;i++)x.lineTo(i*16,h-(i%2?a+18:a-16));x.lineTo(w,h);x.fill()});if(fl){x.strokeStyle=base==='#12151f'?'#fff':'#2f7bff';x.lineWidth=5;for(let i=0;i<6;i++){const a=i*Math.PI/3,c=Math.cos(a),s=Math.sin(a);x.beginPath();x.moveTo(64,fl);x.lineTo(64+c*30,fl+s*30);for(const o of[-.6,.6]){x.moveTo(64+c*17,fl+s*17);x.lineTo(64+c*17+Math.cos(a+o)*10,fl+s*17+Math.sin(a+o)*10)}x.stroke()}}});
+const J=tx('fzJ','#eef5ff',0,1),JF=tx('fzJF','#eef5ff',40,1),BK=tx('fzBK','#12151f',56,1),TF=tx('fzTF','#12151f',60,0),six=(f,b,s)=>[s,s,s,s,f,b],L=[u.ll,u.rl].filter(Boolean),A=[u.la,u.ra].filter(Boolean);
+if(girl){if(F&4){bx(g,six(TF,K,K),.84,.36,.52,0,1.34,0,.01);bx(g,S,.72,.22,.44,0,1.06,0,.01);bx(g,K,.9,.12,.56,0,.91,0,.01);bx(g,W,.14,.09,.04,0,.91,.29,.01)}if(F&16)bx(g,K,.94,.3,.58,0,.72,0,.01);if(F&4){
+ for(const s of[-1,1]){bx(g,J,.18,1.05,.42,s*.5,.9,-.14,.01);bx(g,bl,.07,.6,.05,s*.3,.6,.31,.01)}bx(g,BK,.86,.55,.1,0,1.22,-.32,.01)}}
+else if(F&4){bx(g,K,.9,.86,.54,0,1.13,0,.01);for(const s of[-1,1]){bx(g,s>0?JF:J,.32,.86,.06,s*.31,1.15,.29,.01);bx(g,J,.08,.86,.56,s*.47,1.15,0,.01)}bx(g,BK,.94,.86,.06,0,1.15,-.29,.01);bx(g,K,.96,.13,.58,0,.74,0,.01);bx(g,W,.8,.22,.28,0,1.56,-.3,.01)}
+A.forEach(a=>{if(F&4){if(girl)bx(a,S,.38,.3,.4,0,-.14,0,.01);else bx(a,J,.42,.4,.46,0,-.16,0,.01);bx(a,J,.46,.36,.48,0,-.48,0,.01);bx(a,K,.44,.08,.47,0,-.66,0,.01)}if(F&8)bx(a,K,.3,.17,.32,0,-.76,0,.01)});
+L.forEach((l,i)=>{const s=i?1:-1;if(F&16){if(girl){bx(l,S,.4,.42,.43,0,-.2,0,.01);bx(l,K,.42,.34,.45,0,-.54,0,.01);if(i){bx(l,K,.43,.05,.46,0,-.2,0,.01);bx(l,K,.43,.05,.46,0,-.29,0,.01)}}else{bx(l,K,.43,.76,.47,0,-.36,0,.01);bx(l,ice,.06,.66,.08,s*.22,-.36,.18,.01);bx(l,tx('fzP','#12151f',64,0),.05,.28,.3,s*.23,-.34,-.02,.01)}
+ }if(F&32){bx(l,W,.47,.16,.6,0,-.68,.07,.01);bx(l,bl,.49,.06,.62,0,-.76,.07,.01);bx(l,K,.3,.1,.1,0,-.62,.34,.01)}});
+if(F&2){bx(g,K,.72,.3,.05,0,1.72,.36,.01);bx(g,tx('fzM','#12151f',64,0),.18,.18,.02,.18,1.72,.39,.01);
+}
+if(F&1){if(!girl){bx(g,K,.82,.2,.78,0,2.34,0,.01);bx(g,ice,.84,.07,.8,0,2.25,0,.01);bx(g,K,.5,.05,.24,0,2.25,.5,.01)}else{bx(g,ice,.07,.38,.07,.4,2.18,0,.01,0,-.5);bx(g,tx('fzC','#2f7bff',64,0),.24,.24,.03,.34,2.1,.38,.01)}}}
+function spDress(g,code,id){const u=g.userData,G=code&63,B=(code>>6)&63,X=(code>>12)&63;
+ const F=(code>>18)&63;if(F)fzDress(g,/girl/i.test(id||""),F);
  const blk=PM(0x0b0c12),royal=PM(0x1d4ed8),navy=PM(0x14206b),wht=PM(0xf8fafc),cy=PB(0x22d3ee),gold=PB(0xfbbf24),crm=spCrownP;
  const T={
   bf:tmat("sp_bf",256,256,(x,w,h)=>{x.fillStyle="#f4f7ff";x.fillRect(0,0,w,h);x.fillStyle="#1d4ed8";x.fillRect(0,0,w*.2,h);x.fillRect(w*.8,0,w*.2,h);x.fillStyle="#0b1a5e";x.fillRect(w*.47,0,w*.06,h);x.fillStyle="#22d3ee";x.fillRect(w*.2,0,w*.025,h);x.fillRect(w*.775,0,w*.025,h);x.fillStyle="#1d4ed8";x.fillRect(0,h*.86,w,h*.14);x.fillStyle="#22d3ee";x.fillRect(0,h*.86,w,h*.02);crm(x,w*.34,h*.3,w*.07,"#1d4ed8")}),
@@ -8394,10 +8408,6 @@ function spDress(g,code){const u=g.userData,G=code&63,B=(code>>6)&63,X=(code>>12
  const hairOf=m=>g.children.forEach(c=>{if(c.userData&&c.userData.hair)c.material=m});
  const mask=()=>{bx(g,blk,.74,.36,.1,0,1.8,.41,.04);bx(g,royal,.74,.05,.11,0,1.99,.41,.02);crm2(g)};
  const crm2=gg=>{bx(gg,gold,.1,.07,.02,.16,1.78,.47,.01)};
- if(X&32){const f=(k,base,fy,open)=>tmat(k,256,256,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);[['#8fd8ff',.42],['#2f7bff',.24]].forEach(([c,a])=>{x.fillStyle=c;x.beginPath();x.moveTo(0,h);for(let i=0;i<=8;i++)x.lineTo(i*w/8,h-(i%2?h*a:h*a*.35));x.lineTo(w,h);x.fill()});if(open){x.fillStyle='#12151f';x.fillRect(w*.34,0,w*.32,h)}if(fy){x.strokeStyle='#ffffff';x.lineWidth=7;for(let i=0;i<6;i++){const a=i*Math.PI/3;x.beginPath();x.moveTo(w/2,h*fy);x.lineTo(w/2+Math.cos(a)*44,h*fy+Math.sin(a)*44);x.stroke()}}});
-  const W=PM(0xeef5ff),D=PM(0x12151f),front=f('fz_f','#eef5ff',0,1),back=f('fz_b','#12151f',.36);
-  bx(g,[W,W,W,W,front,back],.88,.92,.54,0,1.13,0,.06);bx(g,W,.7,.2,.3,0,1.6,-.28,.06);[u.la,u.ra].filter(Boolean).forEach(a=>{bx(a,W,.45,.66,.49,0,-.33,0,.06);bx(a,PM(0x2f7bff),.47,.08,.51,0,-.55,0,.02);bx(a,D,.41,.24,.41,0,-.74,0,.04)});
-  bx(g,D,.74,.34,.1,0,1.79,.41,.02);return}
  if(G&4)torso("g");if(B&4)torso("b");if(X&4)torso("x");if(X&2&&!(X&4)&&!((G|B)&4))torso("u");
  if(G&8||B&8)gl();
  if(G&2||B&2)mask();

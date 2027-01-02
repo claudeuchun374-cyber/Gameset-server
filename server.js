@@ -1341,7 +1341,7 @@ async function psGet(uid) {
     own: { g: o.g ? 1 : 0, b: o.b ? 1 : 0, cap: o.cap ? 1 : 0, hood: o.hood ? 1 : 0, emo: o.emo ? 1 : 0, uzs: o.uzs ? 1 : 0, fg: o.fg ? 1 : 0, fb: o.fb ? 1 : 0, fem: o.fem ? 1 : 0 },
     uz: { k: Math.max(0, Math.min(1e6, ni(d.uz && d.uz.k))) },
     pb: ni(d.pb) & 63, tmp, skin: { life: d.skin && d.skin.life ? 1 : 0, until: Math.max(0, +(d.skin && d.skin.until) || 0) },
-    eq: { g: ni(e.g) & 63, b: ni(e.b) & 63, x: ni(e.x) & 63, skin: e.skin === 0 ? 0 : 1 },
+    eq: { g: ni(e.g) & 63, b: ni(e.b) & 63, x: ni(e.x) & 63, f: e.f == null ? (ni(e.x) & 32 ? 63 : 0) : ni(e.f) & 63, skin: e.skin === 0 ? 0 : 1 },
     day, md: same ? cnt(m.d) : cnt(null), mt: cnt(m.t), mcd: same ? sarr(m.cd) : [], mco: sarr(m.co),
   };
 }
@@ -1360,14 +1360,15 @@ function psEq(s, now) { // kiyilgan bo'laklar: egalik tekshiriladi, bitta joyga 
   let used = 0;
   for (const k of ["g", "b"]) { const m = s.eq[k] & o[k] & ~used; r[k] = m; used |= m; }
   // x: 1 = kepka, 4 = xoodie, 2 = O'zbekiston futbolkasi (tana kiyimi; niqob bilan to'qnashmaydi, lekin kurtka/xoodie bilan almashadi)
-  r.x = s.eq.x & o.x & ~(used & ~34);
+  r.x = s.eq.x & o.x & ~(used | 32);
+  r.f = o.x & 32 ? s.eq.f & 63 : 0; // FROZEN SOUL bo'laklari
   if ((r.x & 2) && ((r.g | r.b | r.x) & 4)) r.x &= ~2;
   return r;
 }
 // Qiz kiyimi (g) faqat qiz personajda, bola kiyimi (b) faqat o'g'il bolada
-const psGen = (e, g) => (g === "dgirl" ? { g: e.g, b: 0, x: e.x } : { g: 0, b: e.b, x: e.x });
+const psGen = (e, g) => (g === "dgirl" ? { g: e.g, b: 0, x: e.x, f: e.f } : { g: 0, b: e.b, x: e.x, f: e.f });
 async function psGenOf(uid) { try { const u = (await getDoc("users", uid)) || {}; return u.g === "dgirl" ? "dgirl" : "boy"; } catch (e) { return "boy"; } }
-const psCode = (e) => e.g | (e.b << 6) | (e.x << 12);
+const psCode = (e) => e.g | (e.b << 6) | (e.x << 12) | ((e.f || 0) << 18);
 const psSkinOn = (s, now) => !!(s.skin.life || s.skin.until > (now || Date.now()));
 async function psLook(uid, g) {
   try { const s = await psGet(uid); return { pp: s.tier > 0 ? 1 : 0, so: psCode(psGen(psEq(s), g || (await psGenOf(uid)))) }; } catch (e) { return { pp: 0, so: 0 }; }
@@ -1423,8 +1424,8 @@ async function passApi(b) {
   if (op === "equip") { // g / b / x bo'laklari va M4A7 pass skini
     return serial(async () => {
       const s = await psGet(uid);
-      s.eq = { g: ni(b.g) & 63, b: ni(b.b) & 63, x: ni(b.x) & 63, skin: b.skin ? 1 : 0 };
-      const e = psGen(psEq(s, now), await psGenOf(uid)); s.eq.g = e.g; s.eq.b = e.b; s.eq.x = e.x;
+      s.eq = { g: ni(b.g) & 63, b: ni(b.b) & 63, x: ni(b.x) & 63, f: b.f == null ? s.eq.f & 63 : ni(b.f) & 63, skin: b.skin ? 1 : 0 };
+      const e = psGen(psEq(s, now), await psGenOf(uid)); s.eq.g = e.g; s.eq.b = e.b; s.eq.x = e.x; s.eq.f = e.f;
       await psPut(uid, s);
       return [200, { ok: true, view: psView(s) }];
     });
